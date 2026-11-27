@@ -19,6 +19,6 @@ try{
  $runtime=Join-Path $native 'Native/bin/x64/Release/HollowwakeClientRuntime.dll'
  & dumpbin.exe /nologo /imports $runtime 2>&1|Tee-Object native-runtime-imports.log
  if($LASTEXITCODE){throw 'Native runtime dependency inspection failed'}
- if(Select-String native-runtime-imports.log -SimpleMatch 'GetExitCodeThread' -Quiet){throw 'Exit-code query became an eager launcher dependency'}
+ if(Select-String -Path native-runtime-imports.log -Pattern 'GetExitCodeThread' -SimpleMatch -Quiet){throw 'Exit-code query became an eager launcher dependency'}
  @{scope='Production callback and EXE conversion with owned Windows fixtures; no Fortnite or Xbox execution';passed=$true;launchActionCompiled=$true;convertedImageLoaded=$true;workerAndOriginalEntryExecuted=$true;diagnosticPackagePublished=$false;fortniteExecuted=$false;xboxTested=$false}|ConvertTo-Json|Set-Content handoff-results.json
 }finally{Pop-Location}
