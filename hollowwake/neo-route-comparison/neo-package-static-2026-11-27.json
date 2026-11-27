@@ -1,0 +1,1388 @@
+{
+  "scope": "Static inspection of pinned reference package; export presence is not behavior validation",
+  "packageSha256": "9d7ead048380ffd73d15afe1c53bd03c54a4ba186a93856bff652937c2c03ef8",
+  "host": {
+    "path": "NeoXS/Binaries/Win64/NeoXS.exe",
+    "bytes": 24629248,
+    "sha256": "92630e366b3c529c0c000fa3bd5a1cffb7d86e767cc125e1b35cd9b8de48cdbd",
+    "workerRva": 40736,
+    "workerBehavior": "call function pointer passed as thread parameter; return zero",
+    "stackReserve": 1048576
+  },
+  "client": {
+    "path": "NeoXS/Binaries/Win64/FortniteClient-Win64-Shipping.dll",
+    "bytes": 123868672,
+    "sha256": "888cf95913857f6b75b6f7ee570a2a6e59c1b71c83db3b5da40f47a8c3b2223d",
+    "dllEntryRva": 127488000,
+    "dllEntryHex": "b801000000c3",
+    "launchExport": "StartFortnite",
+    "launchExportRva": 127488016,
+    "launchTargetRva": 70822480,
+    "packagedExportsPresent": 1010,
+    "missingPackagedExports": [
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_get_error_string",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_destroy_message",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_connector_create_create",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_connector_initiate_shutdown_create",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_account_anonymous_login_create",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_account_logout_create",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_sessiongroup_create_create",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_sessiongroup_add_session_create",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_sessiongroup_remove_session_create",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_sessiongroup_set_tx_session_create",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_sessiongroup_set_tx_all_sessions_create",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_sessiongroup_set_tx_no_session_create",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_session_set_local_speaker_volume_create",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_session_set_participant_volume_for_me_create",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_session_set_participant_mute_for_me_create",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_session_set_3d_position_create",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_connector_mute_local_mic_create",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_connector_mute_local_speaker_create",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_connector_set_local_mic_volume_create",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_connector_set_local_speaker_volume_create",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_aux_get_render_devices_create",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_aux_get_capture_devices_create",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_aux_set_render_device_create",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_aux_set_capture_device_create",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_aux_set_vad_properties_create",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_aux_capture_audio_stop_create",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_aux_start_buffer_capture_create",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_debug_generate_token",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_free",
+        "ordinal": null,
+        "delayed": true
+      },
+      {
+        "module": "vivoxsdk_x64.dll",
+        "name": "vx_req_account_control_communications_create",
+        "ordinal": null,
+        "delayed": true
+      }
+    ],
+    "unverifiedSystemImports": [
+      {
+        "module": "WS2_32.dll",
+        "name": "select",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "accept",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "bind",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "closesocket",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "WSAResetEvent",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "WSASetEvent",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "connect",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "ioctlsocket",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "WSAWaitForMultipleEvents",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "WSAAddressToStringW",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "WSAStringToAddressW",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "__WSAFDIsSet",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "inet_ntoa",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "WSAEventSelect",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "WSAEnumNetworkEvents",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "WSACreateEvent",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "WSACloseEvent",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "getprotobyname",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "gethostbyname",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "WSASetLastError",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "inet_addr",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "getnameinfo",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "freeaddrinfo",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "getaddrinfo",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "WSAGetLastError",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "WSACleanup",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "WSAStartup",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "gethostname",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "socket",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "shutdown",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "setsockopt",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "sendto",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "send",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "recvfrom",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "WSAIoctl",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "recv",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "ntohs",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "ntohl",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "listen",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "htons",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "htonl",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "getsockopt",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "getsockname",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WS2_32.dll",
+        "name": "getpeername",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "GDI32.dll",
+        "name": "CreateRoundRectRgn",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "GDI32.dll",
+        "name": "CreateRectRgn",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "GDI32.dll",
+        "name": "CreateFontIndirectW",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "GDI32.dll",
+        "name": "GetTextExtentPoint32W",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "GDI32.dll",
+        "name": "CreateCompatibleDC",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "GDI32.dll",
+        "name": "DeleteObject",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "GDI32.dll",
+        "name": "GetDeviceCaps",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "GDI32.dll",
+        "name": "GetStockObject",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "GDI32.dll",
+        "name": "PtInRegion",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "GDI32.dll",
+        "name": "SelectObject",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "GDI32.dll",
+        "name": "SetBkColor",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "GDI32.dll",
+        "name": "SetBkMode",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "GDI32.dll",
+        "name": "SetTextColor",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "GDI32.dll",
+        "name": "SetTextAlign",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "GDI32.dll",
+        "name": "CreateDIBSection",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "GDI32.dll",
+        "name": "GetObjectW",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "GDI32.dll",
+        "name": "TextOutW",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "GDI32.dll",
+        "name": "ChoosePixelFormat",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "GDI32.dll",
+        "name": "SetPixelFormat",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "GDI32.dll",
+        "name": "SwapBuffers",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "GDI32.dll",
+        "name": "CreateDCW",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "GDI32.dll",
+        "name": "ExtEscape",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "GDI32.dll",
+        "name": "CreateBitmap",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "GDI32.dll",
+        "name": "DeleteDC",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "OLEAUT32.dll",
+        "name": "SysAllocString",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "OLEAUT32.dll",
+        "name": "SysFreeString",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "OLEAUT32.dll",
+        "name": "VariantCopy",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "IPHLPAPI.DLL",
+        "name": "GetAdaptersInfo",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "IPHLPAPI.DLL",
+        "name": "GetAdaptersAddresses",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "CRYPT32.dll",
+        "name": "CertGetCertificateContextProperty",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "CRYPT32.dll",
+        "name": "CertDuplicateCertificateContext",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "CRYPT32.dll",
+        "name": "CertOpenStore",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "CRYPT32.dll",
+        "name": "CertOpenSystemStoreW",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "CRYPT32.dll",
+        "name": "CertGetNameStringW",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "CRYPT32.dll",
+        "name": "CryptMsgClose",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "CRYPT32.dll",
+        "name": "CryptVerifyMessageSignature",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "CRYPT32.dll",
+        "name": "CryptMsgGetParam",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "CRYPT32.dll",
+        "name": "CertCloseStore",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "CRYPT32.dll",
+        "name": "CertFindCertificateInStore",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "CRYPT32.dll",
+        "name": "CertFreeCertificateContext",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "CRYPT32.dll",
+        "name": "CryptHashCertificate2",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "CRYPT32.dll",
+        "name": "CryptQueryObject",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "CRYPT32.dll",
+        "name": "CertEnumCertificatesInStore",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "dxva2.dll",
+        "name": "DXVA2CreateDirect3DDeviceManager9",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WINHTTP.dll",
+        "name": "WinHttpGetDefaultProxyConfiguration",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WINHTTP.dll",
+        "name": "WinHttpGetIEProxyConfigForCurrentUser",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WLDAP32.dll",
+        "name": null,
+        "ordinal": 46,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WLDAP32.dll",
+        "name": null,
+        "ordinal": 211,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WLDAP32.dll",
+        "name": null,
+        "ordinal": 60,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WLDAP32.dll",
+        "name": null,
+        "ordinal": 50,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WLDAP32.dll",
+        "name": null,
+        "ordinal": 41,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WLDAP32.dll",
+        "name": null,
+        "ordinal": 22,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WLDAP32.dll",
+        "name": null,
+        "ordinal": 143,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WLDAP32.dll",
+        "name": null,
+        "ordinal": 27,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WLDAP32.dll",
+        "name": null,
+        "ordinal": 32,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WLDAP32.dll",
+        "name": null,
+        "ordinal": 33,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WLDAP32.dll",
+        "name": null,
+        "ordinal": 35,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WLDAP32.dll",
+        "name": null,
+        "ordinal": 79,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WLDAP32.dll",
+        "name": null,
+        "ordinal": 30,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WLDAP32.dll",
+        "name": null,
+        "ordinal": 200,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WLDAP32.dll",
+        "name": null,
+        "ordinal": 301,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WLDAP32.dll",
+        "name": null,
+        "ordinal": 26,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "Normaliz.dll",
+        "name": "IdnToAscii",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "dxgi.dll",
+        "name": "CreateDXGIFactory",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "dxgi.dll",
+        "name": "CreateDXGIFactory1",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "d3d11.dll",
+        "name": "D3D11CreateDevice",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "ntdll.dll",
+        "name": "NtQueryInformationThread",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "ntdll.dll",
+        "name": "RtlVirtualUnwind",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "ntdll.dll",
+        "name": "RtlLookupFunctionEntry",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "ntdll.dll",
+        "name": "RtlCaptureContext",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "POWRPROF.dll",
+        "name": "CallNtPowerInformation",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "bcrypt.dll",
+        "name": "BCryptGenRandom",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "WINTRUST.dll",
+        "name": "WinVerifyTrust",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "imagehlp.dll",
+        "name": "ImageGetCertificateData",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "imagehlp.dll",
+        "name": "ImageGetCertificateHeader",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "imagehlp.dll",
+        "name": "ImageEnumerateCertificates",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "ncrypt.dll",
+        "name": "NCryptOpenStorageProvider",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "ncrypt.dll",
+        "name": "NCryptFinalizeKey",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "ncrypt.dll",
+        "name": "NCryptDecrypt",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "ncrypt.dll",
+        "name": "NCryptSetProperty",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "ncrypt.dll",
+        "name": "NCryptCreatePersistedKey",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "HID.DLL",
+        "name": "HidP_GetButtonCaps",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "HID.DLL",
+        "name": "HidP_GetValueCaps",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "HID.DLL",
+        "name": "HidD_GetAttributes",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "HID.DLL",
+        "name": "HidD_GetHidGuid",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "HID.DLL",
+        "name": "HidD_GetPreparsedData",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "HID.DLL",
+        "name": "HidD_FreePreparsedData",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "HID.DLL",
+        "name": "HidD_GetFeature",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "HID.DLL",
+        "name": "HidD_SetFeature",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "HID.DLL",
+        "name": "HidD_GetManufacturerString",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "HID.DLL",
+        "name": "HidD_GetProductString",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "HID.DLL",
+        "name": "HidD_GetSerialNumberString",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "HID.DLL",
+        "name": "HidP_GetCaps",
+        "ordinal": null,
+        "delayed": false,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MFPlat.DLL",
+        "name": "MFCreateSourceResolver",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MFPlat.DLL",
+        "name": "MFCreateAttributes",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MFPlat.DLL",
+        "name": "MFInvokeCallback",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MFPlat.DLL",
+        "name": "MFCreateAsyncResult",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MFPlat.DLL",
+        "name": "MFPutWaitingWorkItem",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MFPlat.DLL",
+        "name": "MFPutWorkItem",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MFPlat.DLL",
+        "name": "MFCreateDXGIDeviceManager",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MFPlat.DLL",
+        "name": "MFShutdown",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MFPlat.DLL",
+        "name": "MFStartup",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MFPlat.DLL",
+        "name": "MFCreateDXGISurfaceBuffer",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MFPlat.DLL",
+        "name": "MFCreateWaveFormatExFromMFMediaType",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MFPlat.DLL",
+        "name": "MFCreateMediaType",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MFPlat.DLL",
+        "name": "MFCreateEventQueue",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MFPlat.DLL",
+        "name": "MFCreateAlignedMemoryBuffer",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MFPlat.DLL",
+        "name": "MFCreateSample",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MFPlat.DLL",
+        "name": "MFCreateMemoryBuffer",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MFReadWrite.dll",
+        "name": "MFCreateSinkWriterFromURL",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "d3d12.dll",
+        "name": null,
+        "ordinal": 102,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "d3d12.dll",
+        "name": "D3D12SerializeRootSignature",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "d3d12.dll",
+        "name": "D3D12SerializeVersionedRootSignature",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "d3d12.dll",
+        "name": null,
+        "ordinal": 101,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MF.dll",
+        "name": "MFCreateTopology",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MF.dll",
+        "name": "MFCreateTopologyNode",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MF.dll",
+        "name": "MFGetService",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MF.dll",
+        "name": "MFCreateMediaSession",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MF.dll",
+        "name": "MFCreateAudioRendererActivate",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MF.dll",
+        "name": "MFCreateTopoLoader",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MF.dll",
+        "name": "MFCreateSampleGrabberSinkActivate",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MF.dll",
+        "name": "MFEnumDeviceSources",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      },
+      {
+        "module": "MF.dll",
+        "name": "MFCreateDeviceSource",
+        "ordinal": null,
+        "delayed": true,
+        "status": "system export unverified"
+      }
+    ]
+  },
+  "downloadManifest": {
+    "sha256": "31a21f5cd161ef99da27f7ce8e6ef5fddab881df428ec7a64c226bb485d508d6",
+    "build": "++Fortnite+Release-10.40-CL-9380822-XboxSeries",
+    "expectedFiles": 175,
+    "logicalFileBytes": 64668683793,
+    "transferBytes": 29764433419,
+    "nativeCodeFiles": []
+  },
+  "installedAssetFilesRecovered": false,
+  "referenceExecutedInThisInspection": false,
+  "hollowwakeExecuted": false,
+  "xboxTested": false
+}

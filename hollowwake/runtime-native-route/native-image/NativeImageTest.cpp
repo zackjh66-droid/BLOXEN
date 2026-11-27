@@ -1,6 +1,10 @@
 #include <windows.h>
 #include <iostream>
 #include <stdexcept>
+#include <cstring>
+#ifdef HW_NATIVE_EXPORT_WORKER
+#include "../../native-client-0.5.0/Native/NativeClientThread.h"
+#endif
 #ifdef HW_RESTORE_HEADER_BASE
 #include "../../native-client-0.5.0/Native/ClientImageStartup.h"
 #endif
@@ -26,8 +30,28 @@ int wmain(int count,wchar_t** arguments){try{
 #endif
  auto start=reinterpret_cast<int(WINAPI*)()>(GetProcAddress(image,"StartHollowwakeClient"));auto original=reinterpret_cast<int(WINAPI*)()>(GetProcAddress(image,"OriginalEntry"));
  auto configure=reinterpret_cast<void(WINAPI*)(DWORD)>(GetProcAddress(image,"ConfigureOriginalFixture"));auto notifications=reinterpret_cast<DWORD(WINAPI*)()>(GetProcAddress(image,"FixtureNotificationCounts"));auto tick=reinterpret_cast<ULONGLONG(WINAPI*)()>(GetProcAddress(image,"ForwardedTick"));
- Check(start&&original&&configure&&notifications&&tick,"Converted native export lookup failed");Check(start==original,"New launch export does not point to original entry");Check(notifications()==10000,"Native loader did not invoke original process TLS callback once");
- DWORD input=4526925;configure(input);Check(start()==static_cast<int>(input^0x621),"Original entry did not execute real thread/TLS/unwind/module-identity task");std::cout<<"Native fixture notification counts="<<notifications()<<"\n";Check(notifications()==10101,"Native loader did not deliver exactly one thread attach/detach");Check(tick()>0,"Preserved OS-forwarded export did not execute");
+ auto invoked=reinterpret_cast<LONG(WINAPI*)()>(GetProcAddress(image,"FixtureEntryInvocationCount"));
+ auto entryCaller=reinterpret_cast<ULONG_PTR(WINAPI*)()>(GetProcAddress(image,"FixtureEntryCaller"));
+ Check(start&&original&&configure&&notifications&&tick&&invoked&&entryCaller,"Converted native export lookup failed");
+ Check(invoked()==0,"Loading the DLL unexpectedly executed the EXE entry");
+ auto launchBytes=reinterpret_cast<const BYTE*>(start);LONG displacement=0;std::memcpy(&displacement,launchBytes+1,sizeof(displacement));
+ Check(launchBytes[0]==0xe9&&launchBytes+5+displacement==reinterpret_cast<const BYTE*>(original),"Launch export does not tail-jump to unchanged original entry");
+ auto header=reinterpret_cast<const IMAGE_NT_HEADERS64*>(reinterpret_cast<const BYTE*>(image)+reinterpret_cast<const IMAGE_DOS_HEADER*>(image)->e_lfanew);
+ auto exportedRva=static_cast<DWORD>(launchBytes-reinterpret_cast<const BYTE*>(image));auto exports=header->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT];
+ Check(exportedRva<exports.VirtualAddress||exportedRva>=exports.VirtualAddress+exports.Size,"Code export was incorrectly stored as a forwarder string");
+ Check(exportedRva!=header->OptionalHeader.AddressOfEntryPoint,"Launch export must not execute as DllMain");
+ Check(notifications()==10000,"Native loader did not invoke original process TLS callback once");
+ DWORD input=4526925;configure(input);
+#ifdef HW_NATIVE_EXPORT_WORKER
+ int entryResult=-1;auto launch=RunNativeClientThread(reinterpret_cast<NativeClientEntry>(start),header->OptionalHeader.SizeOfStackReserve,&entryResult,nullptr,&GetExitCodeThread,NativeClientHandoff::ExportCallback);
+ Check(SUCCEEDED(launch)&&entryResult==static_cast<int>(input^0x621),"Production callback did not execute converted EXE entry/TLS/unwind task");
+ HMODULE callerModule=nullptr;Check(GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,reinterpret_cast<LPCWSTR>(entryCaller()),&callerModule)&&callerModule==GetModuleHandleW(nullptr),"Export callback was tail-called; original entry did not retain the real host callback return frame");
+ Check(notifications()==10202,"Outer export worker and original inner worker TLS notifications differ");
+#else
+ Check(start()==static_cast<int>(input^0x621),"Original entry did not execute real thread/TLS/unwind/module-identity task");
+ Check(notifications()==10101,"Native loader did not deliver exactly one thread attach/detach");
+#endif
+ Check(invoked()==1,"Explicit handoff did not execute the original EXE entry exactly once");std::cout<<"Native fixture notification counts="<<notifications()<<"\n";Check(tick()>0,"Preserved OS-forwarded export did not execute");
  Check(FreeLibrary(image),"Converted native module unload failed");
  std::cout<<"PASS original EXE -> DLL -> actual OS load: original entry, preserved exports/forwarders, automatic relocation, TLS process/thread attach+detach, RtlLookupFunctionEntry and native module identity. Hosted Windows only; no Fortnite/Xbox execution.\n";return 0;
  }catch(const std::exception& e){std::cerr<<"FAIL "<<e.what()<<"\n";return 1;}}

@@ -69,7 +69,7 @@ def convert(source,destination,expected):
    elif address:offset(address)
  symbol=b'StartHollowwakeClient'
  if any(n==symbol for n,_ in names) or base+len(funcs)>65535:raise ValueError('New export conflicts or overflows ordinals')
- originalExports=len(funcs);names.append((symbol,len(funcs)));funcs.append(entry);names.sort()
+ originalExports=len(funcs);names.append((symbol,len(funcs)));funcs.append(0);names.sort()
  rp=align(len(raw),fa)
  extend=None
  if headerRoom:
@@ -103,6 +103,14 @@ def convert(source,destination,expected):
  # defers the original EXE CRT entry to the explicit launch export.
  while len(body)%16:body.append(0)
  dllEntry=va+len(body);body.extend(b'\xb8\x01\x00\x00\x00\xc3')
+ # Keep the launch export separate from both DllMain and the export directory.
+ # A leaf position-independent tail jump preserves the original entry bytes,
+ # arguments and call frame. It needs no added relocations or unwind records.
+ while len(body)%16:body.append(0)
+ launchEntry=va+len(body);relative=entry-(launchEntry+5)
+ if not -(1<<31)<=relative<(1<<31):raise ValueError('Original entry is outside the bounded launch-thunk range')
+ body.extend(b'\xe9'+struct.pack('<i',relative))
+ struct.pack_into('<I',body,eat+originalExports*4,launchEntry)
  rs=align(len(body),fa);newImage=align(max(imageSize,va+len(body)),sa)
  if rp+rs>0xffffffff or newImage>0xffffffff:raise ValueError('PE field overflow')
  result=bytearray(raw);result.extend(b'\0'*(rp+rs-len(result)));result[rp:rp+len(body)]=body
@@ -116,7 +124,7 @@ def convert(source,destination,expected):
   struct.pack_into('<I',result,extend['header']+16,rp+rs-extend['rp'])
  with destination.open('xb') as f:f.write(result)
  if hashlib.sha256(source.read_bytes()).hexdigest()!=digest:raise RuntimeError('Original input changed during conversion')
- return {'inputSha256':digest,'outputSha256':hashlib.sha256(result).hexdigest(),'inputBytes':len(raw),'outputBytes':len(result),'originalInputUnchanged':True,'exportStorage':'new RX section' if headerRoom else 'extended existing final RX section; original protection retained','headerPaddingPreserved':headerRoom or result[newHeader:newHeader+40]==raw[newHeader:newHeader+40],'originalEntryRva':entry,'newDllEntryRva':dllEntry,'entryExport':symbol.decode(),'priorExportSlotsPreserved':originalExports,'priorExportNamesPreserved':len(names)-1,'forwardersPreserved':len(forwarders),'changes':['DLL characteristic','original leaf DllMain returns TRUE; original EXE entry exposed for explicit invocation','appended export data preserving prior exports and forwarders','checksum and invalidated Authenticode directory cleared'],'nativeLoadTested':False,'fortniteExecuted':False,'xboxTested':False,'portableClientClaimed':False}
+ return {'inputSha256':digest,'outputSha256':hashlib.sha256(result).hexdigest(),'inputBytes':len(raw),'outputBytes':len(result),'originalInputUnchanged':True,'exportStorage':'new RX section' if headerRoom else 'extended existing final RX section; original protection retained','headerPaddingPreserved':headerRoom or result[newHeader:newHeader+40]==raw[newHeader:newHeader+40],'originalEntryRva':entry,'newDllEntryRva':dllEntry,'entryExport':symbol.decode(),'entryExportRva':launchEntry,'entryExportTargetRva':entry,'entryHandoff':'position-independent leaf tail jump','priorExportSlotsPreserved':originalExports,'priorExportNamesPreserved':len(names)-1,'forwardersPreserved':len(forwarders),'changes':['DLL characteristic','original leaf DllMain returns TRUE; explicit launch export tail-jumps to unchanged original EXE entry','appended export data preserving prior exports and forwarders','checksum and invalidated Authenticode directory cleared'],'nativeLoadTested':False,'fortniteExecuted':False,'xboxTested':False,'portableClientClaimed':False}
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('source');p.add_argument('destination');p.add_argument('--expected-sha256',required=True);p.add_argument('--report',required=True);a=p.parse_args()
  report=Path(a.report)

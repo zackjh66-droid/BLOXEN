@@ -1,0 +1,58 @@
+name: Hollowwake converted client export handoff
+on:
+  push:
+    branches: ['hollowwake/native-system-route']
+    paths: ['hollowwake/native-client-0.5.0/Native/NativeClientThread.*', 'hollowwake/native-client-0.5.0/Native/Runtime.cpp', 'hollowwake/native-client-0.5.0/tests/NativeClientThreadTest.cpp', 'hollowwake/runtime-native-route/native-image/**', 'hollowwake/startup-investigation/Test-ExportHandoff.ps1', 'hollowwake/startup-investigation/Probe-ClientSource.ps1', 'hollowwake/startup-investigation/Protect-VerifiedCode.ps1', 'hollowwake/startup-investigation/Recover-ClientCode.py', 'hollowwake/startup-investigation/export-handoff-recipient-public.pem', '.github/workflows/hollowwake-export-handoff.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hollowwake-export-handoff-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Execute production thread and converted-image handoff checks
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath`) do call "%%i\Common7\Tools\VsDevCmd.bat" -arch=x64
+          powershell -NoProfile -File hollowwake\startup-investigation\Test-ExportHandoff.ps1 -OutputDirectory "%GITHUB_WORKSPACE%\artifacts\handoff"
+      - name: Check existing exact-build sources and actual destinations
+        if: always()
+        shell: powershell
+        run: ./hollowwake/startup-investigation/Probe-ClientSource.ps1 -OutputDirectory artifacts/handoff
+      - name: Recover original hash-pinned native inputs without executing them
+        id: acquire
+        if: success()
+        continue-on-error: true
+        timeout-minutes: 20
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          python -u hollowwake/startup-investigation/Recover-ClientCode.py hollowwake/native-client-0.5.0/App/boot-inputs.json "$env:RUNNER_TEMP/HollowwakeVerifiedCode" --receipt artifacts/handoff/input-acquisition.json 2>&1|Tee-Object artifacts/handoff/input-acquisition.log
+          if($LASTEXITCODE){throw 'Exact native input recovery failed; no unverified code is usable'}
+      - name: Encrypt verified inputs for private client preparation
+        if: steps.acquire.outcome == 'success'
+        shell: pwsh
+        run: ./hollowwake/startup-investigation/Protect-VerifiedCode.ps1 -InputRoot "$env:RUNNER_TEMP/HollowwakeVerifiedCode" -Manifest hollowwake/native-client-0.5.0/App/boot-inputs.json -PublicKey hollowwake/startup-investigation/export-handoff-recipient-public.pem -OutputDirectory "$env:RUNNER_TEMP/HollowwakeEncryptedCode"
+      - name: Retain checks only; no placeholder package or game binary publication
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hollowwake-export-handoff-checks
+          path: |
+            artifacts/handoff/*.json
+            artifacts/handoff/*.log
+          retention-days: 14
+      - name: Retain recipient-encrypted original inputs only if recovered
+        if: steps.acquire.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hollowwake-export-handoff-private-code
+          path: ${{ runner.temp }}/HollowwakeEncryptedCode/
+          retention-days: 14
