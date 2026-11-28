@@ -24,3 +24,11 @@ jobs:
           $null=[System.Management.Automation.Language.Parser]::ParseFile((Join-Path $env:GITHUB_WORKSPACE 'hollowwake/native-client-0.5.0/tests/Test-IntegratedWindowsClient.ps1'),[ref]$tokens,[ref]$errors)
           if($errors.Count){$errors|ForEach-Object{Write-Error $_.Message};exit 1}
           Write-Host 'PASS Windows observer syntax; no game, login or Xbox execution claimed'
+      - name: Compile owned Windows observer interop without invoking Windows APIs
+        shell: pwsh
+        run: |
+          $text=Get-Content (Join-Path $env:GITHUB_WORKSPACE 'hollowwake/native-client-0.5.0/tests/Test-IntegratedWindowsClient.ps1') -Raw
+          $blocks=[regex]::Matches($text,"(?ms)Add-Type @'\r?\n(.*?)\r?\n'@")
+          if($blocks.Count-ne 1){throw 'Expected one owned observer interop block'}
+          Add-Type -TypeDefinition $blocks[0].Groups[1].Value
+          Write-Host 'PASS owned observer C# compilation; no Windows API or game execution'

@@ -1,0 +1,25 @@
+{
+  "sourceCommit": "62a774f15f66c3446d683b5a88eb336e0d6a3d4e",
+  "runId": 46097321171,
+  "scope": "Source checks only; no proprietary client, Fortnite authentication or Xbox execution",
+  "ownedPeTestsPassed": 7,
+  "windowsObserverSyntaxPassed": true,
+  "tested": [
+    "ASCII full HTTPS URLs preserve endpoint paths",
+    "UTF-16 full HTTPS URLs preserve endpoint paths",
+    "Missing actual OAuth origins reject without partial writes",
+    "Executable-section strings are rejected",
+    "Original 27-literal inventory remains required",
+    "Only exact HTTPS service authorities are rewritten",
+    "Wrong input SHA rejects without writes"
+  ],
+  "privateClientInventoryValidated": false,
+  "integratedClientLoginValidated": false,
+  "privateCandidateVersion": "0.6.23.0",
+  "blockedOperation": "Read retained original/converted client and config files, and delivery private key, in selected Cloud workspace",
+  "observedCommandError": "No usable execution environment is available. Wait for an environment to become available before using this tool.",
+  "providerStatusSeparatelyReportedRunning": true,
+  "minimumMissingRequirement": "Usable execution access to the same retained Cloud workspace",
+  "originalBuildReuploadRequired": false,
+  "workingCompanionWebsiteAccountsAndRollbackChanged": false
+}
