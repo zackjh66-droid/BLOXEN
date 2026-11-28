@@ -1,0 +1,21 @@
+name: Hollowwake actual client evidence reader
+on:
+  push:
+    branches: ['hollowwake/native-system-route']
+    paths: ['.github/workflows/hollowwake-client-evidence-reader.yml', 'hollowwake/integrated-windows-test/read-evidence.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Read hash-verified logs and exact screenshots; never game binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python hollowwake/integrated-windows-test/read-evidence.py --run-id 46093663042 --source-sha ece1cccc8cc30f16d41bef660381fa055532bfe7
