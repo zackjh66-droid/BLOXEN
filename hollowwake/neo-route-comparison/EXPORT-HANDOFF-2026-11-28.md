@@ -1,0 +1,98 @@
+# Converted client export handoff
+
+Hollowwake's experimental Launch path now calls the converted client's explicit
+export through a real native worker callback. Its client converter emits a
+position-independent leaf jump from that export to the unchanged original entry.
+These are source changes with passing Windows integration checks. They are not
+proof that Fortnite 6.21 reaches its loading screen or lobby.
+
+## Reference inspected
+
+The exact supplied `NeoXS_1.0.6.0_x64.msix` was recovered and its SHA-256 matched
+`9d7ead048380ffd73d15afe1c53bd03c54a4ba186a93856bff652937c2c03ef8`.
+Its actual bundled client DLL is 123,868,672 bytes, SHA-256
+`888cf95913857f6b75b6f7ee570a2a6e59c1b71c83db3b5da40f47a8c3b2223d`.
+
+The Neo host passes `StartFortnite` as a worker parameter. Its callback at RVA
+`0x9f20` calls that function. The client has a six-byte leaf DllMain, and its
+`StartFortnite` export at RVA `0x7995010` jumps to RVA `0x438aa50`.
+The downloaded manifest is 10.40-CL-9380822: 175 asset files, 29,764,433,419
+transfer bytes, 64,668,683,793 logical installed bytes, and no EXE/DLL entries.
+The native client is supplied by the MSIX, rather than replaced by that manifest.
+
+Static inspection found 1,010 client bindings with matching packaged exports;
+30 unmatched packaged exports are delayed Vivox voice bindings. Another 167
+system imports remain unverified by the static Linux inspection. Export presence
+does not establish implementation behavior or Xbox compatibility. The earlier
+downloaded asset files were not retained and are not claimed as recovered here.
+The reproducible static report is `neo-package-static-2026-11-27.json`.
+
+## Hollowwake implementation
+
+- The existing UI still calls `HWAttemptPackagedClient`. Its native path retains
+  account-ticket, content, signature/hash, dependency and graphics-window checks.
+- `Runtime.cpp` now selects `NativeClientHandoff::ExportCallback`. The previous
+  direct OS-entry route remains available for controlled comparison.
+- The native worker calls the actual client export, retains a real return frame,
+  and reports the actual thread result. Failed exit queries cannot become a
+  fabricated successful zero exit, including a failed query with no last error.
+- The converter keeps the original executable instructions, imports, relocations,
+  TLS, unwind information and existing exports. Its appended RX launch thunk is
+  outside the export directory and separate from DllMain. Relative-branch bounds
+  are checked, and source hashes remain pinned.
+- Only the experimental source branch changed. No working companion, website,
+  account service, owner administration, matchmaking policy or rollback release
+  was deployed or replaced. No placeholder APPX was published as a game build.
+
+## Checks performed
+
+[Windows handoff run 46085364755](https://github.com/zackjh66-droid/BLOXEN/actions/runs/46085364755)
+passed the production native runtime compilation and owned-code execution checks:
+
+- Both handoff modes execute a real entry on a separate OS thread with native
+  TLS, an exact 1 MiB reserved stack, and no inherited host COM initialization.
+- Actual return `621` and explicit `ExitThread(77)` are preserved. Missing exit
+  providers, invalid modes/reservations and failed queries are rejected.
+- An owned EXE is converted by the production converter, loaded by Windows, and
+  invoked through the production export callback and jump thunk. TLS callbacks,
+  original exports/forwarders, module identity and unwind registration execute.
+- DLL attachment executes the owned original entry zero times; explicit launch
+  executes it exactly once. Its recorded return address belongs to the host
+  callback, preventing an unnoticed compiler tail-call substitution.
+- The real C++/CX Launch integration compiles. `GetExitCodeThread` remains a
+  dynamically resolved dependency rather than an eager launcher import.
+
+[Native system regression run 46085168695](https://github.com/zackjh66-droid/BLOXEN/actions/runs/46085168695)
+also passed. Nonsecret receipts are retained under
+`../startup-investigation/evidence/export-handoff-2026-11-28/` so their retention
+does not depend on temporary Actions artifacts. These receipts explicitly mark
+Fortnite and Xbox execution false. The full Season 6 redirected and unredirected
+import inventories have not been revalidated against this changed client build.
+
+## Exact remaining blocker
+
+The next operation is acquiring the original hash-pinned 6.21 native files for
+the initialized-image preparation pipeline. The recovery receipt is
+`recovered: false`, with a primary `URLError` and failed mirror recovery. The
+Windows source probe records connection failures for the ERA and Simplyblk URLs
+and HTTP 404 at the actual Reboot destination `https://builds.rebootfn.org/6.21.rar`.
+No archive file, different build or third-party launcher was accepted/executed.
+
+The existing Sites configuration still references private content hosting, but
+its credential values are masked. The connected Vercel project's default public
+Blob store reports zero objects; this does not establish the state of the older
+separate private archive store. No configuration, secret or access setting was
+changed in these read-only checks.
+
+An accessible authorized copy or current signed read URL for the preserved
+`6.21.zip` is required to continue actual client preparation and execution. The
+recorded archive SHA-256 is
+`bae66d8b0ff7e8ebea4361e835579c180bc2a2e618d04808f72b40214ababee5`;
+the main EXE must match
+`9d18fb5c5c43ddc21251d5ce9e026ca01f90d42921dd741973bd5536e8949478`.
+Neo's 10.40 DLL is not substituted for the required 6.21 client.
+
+Fortnite's entry point was not executed in these new tests. The last full-client
+Windows result from the earlier source still failed inside original game code;
+there is no demonstrated new loading-screen or lobby result. No updated signed
+game-containing Xbox package can be claimed ready from these checks alone.

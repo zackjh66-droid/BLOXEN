@@ -1,0 +1,23 @@
+{
+  "sources": [
+    {
+      "failureType": "System.Management.Automation.MethodInvocationException",
+      "buildVerified": false,
+      "source": "https://public-build-archives-bucket.erafn.dev/6.21.zip",
+      "hresult": "0x80131501"
+    },
+    {
+      "failureType": "System.Management.Automation.MethodInvocationException",
+      "buildVerified": false,
+      "source": "https://public.simplyblk.xyz/6.21.rar",
+      "hresult": "0x80131501"
+    },
+    {
+      "destination": "https://builds.rebootfn.org/6.21.rar",
+      "status": 404,
+      "buildVerified": false,
+      "source": "https://builds.rebootfn.org/6.21.rar"
+    }
+  ],
+  "scope": "Bounded source availability only; redirects recorded without query strings; no archive execution or build identity claim"
+}

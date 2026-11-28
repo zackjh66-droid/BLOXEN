@@ -1,0 +1,28 @@
+{
+  "inputSha256": "4f85f1fe9983e201a5b2022a165343e81f23ad75dac55a9052ca35fed3b28489",
+  "outputSha256": "97321a90e19c471f53e3d85c07b97ee4f5e0b6bec2fa99fa4a12d20a7b636b75",
+  "inputBytes": 5120,
+  "outputBytes": 5632,
+  "originalInputUnchanged": true,
+  "exportStorage": "new RX section",
+  "headerPaddingPreserved": true,
+  "originalEntryRva": 4224,
+  "newDllEntryRva": 24896,
+  "entryExport": "StartHollowwakeClient",
+  "entryExportRva": 24912,
+  "entryExportTargetRva": 4224,
+  "entryHandoff": "position-independent leaf tail jump",
+  "priorExportSlotsPreserved": 6,
+  "priorExportNamesPreserved": 6,
+  "forwardersPreserved": 1,
+  "changes": [
+    "DLL characteristic",
+    "original leaf DllMain returns TRUE; explicit launch export tail-jumps to unchanged original EXE entry",
+    "appended export data preserving prior exports and forwarders",
+    "checksum and invalidated Authenticode directory cleared"
+  ],
+  "nativeLoadTested": false,
+  "fortniteExecuted": false,
+  "xboxTested": false,
+  "portableClientClaimed": false
+}

@@ -1,0 +1,29 @@
+{
+  "scope": "Production handoff fixtures only; no Fortnite or Xbox execution",
+  "passed": true,
+  "invalidHandoffRejected": true,
+  "cases": [
+    {
+      "handoff": "os-entry",
+      "passed": true,
+      "hresult": 0,
+      "entryResult": 621,
+      "reservedStackBytes": 1048576,
+      "missingProviderRejected": true,
+      "explicitThreadExitCodePreserved": true,
+      "failedExitQueryRejected": true,
+      "failedQueryWithoutLastErrorRejected": true
+    },
+    {
+      "handoff": "export-callback",
+      "passed": true,
+      "hresult": 0,
+      "entryResult": 621,
+      "reservedStackBytes": 1048576,
+      "missingProviderRejected": true,
+      "explicitThreadExitCodePreserved": true,
+      "failedExitQueryRejected": true,
+      "failedQueryWithoutLastErrorRejected": true
+    }
+  ]
+}
