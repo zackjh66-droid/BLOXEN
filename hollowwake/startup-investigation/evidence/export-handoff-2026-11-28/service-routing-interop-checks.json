@@ -1,0 +1,12 @@
+{
+  "sourceCommit": "5bc7cdcfdd1f278e49d8fa9362ad7a86b757c228",
+  "runId": 46097665450,
+  "scope": "Owned PE fixtures and observer compilation only; no native client/game/Xbox proof",
+  "ownedPeTestsPassed": 7,
+  "windowsObserverSyntaxPassed": true,
+  "windowsObserverCSharpCompilationPassed": true,
+  "windowsApisInvokedByTheseChecks": false,
+  "privateClientInventoryValidated": false,
+  "fortniteLoginValidated": false,
+  "workspaceCommandAccessStillUnavailable": true
+}
