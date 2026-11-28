@@ -122,6 +122,26 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
   $nativeReturns=[regex]::Matches($managedNow,'Native loading returned (-?\d+)\.')
   if($nativeReturns.Count){$nativeReturn=[int]$nativeReturns[$nativeReturns.Count-1].Groups[1].Value;$result.nativeReturnCode=$nativeReturn;$result.nativeReturnCodeHex=('0x'+$nativeReturn.ToString('X8'));if($nativeReturn-lt 0){$result.stage='actual-native-launch-returned-error';$result.failure=('Actual native startup returned '+$result.nativeReturnCodeHex+'; original entry and lobby are not established.');Screenshot 'Windows-native-launch-returned-error';break}}
 
+  # Stop only after the actual client reports auth failure AND returns to its
+  # unauthenticated sign-in flow. Preserve the first bounded protocol error;
+  # no request headers, bodies or tokens enter the result JSON.
+  $gameLogRoot=Join-Path $data 'GameClean/6.21/FortniteGame/Saved/Logs'
+  if(Test-Path -LiteralPath $gameLogRoot){
+   $latestGame=Get-ChildItem -LiteralPath $gameLogRoot -File -Filter '*.log'|Where-Object{$_.LastWriteTimeUtc-ge $attemptStarted-and $_.Length-le 4194304-and !($_.Attributes-band [IO.FileAttributes]::ReparsePoint)}|Sort-Object LastWriteTimeUtc -Descending|Select-Object -First 1
+   if($latestGame){
+    $probe='';try{$probe=Get-Content -LiteralPath $latestGame.FullName -Raw}catch{}
+    if($probe-match 'Client auth request failed\.'-and $probe-match '(?:No Autologin|Pushing SignInWidget_)'){
+     $result.stage='actual-client-authentication-failed';$result.fortniteAuthenticationObserved=$false;$result.firstFailedOperation='POST /account/api/oauth/token'
+     $protocolError=[regex]::Match($probe,'ErrorCode=(errors\.[a-zA-Z0-9_.-]{1,120})(?:,|\s)')
+     if($protocolError.Success){$result.firstAuthErrorCode=$protocolError.Groups[1].Value}
+     $httpError=[regex]::Match($probe,'Invalid response\.[^\r\n]*\bcode=([1-5][0-9]{2})\s')
+     if($httpError.Success){$result.firstAuthHttpStatus=[int]$httpError.Groups[1].Value}
+     $result.failure='Original Fortnite client reported authentication failure and returned to unauthenticated sign-in; no authenticated lobby observed.'
+     Screenshot ('Windows-actual-client-authentication-failed-'+$tick);break
+    }
+   }
+  }
+
   if($tick-in @(2,4,6,8,10,12,24,36)-or !$alive){Screenshot ('Windows-actual-client-after-launch-'+$tick)}
   $dialogs=[Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Window))
   $titles=@();foreach($dialog in $dialogs){$title=$dialog.Current.Name;if($title-match 'Fortnite|Error|Message|Hollowwake'){$texts=$dialog.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Text));$body=@();foreach($textControl in $texts){if($textControl.Current.Name.Length-lt 1000){$body+=$textControl.Current.Name}};$body=@($body|ForEach-Object{$_-replace '(?i)(-AUTH_PASSWORD=)[^\s]+','$1[REDACTED]'-replace '(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])','[REDACTED]'});$titles+=@{title=$title;text=$body};if(($body-join ' ')-match 'Failed to open descriptor file'){ $result.firstEngineError=($body-join ' ');$result.originalEngineStartupObserved=$true }}}

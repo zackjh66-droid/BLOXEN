@@ -1,0 +1,53 @@
+{
+  "stage": "actual-client-authentication-failed",
+  "windowsTest": true,
+  "xboxTested": false,
+  "launchButtonInvoked": true,
+  "nativeThreadCreated": true,
+  "engineInitializationObserved": true,
+  "frontendMapLoadObserved": true,
+  "originalLobbyObserved": false,
+  "serverMenusVerified": false,
+  "package": "Hollowwake.NativeClientExperiment_0.6.24.0_x64__hhk4xxjdv8gbt",
+  "nativeHandoff": "export-callback",
+  "fortniteAuthenticationObserved": false,
+  "firstFailedOperation": "POST /account/api/oauth/token",
+  "runId": 46152274107,
+  "sourceCommit": "abf483b045ac1c4529df15e4f447260fdef42e99",
+  "evidenceArtifact": 15267210854,
+  "evidenceZipSha256": "50de2c2ea4d671b8813573124f48035089ffd4044d2cdf2ed9d6e8506a7906ce",
+  "observations": 28,
+  "aliveObservations": 28,
+  "verifiedGameFiles": 139,
+  "verifiedGameBytes": 26449827840,
+  "wholeArchiveHashPassed": true,
+  "allGameFileHashesPassed": true,
+  "firstAuthHttpStatus": 401,
+  "firstAuthErrorCode": "errors.hollowwake.invalid_client_metadata",
+  "originalAccountDnsFailureObserved": false,
+  "projectOAuthRequestObserved": true,
+  "redirected": {
+    "total": 843,
+    "unresolved": 0
+  },
+  "unredirected": {
+    "total": 838,
+    "unresolved": 0
+  },
+  "additionalAPEX": {
+    "total": 1,
+    "unresolved": 0
+  },
+  "dynamicPSAPI": {
+    "total": 5,
+    "unresolved": 0
+  },
+  "licensedProviderMissing": 0,
+  "websiteAdapterCorrection": {
+    "siteVersion": 50,
+    "commit": "e31e6ea171d825de8c8a8c4ada7ceba119424c32",
+    "focusedHttpFixtureTestsPassed": 21,
+    "nativeRetestPending": true
+  },
+  "matchmakingEnabled": false
+}
