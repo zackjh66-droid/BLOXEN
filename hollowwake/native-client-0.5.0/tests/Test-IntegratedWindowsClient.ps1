@@ -94,6 +94,7 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
   $alive=[bool](Get-Process -Id $applicationPid -ErrorAction SilentlyContinue)
   $nativeText='';if(Test-Path $native){$nativeText=Get-Content $native -Raw}
   if($nativeText-match 'NATIVE_THREAD original entry is OS start address'){$result.nativeThreadCreated=$true}
+  if($nativeText-match '(?m)^NATIVE_STARTUP handoff=(export-callback|os-entry) thread=[0-9]+ stackReserve=1048576;'){$result.nativeThreadCreated=$true;$result.nativeHandoff=$Matches[1]}
   $managedNow='';if(Test-Path $managed){$managedNow=Get-Content $managed -Raw}
   $nativeReturns=[regex]::Matches($managedNow,'Native loading returned (-?\d+)\.')
   if($nativeReturns.Count){$nativeReturn=[int]$nativeReturns[$nativeReturns.Count-1].Groups[1].Value;$result.nativeReturnCode=$nativeReturn;$result.nativeReturnCodeHex=('0x'+$nativeReturn.ToString('X8'));if($nativeReturn-lt 0){$result.stage='actual-native-launch-returned-error';$result.failure=('Actual native startup returned '+$result.nativeReturnCodeHex+'; original entry and lobby are not established.');Screenshot 'Windows-native-launch-returned-error';break}}
