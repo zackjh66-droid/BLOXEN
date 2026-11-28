@@ -173,6 +173,14 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
  # observing a window. Neither marker establishes visible menus or a lobby.
  foreach($engineLog in (Get-ChildItem -LiteralPath $OutputDirectory -File -Filter 'game-log-mapped-*.log')){
   $engineText=Get-Content -LiteralPath $engineLog.FullName -Raw
+  # A service-policy shutdown is not a native crash. Preserve the exact
+  # observed title enumeration failure even if the process already exited.
+  if($engineText-match 'EnumerateFiles request failed\.'-and $engineText-match 'UpdateFailure_HotfixCheck'){
+   $result.stage='actual-client-prelogin-title-files-failed';$result.firstFailedOperation='GET /fortnite/api/cloudstorage/system';$result.fortniteAuthenticationObserved=$false
+   $titleError=[regex]::Match($engineText,'ErrorCode=(errors\.[a-zA-Z0-9_.-]{1,120})(?:,|\s)');if($titleError.Success){$result.firstServiceErrorCode=$titleError.Groups[1].Value}
+   $titleStatus=[regex]::Match($engineText,'Invalid response\.[^\r\n]*\bcode=([1-5][0-9]{2})\s');if($titleStatus.Success){$result.firstServiceHttpStatus=[int]$titleStatus.Groups[1].Value}
+   $result.failure='Original client title enumeration failed and its hotfix check blocked startup; no authenticated lobby observed.'
+  }
   if($engineText-match 'Could not resolve host: (account-public-service-[a-z0-9-]+\.(?:ol|ak)\.epicgames\.com)'){
    $result.firstFailedServiceHost=$Matches[1];$result.firstFailedOperation='POST /account/api/oauth/token'
    $result.fortniteAuthenticationObserved=$false;$result.clientAuthFailure='Original account-service DNS request failed; Hollowwake authentication was not reached'

@@ -1,0 +1,38 @@
+{
+  "run": 46159100043,
+  "sourceCommit": "d8d6dcbdce5961de8c80b47e69f1b20b7ec35ee8",
+  "platform": "Windows",
+  "xboxTested": false,
+  "originalClientExecuted": true,
+  "engineInitializationObserved": true,
+  "frontendMapLoadObserved": true,
+  "originalLobbyObserved": false,
+  "playerLoginObserved": false,
+  "firstFailingOperation": "GET /fortnite/api/cloudstorage/system",
+  "httpStatus": 403,
+  "serverError": "errors.hollowwake.application_grant_not_account_authority",
+  "originalFailure": "UpdateFailure_HotfixCheck",
+  "originalCloseReason": "app environment code 4",
+  "processExitCode": 0,
+  "evidenceArtifact": 15270297405,
+  "evidenceArtifactSha256": "17df33fadf5f37c18bf3bf49066a120aa531ec5bfd3d634c985ad3579f536c27",
+  "sameInventoryWindowsResults": {
+    "redirected": {
+      "total": 843,
+      "unresolved": 0
+    },
+    "unredirected": {
+      "total": 838,
+      "unresolved": 0
+    },
+    "additionalApex": {
+      "total": 1,
+      "unresolved": 0
+    },
+    "dynamicPsapi": {
+      "total": 5,
+      "unresolved": 0
+    }
+  },
+  "classification": "Original game rejected failed system-title enumeration then shut down normally. This does not establish lobby login or Xbox compatibility."
+}
