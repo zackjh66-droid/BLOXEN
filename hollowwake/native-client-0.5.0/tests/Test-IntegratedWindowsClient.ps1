@@ -197,6 +197,13 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
    $httpError=[regex]::Match($engineText,'Invalid response\.[^\r\n]*\bcode=([1-5][0-9]{2})\s');if($httpError.Success){$result.firstAuthHttpStatus=[int]$httpError.Groups[1].Value}
    $result.failure='Original client update check failed and blocked autologin; engine initialization is not authenticated lobby success.'
   }
+  if($engineText-match 'Requesting close: app environment code 4'){
+   $result.applicationEnvironmentCode=4;$result.missingCompatibleLauncherHandoff=$true;$result.originalClientRequestedClose=$true
+   if(!$result.firstFailedOperation-or $result.stage-eq 'actual-client-process-exited'){
+    $result.stage='actual-client-launch-environment-rejected';$result.firstFailedOperation='original UAC launcher environment validation';$result.fortniteAuthenticationObserved=$false
+    $result.failure='Original client rejected the launch environment (MissingLauncher, code 4) and requested shutdown; no player login or authenticated lobby observed.'
+   }
+  }
   if($engineText-match 'LogInit: Display: Game Engine Initialized\.'){$result.engineInitializationObserved=$true}
   if($engineText-match 'LogLoad: Took [0-9.]+ seconds to LoadMap\(/Game/Maps/Frontend\)'){$result.frontendMapLoadObserved=$true}
   $uiStates=[regex]::Matches($engineText,'SetUIState\] states from: [A-Za-z0-9_]+ to ([A-Za-z0-9_]+)')

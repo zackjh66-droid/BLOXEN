@@ -1,0 +1,62 @@
+{
+  "run": 46162629051,
+  "sourceCommit": "b208ba739aa58bb9137766a20ebd5c7a5204a284",
+  "platform": "Windows",
+  "packageVersion": "0.6.24.0",
+  "xboxTested": false,
+  "originalEntryExecuted": true,
+  "engineInitialized": true,
+  "nativeD3DWindowCreated": true,
+  "frontendMapLoadObserved": true,
+  "originalLoadingScreenVisuallyObserved": true,
+  "loadingScreenshot": "IntegratedWindows/Windows-actual-client-after-launch-2.png",
+  "authenticatedLobbyObserved": false,
+  "playerTokenRedemptionObserved": false,
+  "autologinStateMachineStarted": true,
+  "sameInventoryWindowsResults": {
+    "redirectedTotal": 843,
+    "redirectedUnresolved": 0,
+    "unredirectedTotal": 838,
+    "unredirectedUnresolved": 0,
+    "additionalApexTotal": 1,
+    "additionalApexUnresolved": 0,
+    "dynamicPsapiTotal": 5,
+    "dynamicPsapiUnresolved": 0,
+    "providerUnresolved": 0
+  },
+  "verifiedData": {
+    "files": 139,
+    "bytes": 26449827840,
+    "originalArchiveSha256": "bae66d8b0ff7e8ebea4361e835579c180bc2a2e618d04808f72b40214ababee5"
+  },
+  "fixedOperation": {
+    "method": "GET",
+    "path": "/fortnite/api/cloudstorage/system",
+    "beforeStatus": 403,
+    "afterStatus": 200,
+    "gameUpdateResult": "UpdateSuccess_NoChange"
+  },
+  "firstRemainingFailure": {
+    "operation": "original UAC launcher environment validation",
+    "code": 4,
+    "nativeMessageKey": "UnsafeEnvironment_BodyMissingLauncher",
+    "nativeWarning": "UACClient appears to have been directly launched. False-positive kicks are likely",
+    "effect": "Forces logout after autologin starts, requests shutdown",
+    "processExitCode": 0
+  },
+  "bootstrapResearch": {
+    "preservedArchiveEntries": 422,
+    "archiveContainsFortniteLauncher": true,
+    "launcherSha256": "fbf48599ea966593c68332dcb2782ce7b3b0c988dc642b8c49b174be4ec0a068",
+    "launcherIdentification": "Third-party managed launcher identifying SSL-pinning bypass; not a verified official bootstrap",
+    "thirdPartyLauncherExecuted": false,
+    "batchScriptsExecuted": false,
+    "checksDisabled": false,
+    "unresolvedRequirement": "Supported original launcher/bootstrap handoff compatible with the in-process Xbox route; current archive launcher is not a supported implementation."
+  },
+  "evidenceArtifact": 15271157871,
+  "evidenceArtifactSha256": "c43ca63111f72378335048357b1d886393eae9debd469f331bc8103860c21dbb",
+  "privateSignedEncryptedArtifact": 15270694788,
+  "privateSignedEncryptedArtifactSha256": "677848d23475fc7ae38176e3ee57502aa2fcd989f7ba2768bca5832a7f12e06b",
+  "conclusion": "Original Windows loading screen and real server consumption demonstrated; player login, original lobby, and Xbox compatibility not demonstrated. Do not promote as completed game."
+}

@@ -34,5 +34,12 @@
       "unresolved": 0
     }
   },
-  "classification": "Original game rejected failed system-title enumeration then shut down normally. This does not establish lobby login or Xbox compatibility."
+  "classification": "Original game rejected failed system-title enumeration then shut down normally. This does not establish lobby login or Xbox compatibility.",
+  "separateLaunchEnvironmentFailure": {
+    "code": 4,
+    "messageKey": "UnsafeEnvironment_BodyMissingLauncher",
+    "note": "Later static analysis identifies a separate launcher-environment failure. Do not attribute the process exit solely to HTTP403."
+  },
+  "originalLoadingScreenVisuallyObserved": true,
+  "loadingScreenshot": "IntegratedWindows/Windows-actual-client-after-launch-4.png"
 }
