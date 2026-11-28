@@ -1,5 +1,6 @@
 #include "ClientLaunchIdentity.h"
 #include "ClientServiceConfig.h"
+#include "HollowwakeLaunchVerification.h"
 #include "ClientCryptoEnvironment.h"
 #include "CrashLocation.h"
 #include "ClientTransferFailure.h"
@@ -232,7 +233,7 @@ static LONG CALLBACK NativeCrashRecord(EXCEPTION_POINTERS* data){static std::ato
 // Explicit native-loader experiment. It accepts no download URL, credentials,
 // arbitrary DLL path or user command line. The UI's existing mapper is unchanged.
 static Hollowwake::ClientLaunchIdentity gameIdentity;
-static HRESULT PrepareClientServiceConfig(){
+static HRESULT PrepareClientServiceConfig(bool verifiedHollowwakeLaunch=false){
  // The actual Windows game log names Saved/Config/WindowsClient/Engine.ini.
  // DataFiles maps that own-user FortniteGame subtree to this exact data root.
  // No ticket or launcher session is written into configuration or its backup.
@@ -262,8 +263,8 @@ static HRESULT PrepareClientServiceConfig(){
    utf8.resize(size);if(!WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,decoded.data(),(int)decoded.size(),&utf8[0],size,nullptr,nullptr))return HRESULT_FROM_WIN32(GetLastError());
   }else utf8.clear();
  }
- std::string merged;try{merged=Hollowwake::MergeClientServiceConfig(utf8);}catch(const std::invalid_argument&){return HRESULT_FROM_WIN32(ERROR_INVALID_DATA);}
- if(original==merged){Log("NATIVE_SERVICE_CONFIG unchanged MCP primary/alternate configuration; native consumption remains to be observed");return S_OK;}
+ std::string merged;try{merged=Hollowwake::MergeClientServiceConfig(utf8,verifiedHollowwakeLaunch);}catch(const std::invalid_argument&){return HRESULT_FROM_WIN32(ERROR_INVALID_DATA);}
+ if(original==merged){Log("NATIVE_SERVICE_CONFIG unchanged managed routing and launcher policy; native consumption remains to be observed");return S_OK;}
  // Preserve the first pre-change file. If writing fails, entry remains blocked;
  // the original is available beside Engine.ini for recovery and inspection.
  auto backup=file+L".before-hollowwake-routing";
@@ -273,18 +274,24 @@ static HRESULT PrepareClientServiceConfig(){
  {std::ofstream output(file,std::ios::binary|std::ios::trunc);if(!output||!output.write(merged.data(),merged.size())||!output.flush())return E_FAIL;}
  std::ifstream check(file,std::ios::binary);std::string observed((std::istreambuf_iterator<char>(check)),{});
  if(check.bad()||observed!=merged)return E_FAIL;
+ Log(std::string("NATIVE_LAUNCH_POLICY ")+(verifiedHollowwakeLaunch?"Hollowwake signed-package and live-account verification replaces vendor launcher requirement; PAK checks and failure close enabled":"original launcher requirement armed; PAK checks and failure close enabled"));
  Log("NATIVE_SERVICE_CONFIG written and read back Saved/Config/WindowsClient/Engine.ini; HTTPS MCP primary and alternate host=hollowwake.jihnjohn10.chatgpt.site; no credentials stored; game consumption/login unverified");return S_OK;
 }
 extern "C" __declspec(dllexport) int __cdecl HWConfigureClientLogin(const wchar_t* code,unsigned seconds){
  if(!code||wcsnlen_s(code,44)!=43)return E_INVALIDARG;
  return gameIdentity.Configure(std::wstring(code),seconds,GetTickCount64())?S_OK:E_ACCESSDENIED;
 }
+extern "C" __declspec(dllexport) int __cdecl HWConfigureHollowwakeLogin(const wchar_t* code,const wchar_t* account,unsigned seconds){
+ if(!code||!account||wcsnlen_s(code,44)!=43||wcsnlen_s(account,33)!=32)return E_INVALIDARG;
+ return gameIdentity.ConfigureAccount(std::wstring(code),std::wstring(account),seconds,GetTickCount64())?S_OK:E_ACCESSDENIED;
+}
 extern "C" __declspec(dllexport) int __cdecl HWAttemptPackagedClient(){
  try{
   if(!boundCoreWindow||!gamePanel){Log("NATIVE_LOAD_BLOCKED graphics window not bound");return E_UNEXPECTED;}
   static std::atomic<bool> attempted{false};if(attempted.exchange(true))return HRESULT_FROM_WIN32(ERROR_ALREADY_EXISTS);
-  Log("ATTEMPT_BEGIN runtime=0.6.24.0 native-packaged route");
+  Log("ATTEMPT_BEGIN runtime=0.6.25.0 native-packaged route");
   {auto slash=logName.find_last_of(L"/\\");if(slash!=std::wstring::npos){std::ofstream reset(logName.substr(0,slash+1)+L"native-imports-unresolved.txt",std::ios::trunc);}}
+  auto trustedPackage=Hollowwake::VerifySignedHollowwakePackage(Log);if(FAILED(trustedPackage)){Log("NATIVE_LOAD_BLOCKED signed Hollowwake package verification failed HRESULT="+std::to_string((long)trustedPackage));return trustedPackage;}
   auto preflight=HWPreflightClient();if(FAILED(preflight))return preflight;
   // Read the same real own-user known folder requested by the original main
   // image. Redirect only its FortniteGame subtree into private app storage.
@@ -310,7 +317,7 @@ extern "C" __declspec(dllexport) int __cdecl HWAttemptPackagedClient(){
   std::wstring launchCommand=L"FortniteClient-Win64-Shipping.exe -windowed -d3d11 -ResX="+std::to_wstring(launchWidth)+L" -ResY="+std::to_wstring(launchHeight);
   auto deviceFamily=Windows::System::Profile::AnalyticsInfo::VersionInfo->DeviceFamily;
   if(std::wstring(deviceFamily->Data())==L"Windows.Desktop"||std::wstring(deviceFamily->Data())==L"Windows.Server"){launchCommand+=L" -AllowSoftwareRendering";Log("NATIVE_STARTUP Windows desktop/server permits the original engine software-adapter option; actual feature-level checks and hardware preference retained");}
-  std::wstring gameLogin;if(!gameIdentity.Consume(GetTickCount64(),gameLogin)){Log("NATIVE_LOAD_BLOCKED a fresh linked-account launch ticket is required");return E_ACCESSDENIED;}launchCommand+=gameLogin;
+  std::wstring gameLogin,proofCode,proofAccount;struct WipeLaunchProof{std::wstring& code;~WipeLaunchProof(){if(!code.empty())SecureZeroMemory(&code[0],code.size()*sizeof(wchar_t));}} wipeProof{proofCode};if(!gameIdentity.Consume(GetTickCount64(),gameLogin,&proofCode,&proofAccount)){Log("NATIVE_LOAD_BLOCKED a fresh linked-account launch ticket is required");return E_ACCESSDENIED;}launchCommand+=gameLogin;
   if(!Hollowwake::ConfigurePackagedNamespace(L"Fortnite621.imports.private.dll",launchCommand.c_str())){Log("NATIVE_LOAD_BLOCKED namespace configuration refused");return E_UNEXPECTED;}
   Log("NATIVE_STARTUP windowed D3D11 requested at actual virtual viewport; one-time game exchange ticket configured; no project session supplied");
   crashLookup=reinterpret_cast<Hollowwake::CrashModuleLookup>(Hollowwake::ResolveNativeSystemImport("kernel32.dll","GetModuleHandleExW"));
@@ -338,6 +345,9 @@ extern "C" __declspec(dllexport) int __cdecl HWAttemptPackagedClient(){
   }
   if(!Hollowwake::RegisterPackagedDependency(L"dsound.dll",L"HWAUD.dll",L"6.21/FortniteGame/Binaries/Win64/dsound.dll"))return E_INVALIDARG;
   for(auto pair: {std::make_pair(L"imm32.dll",L"HWIM.dll"),std::make_pair(L"opengl32.dll",L"HWGL.dll"),std::make_pair(L"dwmapi.dll",L"HWDWM.dll"),std::make_pair(L"d3d9.dll",L"HWD9.dll")}){auto logical=std::wstring(L"6.21/FortniteGame/Binaries/Win64/")+pair.first;if(!Hollowwake::RegisterPackagedDependency(pair.first,pair.second,logical.c_str()))return E_INVALIDARG;}
+  auto accountLaunch=Hollowwake::VerifyHollowwakeAccountLaunch(proofCode,proofAccount,Log);if(FAILED(accountLaunch)){Log("NATIVE_LOAD_BLOCKED live Hollowwake account launch verification failed HRESULT="+std::to_string((long)accountLaunch));return accountLaunch;}
+  auto launchPolicy=PrepareClientServiceConfig(true);if(FAILED(launchPolicy)){Log("NATIVE_LOAD_BLOCKED verified Hollowwake launch policy could not be written/read back");return launchPolicy;}
+  struct RestoreLauncherPolicy{~RestoreLauncherPolicy(){try{PrepareClientServiceConfig(false);}catch(...){}}} restoreLauncherPolicy;
   Log("NATIVE_LOAD calling real LoadPackagedLibrary; dependency TLS/DllMain can execute here");
   auto module=LoadPackagedLibrary(L"6.21\\FortniteGame\\Binaries\\Win64\\Fortnite621.imports.private.dll",0);if(!module){auto error=GetLastError();Log("NATIVE_LOAD_FAILED Win32="+std::to_string(error));return HRESULT_FROM_WIN32(error);}
   crashClientImage=module;

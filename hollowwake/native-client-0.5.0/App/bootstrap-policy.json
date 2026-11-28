@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "policy": "hollowwake-launch-621-v1",
+  "originalVendorLauncherRequirementReplaced": true,
+  "replacementRequires": [
+    "OS-registered signed x64 Hollowwake package identity and status",
+    "Package.VerifyContentIntegrityAsync succeeds",
+    "All pinned packaged client/dependency hashes match",
+    "Live HTTPS verification of fresh unused linked-account game grant",
+    "Matching account/build/package-family/fresh nonce/expiry"
+  ],
+  "accountProofEndpoint": "https://hollowwake.jihnjohn10.chatgpt.site/client621/bootstrap/verify",
+  "serverAttestsRemotePackage": false,
+  "accountReplyIndependentlySigned": false,
+  "accountReplyAuthenticatedBy": "Platform HTTPS server certificate validation; redirects and cookies disabled",
+  "vendorLauncherPolicyArmedBeforeAttempt": true,
+  "pakChecksEnabled": true,
+  "pakFailureCloses": true,
+  "originalInstructionsChangedForLauncherPolicy": false,
+  "fortnitePlayerLoginStillRequired": true,
+  "xboxTested": false,
+  "lobbyVerified": false
+}

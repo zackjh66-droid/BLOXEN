@@ -20,5 +20,13 @@ int main(){
  size_t at=0,count=0;while((at=twice.find("\nDomain=hollowwake.",at))!=std::string::npos){++count;++at;}assert(count==12);
  auto mixed=Hollowwake::MergeClientServiceConfig("[onlinesubsystemmcp.accountservicemcp prod]\n DoMaIn = old.example\n .AltDomains = old.example\n-AltDomains=old2.example\n");assert(mixed.find("old.example")==std::string::npos);assert(mixed.find("old2.example")==std::string::npos);
  for(const auto& bad:{std::string(1024*1024+1,'x'),std::string("a\0b",3)}){bool rejected=false;try{Hollowwake::MergeClientServiceConfig(bad);}catch(const std::invalid_argument&){rejected=true;}assert(rejected);}
+ assert(merged.find("bAllowLauncherCheck=True")!=std::string::npos);
+ auto verified=Hollowwake::MergeClientServiceConfig(merged,true);
+ assert(verified.find("bAllowLauncherCheck=False")!=std::string::npos);
+ assert(verified.find("bAllowPakCheck=True")!=std::string::npos&&verified.find("bCloseOnPakCheck=True")!=std::string::npos);
+ assert(Hollowwake::MergeClientServiceConfig(verified,true)==verified);
+ auto rearmed=Hollowwake::MergeClientServiceConfig(verified,false);assert(rearmed==merged);
+ auto hostile=Hollowwake::MergeClientServiceConfig("[uac-fe]\n bAllowLauncherCheck=False\n+bAllowPakCheck=False\nbCloseOnPakCheck=False\nUnrelated=retained\n",false);
+ assert(hostile.find("=False")==std::string::npos);assert(hostile.find("Unrelated=retained")!=std::string::npos);
  std::cout<<"PASS production MCP config merge: primary/alternate routes, section passes, unrelated settings, repeat launch and invalid input; game consumption/login untested\n";
 }

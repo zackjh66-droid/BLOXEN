@@ -6,7 +6,7 @@ namespace Hollowwake {
 // Exact 6.21 MCP reader (RVA 0x624400): Protocol, Domain and AltDomains.
 // Section passes at 0x623ce0 append a SPACE and AppName/BackendEnvironment.
 // This is configuration, not an authentication-success or TLS bypass.
-inline std::string MergeClientServiceConfig(const std::string& existing) {
+inline std::string MergeClientServiceConfig(const std::string& existing,bool hollowwakeLaunchVerified=false) {
  if(existing.size()>1024*1024||existing.find('\0')!=std::string::npos)
   throw std::invalid_argument("Client Engine.ini must be bounded UTF-8 text");
  const std::string target="hollowwake.jihnjohn10.chatgpt.site";
@@ -16,8 +16,15 @@ inline std::string MergeClientServiceConfig(const std::string& existing) {
  for(const auto& service:services)for(const auto& suffix:suffixes)sections.push_back(service+suffix);
  std::string managed;
  for(const auto& name:sections)managed+="["+name+"]\nProtocol=https\nDomain="+target+"\n!AltDomains=ClearArray\nAltDomains="+target+"\n";
+ // Original 6.21 reads [UAC-FE] from GEngineIni (global RVA0x556c890).
+ // The caller may replace ONLY the vendor launcher requirement after actual
+ // signed-package integrity and live linked-account grant verification.
+ // PAK validation remains enabled and a PAK failure remains fatal.
+ const auto policy=[](bool verified){return std::string("[UAC-FE]\nbAllowLauncherCheck=")+(verified?"False":"True")+"\nbAllowPakCheck=True\nbCloseOnPakCheck=True\n";};
  auto source=existing;
- if(source.size()>=managed.size()&&source.compare(source.size()-managed.size(),managed.size(),managed)==0)source.resize(source.size()-managed.size());
+ for(const auto& old:{managed+policy(false),managed+policy(true),managed})
+  if(source.size()>=old.size()&&source.compare(source.size()-old.size(),old.size(),old)==0){source.resize(source.size()-old.size());break;}
+ managed+=policy(hollowwakeLaunchVerified);
  auto trim=[](std::string s){auto a=s.find_first_not_of(" \t\r");if(a==std::string::npos)return std::string();return s.substr(a,s.find_last_not_of(" \t\r")-a+1);};
  auto lower=[](std::string s){for(auto& c:s)if(c>='A'&&c<='Z')c+=32;return s;};
  std::string result,section;
@@ -28,10 +35,11 @@ inline std::string MergeClientServiceConfig(const std::string& existing) {
   if(clean.size()>=2&&clean.front()=='['&&clean.back()==']')section=lower(trim(clean.substr(1,clean.size()-2)));
   for(const auto& candidate:sections)if(section==lower(candidate)){owned=true;break;}
   bool replace=false;
-  if(owned&&!clean.empty()&&clean.front()!=';'&&clean.front()!='#') {
+  const bool launcher=section=="uac-fe";
+  if((owned||launcher)&&!clean.empty()&&clean.front()!=';'&&clean.front()!='#') {
    auto equals=clean.find('=');if(equals!=std::string::npos) {
     auto key=trim(clean.substr(0,equals));if(!key.empty()&&std::string("+-.!").find(key.front())!=std::string::npos)key=trim(key.substr(1));
-    key=lower(key);replace=key=="protocol"||key=="domain"||key=="altdomains";
+    key=lower(key);replace=owned?(key=="protocol"||key=="domain"||key=="altdomains"):(key=="ballowlaunchercheck"||key=="ballowpakcheck"||key=="bcloseonpakcheck");
    }
   }
   if(!replace){result+=line;if(end<source.size())result+='\n';}
