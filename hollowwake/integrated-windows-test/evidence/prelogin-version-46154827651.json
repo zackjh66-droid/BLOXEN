@@ -1,0 +1,48 @@
+{
+  "package": "Hollowwake.NativeClientExperiment_0.6.24.0_x64__hhk4xxjdv8gbt",
+  "nativeHandoff": "export-callback",
+  "windowsTest": true,
+  "xboxTested": false,
+  "nativeThreadCreated": true,
+  "engineInitializationObserved": true,
+  "frontendMapLoadObserved": true,
+  "originalLobbyObserved": false,
+  "serverMenusVerified": false,
+  "runId": 46154827651,
+  "sourceCommit": "53f1d6959bc7e52599e368d4d09e7f7a481147d9",
+  "evidenceArtifact": 15268571818,
+  "evidenceZipSha256": "23c0ef1e013245b3c361f02e16d9ebd6c97378d8f5cf6828d539c6391673348e",
+  "verdict": "actual-client-prelogin-update-failed",
+  "failure": "Original client version-check HTTP403 blocked autologin with UpdateFailure_PatchCheck",
+  "firstFailedOperation": "GET /fortnite/api/v2/versioncheck/Windows",
+  "firstHttpStatus": 403,
+  "firstErrorCode": "errors.hollowwake.application_grant_not_account_authority",
+  "applicationHandshakeObserved": true,
+  "playerAuthenticationObserved": false,
+  "rawObserverFailureWasNull": true,
+  "observerCorrection": "Recognize patch-check failure plus unauthenticated sign-in as failure; do not mistake engine success for login.",
+  "observations": 30,
+  "aliveObservations": 30,
+  "verifiedFiles": 139,
+  "verifiedBytes": 26449827840,
+  "wholeArchiveHashPassed": true,
+  "allFileHashesPassed": true,
+  "redirected": {
+    "total": 843,
+    "unresolved": 0
+  },
+  "unredirected": {
+    "total": 838,
+    "unresolved": 0
+  },
+  "additionalAPEX": {
+    "total": 1,
+    "unresolved": 0
+  },
+  "dynamicPSAPI": {
+    "total": 5,
+    "unresolved": 0
+  },
+  "licensedProviderMissing": 0,
+  "matchmakingEnabled": false
+}

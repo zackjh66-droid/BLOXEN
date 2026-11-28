@@ -130,8 +130,9 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
    $latestGame=Get-ChildItem -LiteralPath $gameLogRoot -File -Filter '*.log'|Where-Object{$_.LastWriteTimeUtc-ge $attemptStarted-and $_.Length-le 4194304-and !($_.Attributes-band [IO.FileAttributes]::ReparsePoint)}|Sort-Object LastWriteTimeUtc -Descending|Select-Object -First 1
    if($latestGame){
     $probe='';try{$probe=Get-Content -LiteralPath $latestGame.FullName -Raw}catch{}
-    if($probe-match 'Client auth request failed\.'-and $probe-match '(?:No Autologin|Pushing SignInWidget_)'){
+    if($probe-match '(?:Client auth request failed\.|UpdateFailure_PatchCheck)'-and $probe-match '(?:No Autologin|Pushing SignInWidget_)'){
      $result.stage='actual-client-authentication-failed';$result.fortniteAuthenticationObserved=$false;$result.firstFailedOperation='POST /account/api/oauth/token'
+     if($probe-notmatch 'Client auth request failed\.'-and $probe-match 'UpdateFailure_PatchCheck'){$result.stage='actual-client-prelogin-update-failed';$result.firstFailedOperation='GET /fortnite/api/v2/versioncheck/Windows'}
      $protocolError=[regex]::Match($probe,'ErrorCode=(errors\.[a-zA-Z0-9_.-]{1,120})(?:,|\s)')
      if($protocolError.Success){$result.firstAuthErrorCode=$protocolError.Groups[1].Value}
      $httpError=[regex]::Match($probe,'Invalid response\.[^\r\n]*\bcode=([1-5][0-9]{2})\s')
@@ -182,8 +183,20 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
    if(!$result.firstFailedOperation){$result.firstFailedOperation='POST /account/api/oauth/token'}
    if(!$result.failure){$result.stage='actual-client-authentication-failed';$result.failure='Original Fortnite client reported an authentication request failure; engine initialization is not authenticated lobby success.'}
   }
+  if($engineText-match 'UpdateFailure_PatchCheck'-and $engineText-match '(?:No Autologin|Pushing SignInWidget_)'-and !$result.failure){
+   $result.stage='actual-client-prelogin-update-failed';$result.firstFailedOperation='GET /fortnite/api/v2/versioncheck/Windows';$result.fortniteAuthenticationObserved=$false
+   $protocolError=[regex]::Match($engineText,'ErrorCode=(errors\.[a-zA-Z0-9_.-]{1,120})(?:,|\s)');if($protocolError.Success){$result.firstAuthErrorCode=$protocolError.Groups[1].Value}
+   $httpError=[regex]::Match($engineText,'Invalid response\.[^\r\n]*\bcode=([1-5][0-9]{2})\s');if($httpError.Success){$result.firstAuthHttpStatus=[int]$httpError.Groups[1].Value}
+   $result.failure='Original client update check failed and blocked autologin; engine initialization is not authenticated lobby success.'
+  }
   if($engineText-match 'LogInit: Display: Game Engine Initialized\.'){$result.engineInitializationObserved=$true}
   if($engineText-match 'LogLoad: Took [0-9.]+ seconds to LoadMap\(/Game/Maps/Frontend\)'){$result.frontendMapLoadObserved=$true}
+  $uiStates=[regex]::Matches($engineText,'SetUIState\] states from: [A-Za-z0-9_]+ to ([A-Za-z0-9_]+)')
+  if($uiStates.Count){$result.originalUIStateObserved=$uiStates[$uiStates.Count-1].Groups[1].Value}
+  if(!$result.failure-and $result.originalUIStateObserved-eq 'Login'-and $engineText-match 'No Autologin'-and $engineText-match 'Pushing SignInWidget_'){
+   $result.stage='actual-client-player-login-not-observed';$result.firstFailedOperation='original client automatic login';$result.fortniteAuthenticationObserved=$false
+   $result.failure='Original client remained in its unauthenticated Login state after reporting No Autologin; no authenticated lobby observed.'
+  }
  }
  if(!$result.failure-and !$result.engineInitializationObserved){$result.stage='actual-engine-initialization-not-observed';$result.failure='Original game engine initialization was not observed in the actual game logs.'}
  # Revoke only this temporary account's linked sessions, never another user's.
@@ -194,5 +207,6 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
  SaveResult
 }
 # An unchanged, deliberately offline original cannot test a Hollowwake OAuth DNS failure.
-if($verifiedData-and $result.stage-ne 'actual-client-authentication-failed'-and ($result.failure-or $result.firstEngineError-or $result.stage-eq 'actual-client-process-exited')){& (Join-Path $PSScriptRoot 'Test-OriginalSourceWithData.ps1') -GameData $gameData -OutputDirectory $OutputDirectory;& (Join-Path $PSScriptRoot 'Test-OriginalSourceWithData.ps1') -GameData $gameData -OutputDirectory $OutputDirectory -Variant normalized}
+$runtimeComparisonNeeded=$result.nativeThreadCreated-and $result.stage-in @('actual-client-process-exited','actual-client-engine-error','actual-engine-initialization-not-observed')
+if($verifiedData-and $runtimeComparisonNeeded){& (Join-Path $PSScriptRoot 'Test-OriginalSourceWithData.ps1') -GameData $gameData -OutputDirectory $OutputDirectory;& (Join-Path $PSScriptRoot 'Test-OriginalSourceWithData.ps1') -GameData $gameData -OutputDirectory $OutputDirectory -Variant normalized}
 if($result.failure){exit 1}

@@ -17,3 +17,41 @@ Game account IDs persist in `client621_account` and are bound to the actual link
 Existing profile/equipment/catalog adapters share authoritative admin inventory/shop records and reject unvalidated cosmetics. They are protocol implementations tested with owned fixtures; native client interpretation, loading, character rendering, menus and lobby operation are UNTESTED in this build. Presence is not implemented; Sites has no raw-TCP XMPP listener. Matchmaking remains disabled. No official Epic account is created or used.
 
 Game code may write credentials to its own Saved/Logs. Those raw game logs are private and are not included in the structured diagnostic upload. Never publish raw logs or the session vault without redaction. The sanitized startup report excludes arbitrary command lines, tokens, URLs and file contents.
+
+
+## Actual prelogin progression and current backend
+
+Windows run 46152274107 rendered the original sign-in UI in the modified client,
+then received project OAuth HTTP401 `invalid_client_metadata`. Sites version50
+corrected HTTP Basic scheme casing. The native source also constructs an
+application `client_credentials` handshake before player login. The existing
+Hollowwake backend now has separate hashed, five-minute, revocable application
+sessions. These cannot authorize a project account, player account/profile or
+catalog. Player authority still requires the one-use linked-device exchange.
+Migration0005 was not applied by local archive publication; version51 was held
+back and the site rolled back to50. The supported source-build fallback in
+version52 applied the migration. Live owned HTTP tests verified grant200, verify200,
+private-account denial403, project-session denial401, revoke204, revoked-token401.
+
+Native run46154827651 then passed application authentication (MCP Connected),
+but its GET `/fortnite/api/v2/versioncheck/Windows` received HTTP403
+`application_grant_not_account_authority`, producing `UpdateFailure_PatchCheck`
+and `No Autologin`. The final original UI state was Login. The raw observer
+missed this protocol failure and reported engine-only success; the corrected
+observer now rejects it and retains the exact operation and error code.
+
+Sites version53, source bffdc5fab57f2e3c82729bac32c43139e7a2dafa, adds an
+authorized public build-policy read for that exact route. It requires precisely
+`++Fortnite+Release-6.21-CL-4526925-Windows`, rejecting missing/duplicate/different
+versions. The actual original parser at RVA0x5a205e reads JSON `type` and recognizes
+`NO_UPDATE`. This response is project build policy, not an integrity/authentication
+check bypass or a claim of Xbox/lobby availability. The application grant remains
+denied player data. All22 focused HTTP/D1 checks passed; live owned policy checks
+returned supported200, unsupported400, missing400, private-account403 and revoke204.
+The next native run must demonstrate consumption of the policy and player login.
+
+The exact Windows dependency inventory remains843 redirected/0 missing,
+838 unredirected/0 missing, additionalAPEX1/0 and dynamicPSAPI5/0. These unchanged
+inventories and successful Windows operations do not establish Xbox behavior.
+No homepage, branding, account, owner-admin or rollback release was replaced.
+Matchmaking remains disabled.
