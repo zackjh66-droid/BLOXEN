@@ -1,0 +1,26 @@
+name: Hollowwake service routing source checks
+on:
+  push:
+    branches: ['hollowwake/native-system-route']
+    paths: ['hollowwake/native-client-0.5.0/private-package/patch_service_hosts.py', 'hollowwake/native-client-0.5.0/tests/ServiceHostPatchTest.py', 'hollowwake/native-client-0.5.0/tests/Test-IntegratedWindowsClient.ps1', '.github/workflows/hollowwake-service-routing-checks.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  owned-fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python -m pip install --disable-pip-version-check pefile==2024.8.26
+      - name: Verify actual owned PE string rewrites and rejection paths
+        run: python hollowwake/native-client-0.5.0/tests/ServiceHostPatchTest.py
+      - name: Parse the Windows integration observer without executing game code
+        shell: pwsh
+        run: |
+          $tokens=$null;$errors=$null
+          $null=[System.Management.Automation.Language.Parser]::ParseFile((Join-Path $env:GITHUB_WORKSPACE 'hollowwake/native-client-0.5.0/tests/Test-IntegratedWindowsClient.ps1'),[ref]$tokens,[ref]$errors)
+          if($errors.Count){$errors|ForEach-Object{Write-Error $_.Message};exit 1}
+          Write-Host 'PASS Windows observer syntax; no game, login or Xbox execution claimed'

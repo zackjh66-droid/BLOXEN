@@ -162,3 +162,44 @@ instructions still matched. The preparation now performs that audit after the
 metadata write. Its hash equality check remains required. Pin-writer stderr is
 also collected in full before rejecting a nonzero exit, and the nonsecret
 integrity/audit receipts are retained when private preparation succeeds.
+
+
+## Actual 0.6.22 execution: former crash passed, login routing remains
+
+[Run 46093663042](https://github.com/zackjh66-droid/BLOXEN/actions/runs/46093663042)
+compiled, signed and verified the integrity-adjusted private client. It freshly
+verified the original archive and all 139 data files; the app independently
+verified 53 code files, linked its normal test account and invoked Launch.
+Fortnite entered its original engine and Frontend map, kept ticking and remained
+alive in all 27 observations. The earlier invalid-transfer crash was absent.
+The unchanged Windows binding inventories again had zero unresolved entries.
+
+This is not authenticated lobby success. The original game reached its Login
+state and attempted POST /account/api/oauth/token against the original Epic
+account-service prod03.ol and prod.ak hosts. The project-only socket policy
+rejected those hostnames, and libcurl reported error 6. The actual game then
+logged Client auth request failed and No Autologin. Frontend_Lobby sublevel
+preloading does not establish a logged-in lobby. Desktop screenshots still show
+the launcher in front of the separate Fortnite window, so visible game rendering
+is not claimed from those captures. Xbox remains untested.
+
+The evidence reader checks the public numeric/log/screenshot artifact's source
+commit and ZIP SHA-256. It runs no game or artifact-supplied code and never
+reads the separate proprietary encrypted delivery. This allowed review while
+the selected local Cloud workspace was unavailable.
+
+The 0.6.23 source candidate extends service literals to ASCII and complete HTTPS
+URLs, preserving paths and TLS. It retains the established 27 bare UTF-16
+literals and requires both observed failed account origins to be found. If the
+origins instead come from PAK/config data, preparation rejects the unsupported
+static route explicitly. No DNS alias, TLS bypass, invented login response or
+successful-client claim is added. Original integrity checks remain required.
+
+The Windows observer now raises only the actual Fortnite window owned by its
+test process before captures, recording real OS results. This is a test capture
+change, not a verified Xbox presentation fix. Explicit original-client OAuth
+failures are now classified as integration failures even when the engine stays
+alive. Private file inventory and actual login testing of this source candidate
+remain blocked until the existing Cloud workspace is reconnected. The retained
+build must not be uploaded again. Website/backend, accounts, owner controls,
+matchmaking policy and working rollback downloads remain unchanged.

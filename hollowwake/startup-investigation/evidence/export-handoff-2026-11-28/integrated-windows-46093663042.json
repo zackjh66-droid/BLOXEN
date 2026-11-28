@@ -1,0 +1,76 @@
+{
+  "runId": 46093663042,
+  "sourceCommit": "ece1cccc8cc30f16d41bef660381fa055532bfe7",
+  "packageVersion": "0.6.22.0",
+  "scope": "Actual Windows signed client with original game; no Xbox or authenticated lobby proof",
+  "nativeEntryReached": true,
+  "engineInitialized": true,
+  "frontendMapLoaded": true,
+  "processAliveInAllObservations": true,
+  "observationCount": 27,
+  "lastReportedSeconds": 135,
+  "originalGameTickHeartbeatObserved": true,
+  "originalLoginUiLogicObserved": true,
+  "originalLobbyVerified": false,
+  "fortniteAuthenticationSucceeded": false,
+  "xboxTested": false,
+  "data": {
+    "scope": "Private Windows test preparation; production app independently verifies data before launch",
+    "build": "6.21-CL-4526925",
+    "files": 139,
+    "bytes": 26449827840,
+    "networkBytes": 12528679454,
+    "originalArchiveSha256": "bae66d8b0ff7e8ebea4361e835579c180bc2a2e618d04808f72b40214ababee5",
+    "wholeArchiveHashPassed": true,
+    "allFileHashesPassed": true,
+    "sourceHost": "ricswvi50gagbcuh.private.blob.vercel-storage.com",
+    "operatorAuthorizedPrivateInput": true,
+    "ownerAuthenticatedDownloaderTested": false,
+    "fortniteExecuted": false
+  },
+  "unchangedWindowsInventories": {
+    "redirected": {
+      "total": 843,
+      "missing": 0
+    },
+    "unredirected": {
+      "total": 838,
+      "missing": 0
+    },
+    "additional": {
+      "total": 1,
+      "missing": 0
+    },
+    "dynamic": {
+      "total": 5,
+      "missing": 0
+    }
+  },
+  "firstRemainingFailure": {
+    "operation": "POST /account/api/oauth/token",
+    "hosts": [
+      "account-public-service-prod03.ol.epicgames.com",
+      "account-public-service-prod.ak.epicgames.com"
+    ],
+    "libcurlError": 6,
+    "message": "Could not resolve host; original URLs still reach the project-only DNS policy"
+  },
+  "screenshots": {
+    "scope": "Unedited Windows desktop captures; launcher remains in front of the actual Fortnite window",
+    "originalGameUiVisuallyVerified": false,
+    "evidenceReaderRun": 46095817445
+  },
+  "signedCandidate": {
+    "recipientEncryptedArtifactId": 15242953532,
+    "zipSha256": "850a2b6dbbd99a2be460a9b30844de479ed7d10f81e39eec7f5a953ae7144b5f",
+    "plaintextPublic": false,
+    "clientDllSha256": "5fdc6c8ecd7b76c2d1ec265f20f22a4601a1fee6ad9b0e82d96127405a85c09b"
+  },
+  "nextSourceWork": {
+    "candidateVersion": "0.6.23.0",
+    "serviceUrlLiteralRewrite": true,
+    "privateInventoryAndClientLoginNotTested": true
+  },
+  "blockedOperation": "Read retained private client/config files and private delivery key from the selected unavailable Cloud workspace",
+  "minimumRequirement": "Reconnect the existing workspace; no original build re-upload required"
+}

@@ -20,7 +20,21 @@ Add-Type -AssemblyName UIAutomationTypes
 Add-Type -AssemblyName System.Drawing
 function Control($id){$e=[Windows.Automation.AutomationElement]::RootElement.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,$id));if($e-and !$e.Current.IsOffscreen){return $e};return $null}
 function InvokeControl($id){$until=[DateTime]::UtcNow.AddSeconds(30);do{$e=Control $id;if($e-and $e.Current.IsEnabled){$e.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke();return};Start-Sleep -Milliseconds 250}while([DateTime]::UtcNow-lt $until);throw "Actual UI control unavailable: $id"}
-function Screenshot($name){$bounds=[Windows.Automation.AutomationElement]::RootElement.Current.BoundingRectangle;$bitmap=[Drawing.Bitmap]::new([int]$bounds.Width,[int]$bounds.Height);$g=[Drawing.Graphics]::FromImage($bitmap);try{$g.CopyFromScreen([int]$bounds.Left,[int]$bounds.Top,0,0,$bitmap.Size);$bitmap.Save((Join-Path $OutputDirectory ($name+'.png')),[Drawing.Imaging.ImageFormat]::Png)}finally{$g.Dispose();$bitmap.Dispose()}}
+function Screenshot($name){
+ if($name-like 'Windows-actual-client-*'-and $applicationPid){
+  # Windows-only observation: raise only the original Fortnite window owned by
+  # this test process. This is not an Xbox presentation or controller claim.
+  foreach($candidate in [Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Window))){
+   if($candidate.Current.ProcessId-eq $applicationPid-and $candidate.Current.Name.Trim()-eq 'Fortnite'){
+    $handle=[IntPtr]$candidate.Current.NativeWindowHandle
+    $result.clientWindowRaiseAttempted=$true
+    $result.clientWindowRaised=[HwIntegratedPresentation]::Raise($handle,[uint32]$applicationPid)
+    $result.clientHasForeground=([HwIntegratedPresentation]::Foreground()-eq $handle)
+    break
+   }
+  }
+ }
+ $bounds=[Windows.Automation.AutomationElement]::RootElement.Current.BoundingRectangle;$bitmap=[Drawing.Bitmap]::new([int]$bounds.Width,[int]$bounds.Height);$g=[Drawing.Graphics]::FromImage($bitmap);try{$g.CopyFromScreen([int]$bounds.Left,[int]$bounds.Top,0,0,$bitmap.Size);$bitmap.Save((Join-Path $OutputDirectory ($name+'.png')),[Drawing.Imaging.ImageFormat]::Png)}finally{$g.Dispose();$bitmap.Dispose()}}
 try{
  $package=Get-AppxPackage -Name 'Hollowwake.NativeClientExperiment'
  if($package){$data=Join-Path $env:LOCALAPPDATA ('Packages\'+$package.PackageFamilyName+'\LocalState');New-Item -ItemType Directory -Force $data|Out-Null;$gameData=Join-Path $data 'GameClean';$result.package=$package.PackageFullName}
@@ -46,6 +60,15 @@ try{
  Add-Type @'
 using System;using System.Runtime.InteropServices;
 [ComImport,Guid("2e941141-7f97-4756-ba1d-9decde894a3d"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]interface IHwIntegratedActivation{[PreserveSig]int ActivateApplication([MarshalAs(UnmanagedType.LPWStr)]string id,[MarshalAs(UnmanagedType.LPWStr)]string args,uint options,out uint pid);[PreserveSig]int ActivateForFile(IntPtr x,[MarshalAs(UnmanagedType.LPWStr)]string y,out uint z);[PreserveSig]int ActivateForProtocol(IntPtr x,out uint y);}
+public class HwIntegratedPresentation{
+ [DllImport("user32.dll")]static extern bool IsWindow(IntPtr h);
+ [DllImport("user32.dll")]static extern uint GetWindowThreadProcessId(IntPtr h,out uint p);
+ [DllImport("user32.dll")]static extern bool SetWindowPos(IntPtr h,IntPtr after,int x,int y,int cx,int cy,uint flags);
+ [DllImport("user32.dll")]static extern bool SetForegroundWindow(IntPtr h);
+ [DllImport("user32.dll")]public static extern IntPtr GetForegroundWindow();
+ public static IntPtr Foreground(){return GetForegroundWindow();}
+ public static bool Raise(IntPtr h,uint process){uint owner;if(h==IntPtr.Zero||!IsWindow(h)||GetWindowThreadProcessId(h,out owner)==0||owner!=process)return false;bool raised=SetWindowPos(h,new IntPtr(-1),0,0,0,0,0x0043);SetForegroundWindow(h);return raised;}
+}
 public class HwIntegratedActivation{public static uint Launch(string id){var m=(IHwIntegratedActivation)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("45BA127D-10A8-46EA-8AB7-56EA9078943C")));uint p;Marshal.ThrowExceptionForHR(m.ActivateApplication(id,"",0,out p));return p;}}
 '@
  $result.stage='normal-app-activation-and-real-device-link';SaveResult
@@ -129,6 +152,16 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
  # observing a window. Neither marker establishes visible menus or a lobby.
  foreach($engineLog in (Get-ChildItem -LiteralPath $OutputDirectory -File -Filter 'game-log-mapped-*.log')){
   $engineText=Get-Content -LiteralPath $engineLog.FullName -Raw
+  if($engineText-match 'Could not resolve host: (account-public-service-[a-z0-9-]+\.(?:ol|ak)\.epicgames\.com)'){
+   $result.firstFailedServiceHost=$Matches[1];$result.firstFailedOperation='POST /account/api/oauth/token'
+   $result.fortniteAuthenticationObserved=$false;$result.clientAuthFailure='Original account-service DNS request failed; Hollowwake authentication was not reached'
+   if(!$result.failure){$result.stage='actual-client-authentication-failed';$result.failure=$result.clientAuthFailure}
+  }
+  if($engineText-match '(?m)LogOnlineIdentity:\s*(?:Warning:\s*)?OSS:\s*Client auth request failed\.'){
+   $result.fortniteAuthenticationObserved=$false
+   if(!$result.firstFailedOperation){$result.firstFailedOperation='POST /account/api/oauth/token'}
+   if(!$result.failure){$result.stage='actual-client-authentication-failed';$result.failure='Original Fortnite client reported an authentication request failure; engine initialization is not authenticated lobby success.'}
+  }
   if($engineText-match 'LogInit: Display: Game Engine Initialized\.'){$result.engineInitializationObserved=$true}
   if($engineText-match 'LogLoad: Took [0-9.]+ seconds to LoadMap\(/Game/Maps/Frontend\)'){$result.frontendMapLoadObserved=$true}
  }
@@ -140,5 +173,6 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
  if($processObserver){$processObserver.Dispose()}
  SaveResult
 }
-if($verifiedData-and ($result.failure-or $result.firstEngineError-or $result.stage-eq 'actual-client-process-exited')){& (Join-Path $PSScriptRoot 'Test-OriginalSourceWithData.ps1') -GameData $gameData -OutputDirectory $OutputDirectory;& (Join-Path $PSScriptRoot 'Test-OriginalSourceWithData.ps1') -GameData $gameData -OutputDirectory $OutputDirectory -Variant normalized}
+# An unchanged, deliberately offline original cannot test a Hollowwake OAuth DNS failure.
+if($verifiedData-and $result.stage-ne 'actual-client-authentication-failed'-and ($result.failure-or $result.firstEngineError-or $result.stage-eq 'actual-client-process-exited')){& (Join-Path $PSScriptRoot 'Test-OriginalSourceWithData.ps1') -GameData $gameData -OutputDirectory $OutputDirectory;& (Join-Path $PSScriptRoot 'Test-OriginalSourceWithData.ps1') -GameData $gameData -OutputDirectory $OutputDirectory -Variant normalized}
 if($result.failure){exit 1}
