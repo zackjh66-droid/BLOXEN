@@ -38,3 +38,35 @@ working companion and rollback releases; do not promote the private signed
 candidate as the completed game or request another Xbox test of this known failure.
 
 See launcher-environment-46162629051.json for exact artifact and digest evidence.
+
+## Additional bootstrap admission check
+
+The unchanged original EXE comparison in run46162629051 also reports direct
+launch (OriginalSourceLogs/engine.log line901) and a postponed environment close
+with code4 (line1351). Thus the reported missing-launcher condition is not unique
+to Hollowwake's DLL conversion. That comparison blocked outbound networking and
+does not prove original-client account or lobby behavior.
+
+Both archived BE and EAC bootstraps are native IMAGE_FILE_MACHINE_I386 (0x014c),
+not AMD64 (0x8664). Calling the existing production prepare.metadata function on
+each rejects it with `Dependency is not x64: <filename>`. These were read-only
+static checks; no executable or bundled script was run. BE's embedded diagnostics
+refer to installation/startup/communication with its Windows service; EAC refers
+to an x86 launcher library. Parsing their certificate-directory metadata is not
+cryptographic verification of their signatures.
+
+Microsoft documents that Xbox UWP does not support x86 application development,
+and an x64 process cannot load x86 DLLs. Merely converting these EXEs to DLLs or
+adding them to the MSIX does not provide a compatible bootstrap. This rules out
+reuse of those supplied bootstraps unchanged in the current x64 in-process route;
+it does not prove every possible alternative handoff impossible. The handoff
+protocol itself remains unimplemented. A supported compatible bootstrap or
+authorized source/specification remains the minimum input for completing that
+integration without disabling or pretending to pass the original checks.
+
+Sources:
+- https://learn.microsoft.com/en-us/windows/uwp/xbox-apps/frequently-asked-questions
+- https://learn.microsoft.com/en-us/windows/win32/winprog64/process-interoperability
+
+See evidence/bootstrap-admission-2026-11-28.json for exact production admission
+errors and bootstrap hashes. No runtime/game fix or new release is claimed here.

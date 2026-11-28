@@ -1,0 +1,85 @@
+{
+  "scope": "Read-only static admission using existing production packager. No bootstrap or game executed. No signature-validation claim.",
+  "results": [
+    {
+      "file": "FortniteClient-Win64-Shipping_BE.exe",
+      "operation": "production private-package.prepare.metadata",
+      "accepted": false,
+      "error": "Dependency is not x64: FortniteClient-Win64-Shipping_BE.exe"
+    },
+    {
+      "file": "FortniteClient-Win64-Shipping_EAC.exe",
+      "operation": "production private-package.prepare.metadata",
+      "accepted": false,
+      "error": "Dependency is not x64: FortniteClient-Win64-Shipping_EAC.exe"
+    }
+  ],
+  "originalUnmodifiedComparison": {
+    "run": 46162629051,
+    "log": "IntegratedWindows/OriginalSourceLogs/engine.log",
+    "observations": [
+      {
+        "line": 901,
+        "message": "UACClient appears to have been directly launched. False-positive kicks are likely"
+      },
+      {
+        "line": 1351,
+        "message": "Postponed close request: app environment code 4"
+      }
+    ]
+  },
+  "requiredInput": "Compatible x64 Xbox/UWP launcher bootstrap, or authorized source/specification permitting a real supported handoff. The supplied x86 Windows BE/EAC bootstraps are not accepted by the x64 loader.",
+  "checksDisabled": false,
+  "workingReleaseChanged": false,
+  "documentation": [
+    "https://learn.microsoft.com/en-us/windows/uwp/xbox-apps/frequently-asked-questions",
+    "https://learn.microsoft.com/en-us/windows/win32/winprog64/process-interoperability"
+  ],
+  "limitations": "Rejects reuse of these supplied Windows bootstraps in the existing x64 in-process loader. This is not an executed Xbox test, does not establish the complete UAC handoff protocol, and does not prove every alternative implementation impossible.",
+  "staticBootstrapReview": [
+    {
+      "file": "FortniteClient-Win64-Shipping_BE.exe",
+      "sha256": "403b270fe79156d97e1d2c6dee754cc75d4977c1667308caeef6d59364e83727",
+      "machine": "0x14c",
+      "subsystem": 2,
+      "securityDirectoryBytes": 6032,
+      "relevantImports": {
+        "KERNEL32.dll": [
+          "LoadLibraryA",
+          "ExitProcess"
+        ],
+        "ntdll.dll": [
+          "RtlCreateProcessParameters"
+        ]
+      },
+      "executed": false,
+      "signatureCryptographicallyVerified": false
+    },
+    {
+      "file": "FortniteClient-Win64-Shipping_EAC.exe",
+      "sha256": "84053d66077b67e76e50f4d4b7d2dc6085ac550ceb7aa10d7c48048fd69fb18f",
+      "machine": "0x14c",
+      "subsystem": 2,
+      "securityDirectoryBytes": 6032,
+      "relevantImports": {
+        "KERNEL32.dll": [
+          "GetProcessHeap",
+          "CreateEventW",
+          "SetEvent",
+          "ResetEvent",
+          "GetCurrentProcess",
+          "TerminateProcess",
+          "IsProcessorFeaturePresent",
+          "GetCurrentProcessId",
+          "LoadLibraryW",
+          "FreeLibrary",
+          "GetExitCodeProcess",
+          "LoadLibraryExW",
+          "ExitProcess"
+        ]
+      },
+      "executed": false,
+      "signatureCryptographicallyVerified": false
+    }
+  ]
+}
