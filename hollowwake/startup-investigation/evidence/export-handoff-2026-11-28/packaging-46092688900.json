@@ -1,0 +1,16 @@
+{
+  "runId": 46092688900,
+  "sourceCommit": "6204c2726b6e0c6116fecdbb8fee8a27807dcbc2",
+  "privatePreparationPassed": true,
+  "ownedArithmeticTestsPassed": 6,
+  "privatePackageCreated": false,
+  "clientExecutionAttempted": false,
+  "failedOperation": "Build.ps1 -> write_prepared_header.py final DXGI audit equality",
+  "staleFields": [
+    "inputSha256",
+    "outputSha256"
+  ],
+  "originalGraphicsInstructionsStillVerified": true,
+  "fix": "Calculate and stamp original-DXGI request audit after integrity metadata regeneration; retain final hash comparison",
+  "xboxTested": false
+}

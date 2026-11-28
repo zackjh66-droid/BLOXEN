@@ -115,14 +115,17 @@ def prepare(source,out,initialized_capture=None):
    hostPatch=patch_service_hosts(dest,sha(dest)) if initialized else patch_service_hosts(dest);result['serviceHostPatch']=hostPatch
    (reports/'service-host-patch.json').write_text(json.dumps(hostPatch,indent=2))
    stackPatch=None if initialized else patch_stack_address(dest);result['stackAddressRepair']=stackPatch
-   viewportPatch=None;viewportAudit=audit_windowed_viewport(dest,sha(dest)) if initialized else None
-   result['windowedViewportPatch']=viewportPatch;result['windowedViewportAudit']=viewportAudit
+   viewportPatch=None
    # First require the previous full executable-section audit to pass. Then
    # regenerate only the guard's DATA checksum for the intentional DLL header.
    # Original guard instructions, comparisons and failure branches are retained.
    if initialized:
     audit_original_code(normalized.read_bytes(),dest.read_bytes(),initialized['outputSha256'])
     integrityMetadata=regenerate_integrity(normalized.read_bytes(),dest,initialized['outputSha256'])
+   # These pins describe the FINAL image, including its regenerated integrity
+   # DATA. Keep the real original-DXGI-instruction audit and its fresh SHA.
+   viewportAudit=audit_windowed_viewport(dest,sha(dest)) if initialized else None
+   result['windowedViewportPatch']=viewportPatch;result['windowedViewportAudit']=viewportAudit
    codeAudit=audit_original_code(normalized.read_bytes(),dest.read_bytes(),initialized['outputSha256'],integrityMetadata) if initialized else None
    result['integrityMetadata']=integrityMetadata
    (reports/'integrity-metadata.json').write_text(json.dumps(integrityMetadata,indent=2))

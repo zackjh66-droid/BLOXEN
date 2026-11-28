@@ -152,3 +152,13 @@ any loading-screen, login or lobby improvement is claimed.
 
 Nonsecret actual-run and separately labeled model receipts are preserved in
 `../startup-investigation/evidence/export-handoff-2026-11-28/`.
+
+The first 0.6.22 job, run 46092688900, passed native preparation and the six
+arithmetic tests but rejected compile-time pins before a private package or game
+attempt existed. The DXGI instruction audit had been stamped before the checksum
+data update, leaving its input/output SHA stale. A local comparison reproduced
+that its only differing fields were those two hashes; all original graphics
+instructions still matched. The preparation now performs that audit after the
+metadata write. Its hash equality check remains required. Pin-writer stderr is
+also collected in full before rejecting a nonzero exit, and the nonsecret
+integrity/audit receipts are retained when private preparation succeeds.

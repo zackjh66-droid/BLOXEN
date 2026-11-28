@@ -13,8 +13,15 @@ python (Join-Path $source 'tests\FullContentMappingTest.py') 2>&1|Tee-Object (Jo
 if($LASTEXITCODE){throw 'Full content mapping/audit behavior failed'}
 $vswhere=Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe';$vs=& $vswhere -latest -products '*' -property installationPath;$msbuild=Join-Path $vs 'MSBuild\Current\Bin\MSBuild.exe'
 if($PrivatePreparedDirectory){
- python (Join-Path $source 'private-package\write_prepared_header.py') $PrivatePreparedDirectory (Join-Path $source 'Native\PreparedClient.generated.h') 2>&1|Tee-Object (Join-Path $OutputDirectory 'initialized-client-pins.log')
- if($LASTEXITCODE){throw 'Exact normally initialized private client pins rejected'}
+ $pinExitCode=1;$pinErrorPolicy=$ErrorActionPreference
+ try{
+  # Native stderr must be collected completely before rejecting the exit code;
+  # otherwise Windows PowerShell truncates a Python traceback at its first line.
+  $ErrorActionPreference='Continue'
+  python (Join-Path $source 'private-package\write_prepared_header.py') $PrivatePreparedDirectory (Join-Path $source 'Native\PreparedClient.generated.h') 2>&1|Tee-Object (Join-Path $OutputDirectory 'initialized-client-pins.log')
+  $pinExitCode=$LASTEXITCODE
+ }finally{$ErrorActionPreference=$pinErrorPolicy}
+ if($pinExitCode){throw 'Exact normally initialized private client pins rejected; inspect initialized-client-pins.log'}
 }
 & $msbuild (Join-Path $source 'Native\Native.vcxproj') /t:Rebuild /p:Configuration=Release /p:Platform=x64 /p:GenerateAppxPackageOnBuild=false /nologo 2>&1|Tee-Object (Join-Path $OutputDirectory 'native-build.log')
 if($LASTEXITCODE){throw 'Native client integration compilation failed'}
