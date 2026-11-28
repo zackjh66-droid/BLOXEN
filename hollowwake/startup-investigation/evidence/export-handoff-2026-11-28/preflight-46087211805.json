@@ -1,0 +1,339 @@
+{
+  "scope": "Actual private 0.6.21 Windows candidate; pre-entry reports do not establish original entry, rendering, authentication or Xbox compatibility",
+  "runId": 46087211805,
+  "reports": [
+    {
+      "receivedAt": "2026-11-28T00:39:16.779Z",
+      "schema": 1,
+      "build": "6.21-CL-4526925",
+      "packageVersion": "0.6.21.0",
+      "trigger": "next_start",
+      "runtime": "native-packaged",
+      "entryReported": false,
+      "previousAttemptIncomplete": true,
+      "events": [
+        {
+          "kind": "NATIVE_ROUTE",
+          "values": {}
+        },
+        {
+          "kind": "NATIVE_PREFLIGHT",
+          "values": {
+            "total": "843",
+            "unresolved": "0"
+          }
+        },
+        {
+          "kind": "NATIVE_PLATFORM_PREFLIGHT",
+          "values": {
+            "total": "838",
+            "unresolved": "0"
+          }
+        },
+        {
+          "kind": "NATIVE_PLATFORM_LOAD_TIME_REQUIRED",
+          "values": {
+            "unresolved": "0"
+          }
+        },
+        {
+          "kind": "NATIVE_ADDITIONAL_PLATFORM_PREFLIGHT",
+          "values": {
+            "total": "1",
+            "unresolved": "0"
+          }
+        },
+        {
+          "kind": "NATIVE_DYNAMIC_PREFLIGHT",
+          "values": {
+            "total": "5",
+            "unresolved": "0"
+          }
+        },
+        {
+          "kind": "NATIVE_STARTUP",
+          "values": {}
+        },
+        {
+          "kind": "NATIVE_STARTUP",
+          "values": {}
+        },
+        {
+          "kind": "NATIVE_STARTUP",
+          "values": {}
+        },
+        {
+          "kind": "NATIVE_STARTUP",
+          "values": {}
+        },
+        {
+          "kind": "NATIVE_STARTUP",
+          "values": {}
+        }
+      ],
+      "missing": [],
+      "counts": {
+        "platformTotal": 838,
+        "platformMissing": 0,
+        "redirectedMissing": 0,
+        "eventsOmitted": 0
+      }
+    },
+    {
+      "receivedAt": "2026-11-28T00:46:39.539Z",
+      "schema": 1,
+      "build": "6.21-CL-4526925",
+      "packageVersion": "0.6.21.0",
+      "trigger": "before_entry",
+      "runtime": "native-packaged",
+      "entryReported": false,
+      "previousAttemptIncomplete": false,
+      "events": [
+        {
+          "kind": "NATIVE_ROUTE",
+          "values": {}
+        },
+        {
+          "kind": "NATIVE_PREFLIGHT",
+          "values": {
+            "total": "843",
+            "unresolved": "0"
+          }
+        },
+        {
+          "kind": "NATIVE_PLATFORM_PREFLIGHT",
+          "values": {
+            "total": "838",
+            "unresolved": "0"
+          }
+        },
+        {
+          "kind": "NATIVE_PLATFORM_LOAD_TIME_REQUIRED",
+          "values": {
+            "unresolved": "0"
+          }
+        },
+        {
+          "kind": "NATIVE_ADDITIONAL_PLATFORM_PREFLIGHT",
+          "values": {
+            "total": "1",
+            "unresolved": "0"
+          }
+        },
+        {
+          "kind": "NATIVE_DYNAMIC_PREFLIGHT",
+          "values": {
+            "total": "5",
+            "unresolved": "0"
+          }
+        },
+        {
+          "kind": "NATIVE_PROVIDER_PREFLIGHT",
+          "values": {
+            "unresolved": "0"
+          }
+        },
+        {
+          "kind": "USER_REQUESTED",
+          "values": {}
+        },
+        {
+          "kind": "CONTENT_READY",
+          "values": {}
+        },
+        {
+          "kind": "NATIVE_STARTUP",
+          "values": {
+            "windowBind": "0"
+          }
+        },
+        {
+          "kind": "CONTENT_INVENTORY",
+          "values": {
+            "bytes": "26449827840",
+            "total": "139",
+            "registered": "139",
+            "missing": "0"
+          }
+        },
+        {
+          "kind": "CONTENT_TRANSFER",
+          "values": {
+            "bytes": "0",
+            "total": "0"
+          }
+        },
+        {
+          "kind": "CONTENT_DATA_READY",
+          "values": {
+            "bytes": "26449827840",
+            "total": "26449827840"
+          }
+        },
+        {
+          "kind": "CONTENT_CODE",
+          "values": {
+            "bytes": "244521960",
+            "total": "53",
+            "registered": "53",
+            "missing": "0"
+          }
+        },
+        {
+          "kind": "CONTENT_SPACE_BEFORE",
+          "values": {
+            "bytes": "58967371776"
+          }
+        },
+        {
+          "kind": "CONTENT_SPACE_AFTER",
+          "values": {
+            "bytes": "58967846912"
+          }
+        }
+      ],
+      "missing": [],
+      "counts": {
+        "platformTotal": 838,
+        "platformMissing": 0,
+        "redirectedMissing": 0,
+        "eventsOmitted": 0
+      }
+    },
+    {
+      "receivedAt": "2026-11-28T00:46:34.376Z",
+      "schema": 1,
+      "build": "6.21-CL-4526925",
+      "packageVersion": "0.6.21.0",
+      "trigger": "manual",
+      "runtime": "native-packaged",
+      "entryReported": false,
+      "previousAttemptIncomplete": false,
+      "events": [
+        {
+          "kind": "NATIVE_ROUTE",
+          "values": {}
+        },
+        {
+          "kind": "NATIVE_PREFLIGHT",
+          "values": {
+            "total": "843",
+            "unresolved": "0"
+          }
+        },
+        {
+          "kind": "NATIVE_PLATFORM_PREFLIGHT",
+          "values": {
+            "total": "838",
+            "unresolved": "0"
+          }
+        },
+        {
+          "kind": "NATIVE_PLATFORM_LOAD_TIME_REQUIRED",
+          "values": {
+            "unresolved": "0"
+          }
+        },
+        {
+          "kind": "NATIVE_ADDITIONAL_PLATFORM_PREFLIGHT",
+          "values": {
+            "total": "1",
+            "unresolved": "0"
+          }
+        },
+        {
+          "kind": "NATIVE_DYNAMIC_PREFLIGHT",
+          "values": {
+            "total": "5",
+            "unresolved": "0"
+          }
+        },
+        {
+          "kind": "NATIVE_STARTUP",
+          "values": {}
+        },
+        {
+          "kind": "NATIVE_STARTUP",
+          "values": {}
+        },
+        {
+          "kind": "NATIVE_STARTUP",
+          "values": {}
+        },
+        {
+          "kind": "NATIVE_STARTUP",
+          "values": {}
+        },
+        {
+          "kind": "CONTENT_READY",
+          "values": {
+            "bytes": "26449827840",
+            "total": "139",
+            "missing": "0"
+          }
+        },
+        {
+          "kind": "NATIVE_STARTUP",
+          "values": {}
+        },
+        {
+          "kind": "CONTENT_INVENTORY",
+          "values": {
+            "bytes": "26449827840",
+            "total": "139",
+            "registered": "139",
+            "missing": "0"
+          }
+        },
+        {
+          "kind": "CONTENT_TRANSFER",
+          "values": {
+            "bytes": "0",
+            "total": "0"
+          }
+        },
+        {
+          "kind": "CONTENT_DATA_READY",
+          "values": {
+            "bytes": "26449827840",
+            "total": "26449827840"
+          }
+        },
+        {
+          "kind": "CONTENT_CODE",
+          "values": {
+            "bytes": "244521960",
+            "total": "53",
+            "registered": "53",
+            "missing": "0"
+          }
+        },
+        {
+          "kind": "CONTENT_SPACE_BEFORE",
+          "values": {
+            "bytes": "58967371776"
+          }
+        },
+        {
+          "kind": "CONTENT_SPACE_AFTER",
+          "values": {
+            "bytes": "58967846912"
+          }
+        },
+        {
+          "kind": "CONTENT_DATA_PENDING",
+          "values": {
+            "total": "139"
+          }
+        }
+      ],
+      "missing": [],
+      "counts": {
+        "platformTotal": 838,
+        "platformMissing": 0,
+        "redirectedMissing": 0,
+        "eventsOmitted": 0
+      }
+    }
+  ]
+}

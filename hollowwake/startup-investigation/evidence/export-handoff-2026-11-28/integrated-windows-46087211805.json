@@ -1,0 +1,65 @@
+{
+  "runId": 46087211805,
+  "sourceCommit": "8d3760d242f17263839f223ca90e30946e5438f7",
+  "packageVersion": "0.6.21.0",
+  "scope": "Actual signed Windows app with real full data, normal account link and actual Launch; no Xbox test",
+  "archive": {
+    "scope": "Private Windows test preparation; production app independently verifies data before launch",
+    "build": "6.21-CL-4526925",
+    "files": 139,
+    "bytes": 26449827840,
+    "networkBytes": 12528679454,
+    "originalArchiveSha256": "bae66d8b0ff7e8ebea4361e835579c180bc2a2e618d04808f72b40214ababee5",
+    "wholeArchiveHashPassed": true,
+    "allFileHashesPassed": true,
+    "sourceHost": "ricswvi50gagbcuh.private.blob.vercel-storage.com",
+    "operatorAuthorizedPrivateInput": true,
+    "ownerAuthenticatedDownloaderTested": false,
+    "fortniteExecuted": false
+  },
+  "execution": {
+    "launchButtonInvoked": true,
+    "nativeThreadCreated": true,
+    "nativeHandoff": "export-callback",
+    "engineInitializationObserved": true,
+    "frontendMapLoadObserved": true,
+    "originalLobbyObserved": false,
+    "serverMenusVerified": false,
+    "processExitCodeHex": "0xC0000005",
+    "failure": "Actual client process exited during observation; this does not establish a loading screen or lobby.",
+    "debuggerAttached": false
+  },
+  "firstRemainingFailure": {
+    "helperRva": "0x6097501",
+    "branchRva": "0x609753b",
+    "target": "loaded module base + 0x141775ae0",
+    "left": "0xb9f4a301",
+    "right": "0x99f4a301"
+  },
+  "originalControl": {
+    "sameData": true,
+    "outboundBlocked": true,
+    "accountCredentialsSupplied": false,
+    "all36ObservationsAlive": true,
+    "lastReportedSeconds": 180,
+    "failure": null
+  },
+  "windowsUnresolved": {
+    "redirected843": 0,
+    "unredirected838": 0,
+    "additional1": 0,
+    "dynamic5": 0
+  },
+  "xboxTested": false,
+  "promotedAsWorkingGame": false,
+  "artifacts": {
+    "evidence": {
+      "id": 15241005380,
+      "zipSha256": "25c72ef567b6c048fee0848c15911747bfb269fbaf232c81f5c7ab90c15defd7"
+    },
+    "recipientEncryptedCandidate": {
+      "id": 15241085196,
+      "zipSha256": "07d05a09bce70b3ddae0e66c4846b1313da3945475109c10cd2634392d9b6555"
+    }
+  }
+}

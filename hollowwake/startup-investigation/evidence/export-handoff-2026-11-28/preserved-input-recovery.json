@@ -1,0 +1,20 @@
+{
+  "build": "6.21-CL-4526925",
+  "archiveBytes": 12528679454,
+  "recordedArchiveSha256": "bae66d8b0ff7e8ebea4361e835579c180bc2a2e618d04808f72b40214ababee5",
+  "verifiedMarkerMatched": true,
+  "currentExactRangesVerified": 4,
+  "completeArchiveRehashedThisRun": false,
+  "licensedProviderBytes": 39172799,
+  "licensedProviderSha256": "233ed20ffcf8d87230c126453e6a99d36060dddb5f32ac994ec9ba6619f200dd",
+  "delivery": "Preserved private archive recovered through its original documented store",
+  "nativeFiles": 130,
+  "nativeBytes": 247995528,
+  "prefixBytes": 177635907,
+  "allNativeHashesMatched": true,
+  "mainExeSha256": "9d18fb5c5c43ddc21251d5ce9e026ca01f90d42921dd741973bd5536e8949478",
+  "thirdPartyLauncherExecuted": false,
+  "gameExecutionEstablishedByThisReceipt": false,
+  "xboxTested": false,
+  "actualGameRun": 46087211805
+}

@@ -1,0 +1,103 @@
+{
+  "scope": "CPU-only analysis of the exact private client guard, not native Windows/game startup or Xbox proof",
+  "emulator": "unicorn 2.1.4",
+  "originalPrivateClientSha256": "4309e9024ddf1d5627293c91746b0fa6eb34d728350680287e31697274be7ba4",
+  "documentedClockWasModeled": true,
+  "importedApiImplementations": 0,
+  "cases": [
+    {
+      "case": "guard-model-dll-fast",
+      "scope": "CPU-only single-function model; no imported API implementations; not actual OS/game execution",
+      "observations": [
+        {
+          "rva": "0x6071280",
+          "computedChecksum": "0xba111a18",
+          "expectedChecksum": null
+        },
+        {
+          "rva": "0x5ec0e70",
+          "computedChecksum": "0xb9f4a301",
+          "expectedChecksum": null
+        },
+        {
+          "rva": "0x5deb6e1",
+          "computedChecksum": "0xb9f4a301",
+          "expectedChecksum": null
+        },
+        {
+          "rva": "0x6097501",
+          "computedChecksum": "0xb9f4a301",
+          "expectedChecksum": null
+        }
+      ],
+      "failureHelperReached": true
+    },
+    {
+      "case": "guard-model-exe-flag",
+      "scope": "CPU-only single-function model; no imported API implementations; not actual OS/game execution",
+      "observations": [
+        {
+          "rva": "0x6071280",
+          "computedChecksum": "0x9a111a18",
+          "expectedChecksum": null
+        },
+        {
+          "rva": "0x5ec0e70",
+          "computedChecksum": "0x99f4a301",
+          "expectedChecksum": null
+        },
+        {
+          "rva": "0x5deb6e1",
+          "computedChecksum": "0x99f4a301",
+          "expectedChecksum": null
+        }
+      ],
+      "failureHelperReached": false
+    },
+    {
+      "case": "guard-model-regenerated",
+      "scope": "CPU-only single-function model; no imported API implementations; not actual OS/game execution",
+      "observations": [
+        {
+          "rva": "0x6071280",
+          "computedChecksum": "0xba111a18",
+          "expectedChecksum": "0xb9f4a301"
+        },
+        {
+          "rva": "0x5ec0e70",
+          "computedChecksum": "0xb9f4a301",
+          "expectedChecksum": "0xb9f4a301"
+        },
+        {
+          "rva": "0x5deb6e1",
+          "computedChecksum": "0xb9f4a301",
+          "expectedChecksum": "0xb9f4a301"
+        }
+      ],
+      "failureHelperReached": false
+    },
+    {
+      "case": "guard-model-regenerated-corrupt",
+      "scope": "CPU-only single-function model; no imported API implementations; not actual OS/game execution",
+      "observations": [
+        {
+          "rva": "0x6071280",
+          "computedChecksum": "0xba111a19",
+          "expectedChecksum": "0xb9f4a301"
+        },
+        {
+          "rva": "0x5ec0e70",
+          "computedChecksum": "0xb9f4a300",
+          "expectedChecksum": "0xb9f4a301"
+        },
+        {
+          "rva": "0x6097501",
+          "computedChecksum": "0xb9f4a300",
+          "expectedChecksum": "0xb9f4a301"
+        }
+      ],
+      "failureHelperReached": true
+    }
+  ],
+  "ownedArithmeticTestsPassed": 6
+}

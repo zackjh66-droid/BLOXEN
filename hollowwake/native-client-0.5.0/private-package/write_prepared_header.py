@@ -30,7 +30,9 @@ def write(prepared,destination):
  if plan.get('windowedViewportPatch') is not None or plan.get('windowedViewportAudit')!=viewport:raise ValueError('Original DXGI request audit differs from actual prepared client')
  from audit_original_code import audit_bytes as audit_code
  canonical=(root/'InitializedMain.private.exe').read_bytes()
- if plan.get('originalCodeAudit')!=audit_code(canonical,raw,m['outputSha256']):raise ValueError('Actual original executable bytes differ from audit')
+ integrity=plan.get('integrityMetadata')
+ if not integrity or integrity.get('checksumMetadataRegenerated') is not True:raise ValueError('Converted-image integrity metadata required')
+ if plan.get('originalCodeAudit')!=audit_code(canonical,raw,m['outputSha256'],integrity):raise ValueError('Actual original instructions or integrity DATA differ from audit')
  header=m.get('headerInitialization',{})
  if header.get('field')!='OptionalHeader.ImageBase' or header.get('offset')!=0x200 or header.get('sourceValue')!='5368709120' or header.get('rule')!='current-loaded-module-base' or header.get('otherHeaderBytesUnchanged') is not True or header.get('capturedAddressReplayed') is not False or header.get('outsideDir64') is not True:raise ValueError('Measured original header initialization required')
  if not header.get('observedValue','').isdigit() or int(header['observedValue'])<=0x140000000:raise ValueError('Missing original ASLR header observation')
@@ -57,6 +59,6 @@ static const ClientImageProtection kPreparedClientProtections[]={
 static constexpr unsigned kPreparedClientProtectionCount=%d;
 '''%(len(raw),','.join('0x'+sha[i:i+2] for i in range(0,64,2)),'\n'.join(lines),len(lines))
  text+='\nstatic const ClientCompilerImportCopy kPreparedCompilerImports[]={\n'+'\n'.join(copy_lines)+'\n};\nstatic constexpr unsigned kPreparedCompilerImportCount=819;\n'
- Path(destination).write_text(text);return {'clientSha256':sha,'bytes':len(raw),'measuredImageRegions':len(lines),'checksPatched':False,'historicalStackRepairApplied':False}
+ Path(destination).write_text(text);return {'clientSha256':sha,'bytes':len(raw),'measuredImageRegions':len(lines),'guardInstructionsChanged':False,'checksumMetadataRegenerated':True,'historicalStackRepairApplied':False}
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('prepared');p.add_argument('destination');a=p.parse_args();print(json.dumps(write(a.prepared,a.destination)))

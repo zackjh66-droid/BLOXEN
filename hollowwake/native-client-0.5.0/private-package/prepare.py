@@ -9,6 +9,7 @@ sys.path.insert(0,str(ROOT/'native-image'));sys.path.insert(0,str(ROOT/'native-p
 from convert_image import convert
 from redirect_imports import redirect,SHORT
 from audit_original_code import audit_bytes as audit_original_code
+from integrity_metadata import regenerate as regenerate_integrity
 SHORT.update({"imm32.dll":"HWIM.dll","opengl32.dll":"HWGL.dll","dwmapi.dll":"HWDWM.dll","dsound.dll":"HWDS.dll","sensapi.dll":"HWSENS.dll","winmm.dll":"HWMM.dll","d3d9.dll":"HWD9.dll","xinput1_3.dll":"HWXI13.dll","xinput1_4.dll":"HWXI14.dll","xinput9_1_0.dll":"HWXI91.dll"})
 from generate_native_proxy import emit
 from patch_service_hosts import patch as patch_service_hosts
@@ -87,7 +88,7 @@ def prepare(source,out,initialized_capture=None):
  if sha(main)!=PIN:raise ValueError('Exact 6.21 main image hash mismatch')
  images,external,duplicates,dynamic,privateBindings=select_images(source,main)
  out.mkdir(parents=True);stage=out/'GamePayload';stage.mkdir();reports=out/'reports';reports.mkdir();proxies={};records=[]
- initialized=None;normalized=None
+ initialized=None;normalized=None;integrityMetadata=None
  if initialized_capture:
   sys.path.insert(0,str(ROOT.parent/'startup-investigation'))
   from prepare_initialized_image import prepare as normalize_initialized
@@ -116,7 +117,15 @@ def prepare(source,out,initialized_capture=None):
    stackPatch=None if initialized else patch_stack_address(dest);result['stackAddressRepair']=stackPatch
    viewportPatch=None;viewportAudit=audit_windowed_viewport(dest,sha(dest)) if initialized else None
    result['windowedViewportPatch']=viewportPatch;result['windowedViewportAudit']=viewportAudit
-   codeAudit=audit_original_code(normalized.read_bytes(),dest.read_bytes(),initialized['outputSha256']) if initialized else None
+   # First require the previous full executable-section audit to pass. Then
+   # regenerate only the guard's DATA checksum for the intentional DLL header.
+   # Original guard instructions, comparisons and failure branches are retained.
+   if initialized:
+    audit_original_code(normalized.read_bytes(),dest.read_bytes(),initialized['outputSha256'])
+    integrityMetadata=regenerate_integrity(normalized.read_bytes(),dest,initialized['outputSha256'])
+   codeAudit=audit_original_code(normalized.read_bytes(),dest.read_bytes(),initialized['outputSha256'],integrityMetadata) if initialized else None
+   result['integrityMetadata']=integrityMetadata
+   (reports/'integrity-metadata.json').write_text(json.dumps(integrityMetadata,indent=2))
    result['originalCodeAudit']=codeAudit;mainImportMetadata=result['ownedImportMetadata']
    (reports/'original-code-audit.json').write_text(json.dumps(codeAudit,indent=2))
    (reports/'windowed-viewport-audit.json').write_text(json.dumps(viewportAudit,indent=2))
@@ -136,6 +145,7 @@ def prepare(source,out,initialized_capture=None):
   if item['sourceDll'].lower()=='msvcrt.dll' and '_iob' in item['symbols']:item['dataSymbols']=['_iob']
   emit(item,proxyRoot/item['proxyDll'])
  manifest={'build':'6.21-CL-4526925','originalClientSha256':PIN,'files':records,'privateDependencyExportAudit':{'scope':'Pinned static private-provider exports; runtime behavior and Xbox remain unverified','bindings':privateBindings,'missing':0},'startupDynamicImages':dynamic,'externalPlatformDependencies':sorted(external),'duplicateIdenticalInputs':duplicates,'proxyDlls':list(proxies.values()),'sourceUnchanged':True,'executed':False,'contentPaksIncluded':False,'compatibilityEstablished':False,'serviceHostPatch':hostPatch,'windowedViewportPatch':viewportPatch,'windowedViewportAudit':viewportAudit,'stackAddressRepair':stackPatch,'initializedClient':initialized,'originalCodeAudit':codeAudit,'mainOwnedImportMetadata':mainImportMetadata}
+ manifest['integrityMetadata']=integrityMetadata
  (stage/'native-package-manifest.json').write_text(json.dumps(manifest,indent=2));(out/'plan.json').write_text(json.dumps(manifest,indent=2));return manifest
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('source');p.add_argument('output');p.add_argument('--initialized-capture');a=p.parse_args();m=prepare(a.source,a.output,a.initialized_capture);print(json.dumps({'images':len(m['files']),'proxies':len(m['proxyDlls']),'externalPlatformDependencies':len(m['externalPlatformDependencies']),'executed':False}))

@@ -1,4 +1,5 @@
-"""Recheck original executable raw sections against pinned initialized input.
+"""Recheck original executable sections against pinned initialized input.
+Only independently regenerated integrity DATA may differ when explicitly supplied.
 Header/import placement changes are separate; this is not execution proof.
 """
 import hashlib,struct
@@ -18,8 +19,14 @@ def sections(raw):
   records.append((va,vs,size,offset,flags))
  return records
 
-def audit_bytes(original,prepared,expected):
+def audit_bytes(original,prepared,expected,integrity_metadata=None):
  if hashlib.sha256(original).hexdigest()!=expected:raise ValueError('Initialized source hash differs')
+ changes=[]
+ if integrity_metadata is not None:
+  from integrity_metadata import describe,CHECKSUM_RVA
+  verified=describe(original,prepared,expected,updated=True)
+  if integrity_metadata!=verified:raise ValueError('Calculated converted integrity metadata differs from its receipt')
+  changes=[{'rva':CHECKSUM_RVA,'bytes':4,'kind':'Regenerated image-integrity DATA for explicit EXE/DLL conversion','before':verified['originalChecksum'],'after':verified['convertedChecksum']}]
  target=sections(prepared);result=[]
  for va,vs,size,offset,flags in sections(original):
   if not flags&0x20000000:continue
@@ -27,8 +34,18 @@ def audit_bytes(original,prepared,expected):
   if len(matches)!=1:raise ValueError('Original executable section moved or missing')
   _,target_vs,target_size,target_offset,target_flags=matches[0]
   if target_vs<vs or target_size<size or target_flags!=flags:raise ValueError('Executable section extent/protection changed')
-  before=original[offset:offset+size];after=prepared[target_offset:target_offset+size]
-  if before!=after:raise ValueError('Original executable section bytes changed: '+hex(va))
-  result.append({'rva':va,'bytes':size,'sha256':hashlib.sha256(before).hexdigest()})
+  before=original[offset:offset+size];after=prepared[target_offset:target_offset+size];comparison=bytearray(after)
+  for change in changes:
+   rva=change['rva']
+   if va<=rva and rva+4<=va+size:
+    position=rva-va
+    if before[position:position+4]!=struct.pack('<I',change['before']) or after[position:position+4]!=struct.pack('<I',change['after']):raise ValueError('Integrity DATA extent differs')
+    comparison[position:position+4]=before[position:position+4]
+  if before!=comparison:raise ValueError('Original executable section bytes changed outside validated integrity DATA: '+hex(va))
+  row={'rva':va,'bytes':size,'sha256':hashlib.sha256(before).hexdigest()}
+  if before!=after:row['convertedSha256']=hashlib.sha256(after).hexdigest()
+  result.append(row)
  if not result:raise ValueError('No executable sections audited')
- return {'initializedInputSha256':expected,'originalExecutableSections':result,'originalExecutableBytesPreserved':True,'executionEstablished':False}
+ result={'initializedInputSha256':expected,'originalExecutableSections':result,'originalExecutableBytesPreserved':not bool(changes),'executionEstablished':False}
+ if changes:result.update({'originalExecutableInstructionsPreserved':True,'executableSectionMetadataChanges':changes,'originalGuardInstructionsChanged':False,'failureBranchesChanged':False})
+ return result

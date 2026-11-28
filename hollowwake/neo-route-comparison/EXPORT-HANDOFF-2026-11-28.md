@@ -69,30 +69,86 @@ does not depend on temporary Actions artifacts. These receipts explicitly mark
 Fortnite and Xbox execution false. The full Season 6 redirected and unredirected
 import inventories have not been revalidated against this changed client build.
 
-## Exact remaining blocker
+## Preserved input recovery and actual-client test
 
-The next operation is acquiring the original hash-pinned 6.21 native files for
-the initialized-image preparation pipeline. The recovery receipt is
-`recovered: false`, with a primary `URLError` and failed mirror recovery. The
-Windows source probe records connection failures for the ERA and Simplyblk URLs
-and HTTP 404 at the actual Reboot destination `https://builds.rebootfn.org/6.21.rar`.
-No archive file, different build or third-party launcher was accepted/executed.
+The earlier public-mirror recovery failure is superseded. The original private
+store was located through `hollowwake/blob-delivery/README-LIVE.md`; it is a
+separate store from the empty default public Blob store. No archive re-upload or
+user-supplied replacement was required. The earlier default-store inspection
+was insufficient to conclude that the preserved game was missing.
 
-The existing Sites configuration still references private content hosting, but
-its credential values are masked. The connected Vercel project's default public
-Blob store reports zero objects; this does not establish the state of the older
-separate private archive store. No configuration, secret or access setting was
-changed in these read-only checks.
+The existing private archive matches the recorded path and 12,528,679,454-byte
+size. Its sealed full-readback marker matches build `6.21-CL-4526925` and original
+archive SHA-256 `bae66d8b0ff7e8ebea4361e835579c180bc2a2e618d04808f72b40214ababee5`.
+Four current exact byte ranges match their recorded SHA-256 values. The entire
+12.5 GB archive was not freshly downloaded and rehashed in this recovery check.
 
-An accessible authorized copy or current signed read URL for the preserved
-`6.21.zip` is required to continue actual client preparation and execution. The
-recorded archive SHA-256 is
-`bae66d8b0ff7e8ebea4361e835579c180bc2a2e618d04808f72b40214ababee5`;
-the main EXE must match
+All 130 selected native files, totaling 247,995,528 bytes, were recovered from
+the archive prefix and independently matched their pinned file hashes. The
+100,729,744-byte main executable matches
 `9d18fb5c5c43ddc21251d5ce9e026ca01f90d42921dd741973bd5536e8949478`.
-Neo's 10.40 DLL is not substituted for the required 6.21 client.
+The existing licensed-provider archive was also located at its exact 39,172,799
+byte object and pinned hash. No Neo client or third-party launcher was used as
+replacement game code.
 
-Fortnite's entry point was not executed in these new tests. The last full-client
-Windows result from the earlier source still failed inside original game code;
-there is no demonstrated new loading-screen or lobby result. No updated signed
-game-containing Xbox package can be claimed ready from these checks alone.
+Actual-client run
+[46087211805](https://github.com/zackjh66-droid/BLOXEN/actions/runs/46087211805)
+uses source `8d3760d242f17263839f223ca90e30946e5438f7`, the preserved private inputs,
+and private experimental version 0.6.21.0. A run-specific recipient-encrypted,
+short-lived read lease supplies those inputs without publishing credentials or
+proprietary files. This run is separate from the passing owned-code checks.
+Its actual entry, engine, graphics, authentication and crash evidence must be
+examined before stating whether the changed path improves Fortnite execution.
+Xbox execution and an original lobby remain unverified.
+
+## Actual 0.6.21 result and integrity-metadata repair
+
+Run 46087211805 downloaded all 12,528,679,454 archive bytes and freshly matched
+its recorded SHA-256. All 139 selected data-file hashes passed, totaling
+26,449,827,840 installed bytes. The app independently verified those files and
+53 installed code files, linked a normal temporary account, obtained its
+short-lived game ticket and invoked the actual Launch action without a debugger.
+The actual export callback entered Fortnite, initialized its engine and completed
+`/Game/Maps/Frontend`. It then exited with `0xC0000005`. No visible original lobby
+or Fortnite-compatible account login was demonstrated. The unchanged original
+comparison stayed alive through all 36 observations with the same data.
+
+The first remaining failure was unchanged: the original helper at RVA
+`0x6097501` computed module base plus `0x141775ae0`; the comparison values were
+`0xb9f4a301` and `0x99f4a301`. The callback correction did not fix this failure.
+Against the same Windows inventories, redirected 843, unredirected 838,
+additional 1 and dynamic 5 groups each still had zero unresolved bindings.
+These are Windows results, not Xbox compatibility claims.
+
+The private converted image was recovered through authenticated recipient-only
+decryption. Its original guard includes protected PE-header bytes in its XOR
+checksum. The EXE-to-DLL flag change occurs in those bytes. A CPU-only model of
+the actual guard reproduced the native `0xb9f4a301` result; a control restoring
+only the original EXE flag produced the expected `0x99f4a301`. This control is
+an analysis experiment; that flag-hiding change is not implemented in the app.
+
+The 0.6.22 preparation now regenerates the image-integrity **data** for the
+explicitly converted DLL. A separate calculator reproduces all 159,394 protected
+ranges and 16,592 normalized pointers. It requires the canonical initialized
+image's checksum to pass first, verifies the exact source hash and inventories,
+and calculates the actual converted checksum. Only the four-byte checksum-data
+slot at RVA `0x136417a` is updated; this slot is outside the protected input
+ranges. Original guard instructions, comparisons and failure branches remain
+unchanged. The DLL flag remains truthful. No API success return is substituted.
+The Appx signature and code SHA-256 inventory still cover the complete file.
+
+The final executable-section audit now explicitly reports the checksum-data
+change. It no longer claims every executable-section byte is unchanged: it
+allows only that independently recalculated data slot and rejects any other
+change. Compile-time pins independently repeat the calculation and audit.
+The source canonical image and existing working releases remain unchanged.
+
+Six owned arithmetic/relocation/corruption tests passed. In the CPU-only actual-
+guard model, regenerated metadata permits the original comparison, while a
+one-byte protected-input corruption still reaches the original failure helper.
+This model implements no imported API and is not native Windows or Xbox startup
+proof. The next signed integrated candidate must pass actual execution before
+any loading-screen, login or lobby improvement is claimed.
+
+Nonsecret actual-run and separately labeled model receipts are preserved in
+`../startup-investigation/evidence/export-handoff-2026-11-28/`.
