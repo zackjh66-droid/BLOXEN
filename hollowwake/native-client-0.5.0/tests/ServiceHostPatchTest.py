@@ -96,6 +96,22 @@ class ServiceHostPatch(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'nonexecutable'):
             self.run_patch(raw)
 
+    def test_missing_static_origin_is_reported_with_explicit_native_config_route(self):
+        host='account-public-service-prod.ak.epicgames.com'
+        raw,_,_,_=fixture(missing=host)
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'owned.dll';path.write_bytes(raw)
+            result=module.patch(path,hashlib.sha256(raw).hexdigest(),config_policy=module.CONFIG_POLICY)
+            self.assertEqual(result['originsAbsentFromStaticLiterals'],[host])
+            self.assertNotIn(host,result['observedAccountOriginsPatched'])
+            self.assertTrue(result['nativeConfigurationRequired'])
+            self.assertFalse(result['nativeConfigurationConsumedByGame'])
+            self.assertFalse(result['nativeClientLoginTested'])
+
+    def test_unknown_native_config_route_is_rejected(self):
+        with self.assertRaisesRegex(ValueError,'Unknown native service configuration policy'):
+            module.patch('not-opened.dll',config_policy='just-ignore-missing-hosts')
+
     def test_legacy_inventory_remains_required(self):
         raw,_,_,_=fixture(legacy_count=26)
         with self.assertRaisesRegex(ValueError,'legacy service inventory'):

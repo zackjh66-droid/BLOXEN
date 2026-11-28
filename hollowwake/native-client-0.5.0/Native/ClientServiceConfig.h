@@ -1,0 +1,47 @@
+#pragma once
+#include <string>
+#include <vector>
+#include <stdexcept>
+namespace Hollowwake {
+// Exact 6.21 MCP reader (RVA 0x624400): Protocol, Domain and AltDomains.
+// Section passes at 0x623ce0 append a SPACE and AppName/BackendEnvironment.
+// This is configuration, not an authentication-success or TLS bypass.
+inline std::string MergeClientServiceConfig(const std::string& existing) {
+ if(existing.size()>1024*1024||existing.find('\0')!=std::string::npos)
+  throw std::invalid_argument("Client Engine.ini must be bounded UTF-8 text");
+ const std::string target="hollowwake.jihnjohn10.chatgpt.site";
+ const std::vector<std::string> services={"OnlineSubsystemMcp.BaseServiceMcp","OnlineSubsystemMcp.AccountServiceMcp","OnlineSubsystemMcp.GameServiceMcp"};
+ const std::vector<std::string> suffixes={""," Fortnite"," Prod"," Fortnite Prod"};
+ std::vector<std::string> sections;
+ for(const auto& service:services)for(const auto& suffix:suffixes)sections.push_back(service+suffix);
+ std::string managed;
+ for(const auto& name:sections)managed+="["+name+"]\nProtocol=https\nDomain="+target+"\n!AltDomains=ClearArray\nAltDomains="+target+"\n";
+ auto source=existing;
+ if(source.size()>=managed.size()&&source.compare(source.size()-managed.size(),managed.size(),managed)==0)source.resize(source.size()-managed.size());
+ auto trim=[](std::string s){auto a=s.find_first_not_of(" \t\r");if(a==std::string::npos)return std::string();return s.substr(a,s.find_last_not_of(" \t\r")-a+1);};
+ auto lower=[](std::string s){for(auto& c:s)if(c>='A'&&c<='Z')c+=32;return s;};
+ std::string result,section;
+ size_t begin=(source.compare(0,3,"\xef\xbb\xbf")==0?3:0);
+ while(begin<source.size()) {
+  auto end=source.find('\n',begin);if(end==std::string::npos)end=source.size();
+  auto line=source.substr(begin,end-begin),clean=trim(line);bool owned=false;
+  if(clean.size()>=2&&clean.front()=='['&&clean.back()==']')section=lower(trim(clean.substr(1,clean.size()-2)));
+  for(const auto& candidate:sections)if(section==lower(candidate)){owned=true;break;}
+  bool replace=false;
+  if(owned&&!clean.empty()&&clean.front()!=';'&&clean.front()!='#') {
+   auto equals=clean.find('=');if(equals!=std::string::npos) {
+    auto key=trim(clean.substr(0,equals));if(!key.empty()&&std::string("+-.!").find(key.front())!=std::string::npos)key=trim(key.substr(1));
+    key=lower(key);replace=key=="protocol"||key=="domain"||key=="altdomains";
+   }
+  }
+  if(!replace){result+=line;if(end<source.size())result+='\n';}
+  begin=end+1;
+ }
+ if(!result.empty()&&result.back()!='\n')result+='\n';
+ // Repeated section headers merge in UE config. Old managed values above are
+ // removed, including all array operators, while other settings remain intact.
+ result+=managed;
+ if(result.size()>1024*1024)throw std::invalid_argument("Merged client Engine.ini exceeds bound");
+ return result;
+}
+}

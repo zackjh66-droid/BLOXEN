@@ -1,0 +1,24 @@
+#include "../Native/ClientServiceConfig.h"
+#include <cassert>
+#include <iostream>
+int main(){
+ const std::string input="\xef\xbb\xbf; preserve comment\r\n[Renderer]\r\nQuality=3\r\n[OnlineSubsystemMcp.AccountServiceMcp Prod]\r\nProtocol=http\r\nDomain=account-public-service-prod03.ol.epicgames.com\r\n+AltDomains=account-public-service-prod.ak.epicgames.com\r\n!AltDomains=old\r\nClientId=owned-client\r\n[Unrelated]\r\nDomain=unrelated.example\r\n";
+ auto merged=Hollowwake::MergeClientServiceConfig(input);
+ assert(merged.find("epicgames.com")==std::string::npos);
+ assert(merged.find("ClientId=owned-client\r\n")!=std::string::npos);
+ assert(merged.find("[Renderer]\r\nQuality=3\r\n")!=std::string::npos);
+ assert(merged.find("Domain=unrelated.example\r\n")!=std::string::npos);
+ assert(merged.find("Protocol=http\r")==std::string::npos);
+ for(auto service:{"BaseServiceMcp","AccountServiceMcp","GameServiceMcp"})for(auto suffix:{""," Fortnite"," Prod"," Fortnite Prod"}){
+  std::string header="[OnlineSubsystemMcp."+std::string(service)+suffix+"]\nProtocol=https\nDomain=hollowwake.jihnjohn10.chatgpt.site\n!AltDomains=ClearArray\nAltDomains=hollowwake.jihnjohn10.chatgpt.site\n";
+  assert(merged.find(header)!=std::string::npos);
+ }
+ auto twice=Hollowwake::MergeClientServiceConfig(merged);
+ assert(twice==merged);
+ assert(twice.find("epicgames.com")==std::string::npos);
+ // Repeat launches must have precisely one primary/alternate value per scope.
+ size_t at=0,count=0;while((at=twice.find("\nDomain=hollowwake.",at))!=std::string::npos){++count;++at;}assert(count==12);
+ auto mixed=Hollowwake::MergeClientServiceConfig("[onlinesubsystemmcp.accountservicemcp prod]\n DoMaIn = old.example\n .AltDomains = old.example\n-AltDomains=old2.example\n");assert(mixed.find("old.example")==std::string::npos);assert(mixed.find("old2.example")==std::string::npos);
+ for(const auto& bad:{std::string(1024*1024+1,'x'),std::string("a\0b",3)}){bool rejected=false;try{Hollowwake::MergeClientServiceConfig(bad);}catch(const std::invalid_argument&){rejected=true;}assert(rejected);}
+ std::cout<<"PASS production MCP config merge: primary/alternate routes, section passes, unrelated settings, repeat launch and invalid input; game consumption/login untested\n";
+}

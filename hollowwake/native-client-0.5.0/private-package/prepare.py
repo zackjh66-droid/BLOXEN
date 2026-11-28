@@ -12,7 +12,7 @@ from audit_original_code import audit_bytes as audit_original_code
 from integrity_metadata import regenerate as regenerate_integrity
 SHORT.update({"imm32.dll":"HWIM.dll","opengl32.dll":"HWGL.dll","dwmapi.dll":"HWDWM.dll","dsound.dll":"HWDS.dll","sensapi.dll":"HWSENS.dll","winmm.dll":"HWMM.dll","d3d9.dll":"HWD9.dll","xinput1_3.dll":"HWXI13.dll","xinput1_4.dll":"HWXI14.dll","xinput9_1_0.dll":"HWXI91.dll"})
 from generate_native_proxy import emit
-from patch_service_hosts import patch as patch_service_hosts
+from patch_service_hosts import patch as patch_service_hosts, CONFIG_POLICY
 from patch_stack_address import patch as patch_stack_address
 from patch_windowed_viewport import audit as audit_windowed_viewport
 PIN='9d18fb5c5c43ddc21251d5ce9e026ca01f90d42921dd741973bd5536e8949478'
@@ -112,7 +112,7 @@ def prepare(source,out,initialized_capture=None):
   else:intermediate=p;dest=stage/p.name
   result=redirect(intermediate,dest,sha(intermediate),preserve_sections=(p==main and bool(initialized)))
   if p==main:
-   hostPatch=patch_service_hosts(dest,sha(dest)) if initialized else patch_service_hosts(dest);result['serviceHostPatch']=hostPatch
+   hostPatch=patch_service_hosts(dest,sha(dest),config_policy=CONFIG_POLICY) if initialized else patch_service_hosts(dest);result['serviceHostPatch']=hostPatch
    (reports/'service-host-patch.json').write_text(json.dumps(hostPatch,indent=2))
    stackPatch=None if initialized else patch_stack_address(dest);result['stackAddressRepair']=stackPatch
    viewportPatch=None

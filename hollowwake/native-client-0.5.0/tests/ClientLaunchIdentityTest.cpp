@@ -10,6 +10,6 @@ int main(){
  assert(state.Configure(code,2,100));assert(!state.Consume(2100,output));assert(output.empty());
  assert(state.Configure(code,300,5000));std::atomic<int> winners{0};std::vector<std::thread> threads;
  for(int i=0;i<16;i++)threads.emplace_back([&](){std::wstring command;if(state.Consume(6000,command)){assert(command==L" -AUTH_LOGIN=unused -AUTH_TYPE=exchangecode -AUTH_PASSWORD="+code);++winners;}});
- for(auto& t:threads)t.join();assert(winners==1);assert(!state.Configure(code,300,6001));assert(!state.Consume(6001,output));
+ for(auto& t:threads){t.join();}assert(winners==1);assert(!state.Configure(code,300,6001));assert(!state.Consume(6001,output));
  std::cout<<"PASS production game-ticket syntax, expiry, single-consumer concurrency and exact exchange-code command construction; no credentials printed, no game execution\n";
 }

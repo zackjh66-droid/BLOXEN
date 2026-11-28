@@ -5,6 +5,9 @@ PIN='9d18fb5c5c43ddc21251d5ce9e026ca01f90d42921dd741973bd5536e8949478'
 def write(prepared,destination):
  root=Path(prepared);plan=json.loads((root/'plan.json').read_text());m=plan.get('initializedClient')
  if plan.get('originalClientSha256')!=PIN or not isinstance(m,dict):raise ValueError('Verified normal initialization preparation required')
+ from patch_service_hosts import CONFIG_POLICY, TARGET
+ routing=plan.get('serviceHostPatch',{})
+ if routing.get('nativeConfigurationPolicy')!=CONFIG_POLICY or routing.get('nativeConfigurationRequired') is not True or routing.get('targetOrigin')!='https://'+TARGET or routing.get('tlsValidationDisabled') is not False or routing.get('legacyBareUtf16Literals')!=27:raise ValueError('Explicit native MCP primary/alternate config routing required')
  if not m.get('originalInitializationExecuted') or not m.get('entryCallRetained') or m.get('checksPatched') is not False or m.get('historicalStackRepairApplied') is not False or plan.get('stackAddressRepair') is not None:raise ValueError('Original initialization/entry/check provenance differs')
  if (m.get('dir64Restored'),m.get('normalIatBindingsRestored'),m.get('delayIatBindingsRestored'),m.get('originalImageBytes'))!=(1018761,821,260,0x6314000):raise ValueError('Exact original loader inventory differs')
  copies=m.get('compilerImports',{});groups=copies.get('groups',[])

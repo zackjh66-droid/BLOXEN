@@ -1,4 +1,5 @@
 #include "ClientLaunchIdentity.h"
+#include "ClientServiceConfig.h"
 #include "ClientCryptoEnvironment.h"
 #include "CrashLocation.h"
 #include "ClientTransferFailure.h"
@@ -10,6 +11,7 @@
 // Original bounded loading stages for the exact inspected 6.21 main executable.
 // Guest execution is explicit; unsupported paths terminate with a named log.
 #include <windows.h>
+#include <fileapifromapp.h>
 #include <bcrypt.h>
 #include <roerrorapi.h>
 #include <agile.h>
@@ -230,6 +232,49 @@ static LONG CALLBACK NativeCrashRecord(EXCEPTION_POINTERS* data){static std::ato
 // Explicit native-loader experiment. It accepts no download URL, credentials,
 // arbitrary DLL path or user command line. The UI's existing mapper is unchanged.
 static Hollowwake::ClientLaunchIdentity gameIdentity;
+static HRESULT PrepareClientServiceConfig(){
+ // The actual Windows game log names Saved/Config/WindowsClient/Engine.ini.
+ // DataFiles maps that own-user FortniteGame subtree to this exact data root.
+ // No ticket or launcher session is written into configuration or its backup.
+ if(!IsConfiguredNetworkHost("hollowwake.jihnjohn10.chatgpt.site",443))return E_ACCESSDENIED;
+ auto local=Windows::Storage::ApplicationData::Current->LocalFolder->Path;
+ std::wstring folder(local->Data());
+ for(auto part:{L"GameClean",L"6.21",L"FortniteGame",L"Saved",L"Config",L"WindowsClient"}){
+  folder+=L"\\"+std::wstring(part);
+  if(!CreateDirectoryFromAppW(folder.c_str(),nullptr)){
+   auto error=GetLastError();WIN32_FILE_ATTRIBUTE_DATA attributes={};
+   if(error!=ERROR_ALREADY_EXISTS||!GetFileAttributesExFromAppW(folder.c_str(),GetFileExInfoStandard,&attributes)||!(attributes.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY))return HRESULT_FROM_WIN32(error);
+  }
+ }
+ auto file=folder+L"\\Engine.ini";std::string original,utf8;
+ WIN32_FILE_ATTRIBUTE_DATA attributes={};
+ if(GetFileAttributesExFromAppW(file.c_str(),GetFileExInfoStandard,&attributes)){
+  if(attributes.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY||attributes.nFileSizeHigh||attributes.nFileSizeLow>1024*1024)return HRESULT_FROM_WIN32(ERROR_INVALID_DATA);
+  std::ifstream input(file,std::ios::binary);if(!input)return E_ACCESSDENIED;
+  original.assign(std::istreambuf_iterator<char>(input),{});if(input.bad()||original.size()!=attributes.nFileSizeLow)return E_FAIL;
+ }else{auto error=GetLastError();if(error!=ERROR_FILE_NOT_FOUND&&error!=ERROR_PATH_NOT_FOUND)return HRESULT_FROM_WIN32(error);}
+ utf8=original;
+ if(original.size()>=2&&((unsigned char)original[0]==0xff&&(unsigned char)original[1]==0xfe)){
+  if(original.size()%2)return HRESULT_FROM_WIN32(ERROR_INVALID_DATA);
+  std::wstring decoded;for(size_t i=2;i<original.size();i+=2)decoded.push_back((wchar_t)((unsigned char)original[i]|((unsigned char)original[i+1]<<8)));
+  if(!decoded.empty()){
+   int size=WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,decoded.data(),(int)decoded.size(),nullptr,0,nullptr,nullptr);if(!size)return HRESULT_FROM_WIN32(GetLastError());
+   utf8.resize(size);if(!WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,decoded.data(),(int)decoded.size(),&utf8[0],size,nullptr,nullptr))return HRESULT_FROM_WIN32(GetLastError());
+  }else utf8.clear();
+ }
+ std::string merged;try{merged=Hollowwake::MergeClientServiceConfig(utf8);}catch(const std::invalid_argument&){return HRESULT_FROM_WIN32(ERROR_INVALID_DATA);}
+ if(original==merged){Log("NATIVE_SERVICE_CONFIG unchanged MCP primary/alternate configuration; native consumption remains to be observed");return S_OK;}
+ // Preserve the first pre-change file. If writing fails, entry remains blocked;
+ // the original is available beside Engine.ini for recovery and inspection.
+ auto backup=file+L".before-hollowwake-routing";
+ auto handle=CreateFile2(backup.c_str(),GENERIC_WRITE,FILE_SHARE_READ,CREATE_NEW,nullptr);
+ if(handle!=INVALID_HANDLE_VALUE){DWORD written=0;bool ok=original.empty()||(WriteFile(handle,original.data(),(DWORD)original.size(),&written,nullptr)&&written==original.size());bool flushed=FlushFileBuffers(handle)!=FALSE;CloseHandle(handle);if(!ok||!flushed){DeleteFileFromAppW(backup.c_str());return E_FAIL;}}
+ else if(GetLastError()!=ERROR_FILE_EXISTS)return HRESULT_FROM_WIN32(GetLastError());
+ {std::ofstream output(file,std::ios::binary|std::ios::trunc);if(!output||!output.write(merged.data(),merged.size())||!output.flush())return E_FAIL;}
+ std::ifstream check(file,std::ios::binary);std::string observed((std::istreambuf_iterator<char>(check)),{});
+ if(check.bad()||observed!=merged)return E_FAIL;
+ Log("NATIVE_SERVICE_CONFIG written and read back Saved/Config/WindowsClient/Engine.ini; HTTPS MCP primary and alternate host=hollowwake.jihnjohn10.chatgpt.site; no credentials stored; game consumption/login unverified");return S_OK;
+}
 extern "C" __declspec(dllexport) int __cdecl HWConfigureClientLogin(const wchar_t* code,unsigned seconds){
  if(!code||wcsnlen_s(code,44)!=43)return E_INVALIDARG;
  return gameIdentity.Configure(std::wstring(code),seconds,GetTickCount64())?S_OK:E_ACCESSDENIED;
@@ -238,15 +283,17 @@ extern "C" __declspec(dllexport) int __cdecl HWAttemptPackagedClient(){
  try{
   if(!boundCoreWindow||!gamePanel){Log("NATIVE_LOAD_BLOCKED graphics window not bound");return E_UNEXPECTED;}
   static std::atomic<bool> attempted{false};if(attempted.exchange(true))return HRESULT_FROM_WIN32(ERROR_ALREADY_EXISTS);
-  Log("ATTEMPT_BEGIN runtime=0.6.20.0 native-packaged route");
+  Log("ATTEMPT_BEGIN runtime=0.6.24.0 native-packaged route");
   {auto slash=logName.find_last_of(L"/\\");if(slash!=std::wstring::npos){std::ofstream reset(logName.substr(0,slash+1)+L"native-imports-unresolved.txt",std::ios::trunc);}}
   auto preflight=HWPreflightClient();if(FAILED(preflight))return preflight;
   // Read the same real own-user known folder requested by the original main
   // image. Redirect only its FortniteGame subtree into private app storage.
   using LoadSystem=HMODULE(WINAPI*)(LPCWSTR,HANDLE,DWORD);auto loadSystem=reinterpret_cast<LoadSystem>(Hollowwake::ResolveNativeSystemImport("kernel32.dll","LoadLibraryExW"));
-  HMODULE shell=loadSystem?loadSystem(L"shell32.dll",nullptr,0x800):nullptr;
-  if(shell){using Folder=HRESULT(WINAPI*)(HWND,int,HANDLE,DWORD,LPWSTR);auto folder=reinterpret_cast<Folder>(GetProcAddress(shell,"SHGetFolderPathW"));wchar_t ownLocal[260]={};auto folderResult=folder?folder(nullptr,0x1c,nullptr,0,ownLocal):HRESULT_FROM_WIN32(ERROR_PROC_NOT_FOUND);bool alias=SUCCEEDED(folderResult)&&ConfigureDataFilesUserLocal(ownLocal);FreeLibrary(shell);Log("NATIVE_DATA_SAVED_BRIDGE HRESULT="+std::to_string(static_cast<long>(folderResult))+" configured="+(alias?"true":"false"));}
+  HMODULE shell=loadSystem?loadSystem(L"shell32.dll",nullptr,0x800):nullptr;bool savedAlias=false;
+  if(shell){using Folder=HRESULT(WINAPI*)(HWND,int,HANDLE,DWORD,LPWSTR);auto folder=reinterpret_cast<Folder>(GetProcAddress(shell,"SHGetFolderPathW"));wchar_t ownLocal[260]={};auto folderResult=folder?folder(nullptr,0x1c,nullptr,0,ownLocal):HRESULT_FROM_WIN32(ERROR_PROC_NOT_FOUND);savedAlias=SUCCEEDED(folderResult)&&ConfigureDataFilesUserLocal(ownLocal);FreeLibrary(shell);Log("NATIVE_DATA_SAVED_BRIDGE HRESULT="+std::to_string(static_cast<long>(folderResult))+" configured="+(savedAlias?"true":"false"));}
   else Log("NATIVE_DATA_SAVED_BRIDGE Win32="+std::to_string(GetLastError())+" configured=false");
+  if(!savedAlias){Log("NATIVE_LOAD_BLOCKED own-user Saved/Config mapping is required for service configuration");return E_ACCESSDENIED;}
+  auto serviceConfig=PrepareClientServiceConfig();if(FAILED(serviceConfig)){Log("NATIVE_LOAD_BLOCKED client service configuration HRESULT="+std::to_string((long)serviceConfig));return serviceConfig;}
   auto location=Windows::ApplicationModel::Package::Current->InstalledLocation->Path;
   std::wstring file=std::wstring(location->Data())+L"\\6.21\\FortniteGame\\Binaries\\Win64\\Fortnite621.imports.private.dll";
   std::ifstream in(file,std::ios::binary|std::ios::ate);if(!in){Log("NATIVE_LOAD_BLOCKED verified client DLL is not in installed package; LocalState import is not a package dependency");return HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND);}

@@ -28,7 +28,12 @@ def rewrite_literal(text):
     return None
 
 
-def patch(path, expected_sha256=INPUT_SHA256):
+CONFIG_POLICY = 'hollowwake-mcp-saved-engine-ini-v1'
+
+
+def patch(path, expected_sha256=INPUT_SHA256, config_policy=None):
+    if config_policy not in (None, CONFIG_POLICY):
+        raise ValueError('Unknown native service configuration policy')
     path = Path(path)
     data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() != expected_sha256:
@@ -71,12 +76,13 @@ def patch(path, expected_sha256=INPUT_SHA256):
                     'replacementLiteralSha256': hashlib.sha256(changed).hexdigest(),
                 })
         # Preserve the established inventory and explicitly require the actual
-        # failing OAuth origins. A host assembled from PAK/config data will fail
-        # here instead of receiving an unsupported claim of working redirection.
+        # failing OAuth origins. Static-only preparation rejects PAK/config
+        # origins. The integrated route must declare its actual runtime config
+        # writer explicitly and retain missing static origins in the report.
         if legacy != 27 or legacy_accounts != 2:
             raise ValueError('Exact legacy service inventory differs: total=%d account=%d' % (legacy, legacy_accounts))
         missing = sorted(OBSERVED_ACCOUNT_HOSTS-observed)
-        if missing:
+        if missing and config_policy != CONFIG_POLICY:
             raise ValueError('Observed OAuth origins absent from static literals; native URL/config integration required: ' + ', '.join(missing))
         if len(output) != len(data):
             raise ValueError('Service rewrite changed native image length')
@@ -84,10 +90,14 @@ def patch(path, expected_sha256=INPUT_SHA256):
         return {
             'inputSha256': expected_sha256, 'outputSha256': hashlib.sha256(output).hexdigest(),
             'targetOrigin': 'https://' + TARGET, 'changes': changes,
-            'legacyBareUtf16Literals': legacy, 'observedAccountOriginsPatched': sorted(OBSERVED_ACCOUNT_HOSTS),
+            'legacyBareUtf16Literals': legacy, 'observedAccountOriginsPatched': sorted(OBSERVED_ACCOUNT_HOSTS & observed),
+            'originsAbsentFromStaticLiterals': missing,
+            'nativeConfigurationRequired': config_policy is not None,
+            'nativeConfigurationPolicy': config_policy,
+            'nativeConfigurationConsumedByGame': False,
             'instructionsChanged': False, 'tlsValidationDisabled': False, 'urlPathsPreserved': True,
             'executed': False, 'nativeClientLoginTested': False,
-            'scope': 'Static authority rewrite only; requires private inventory and actual client login tests',
+            'scope': 'Literal authority rewrite plus explicitly declared native Engine.ini routing where required; actual client consumption/login must be observed',
         }
     finally:
         pe.close()
