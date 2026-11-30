@@ -58,7 +58,7 @@ if(!$action-or $action.id-ne 'decline-automatic-settings'){throw 'Recorded origi
 if(Get-ClientFirstRunAction $firstRun @{'decline-automatic-settings'=$true}){throw 'First-run dialog input must not repeat'}
 if(Get-ClientFirstRunAction ($firstRun+"`n"+$recorded) @{}){throw 'A failed account login must not be dismissed by input automation'}
 if(Get-ClientFirstRunAction 'ConfirmationWindow_C_1' @{}){throw 'An unidentified dialog must not trigger input'}
-$mode=$firstRun+"`nSetUIState] states from: Login to GameModeSelect"
+$mode=$firstRun+"`nSetUIState] states from: Login to SubgameSelect"
 $action=Get-ClientFirstRunAction $mode @{'decline-automatic-settings'=$true}
 if(!$action-or $action.id-ne 'select-battle-royale'){throw 'Original mode selection was not actionable'}
 if(Get-ClientFirstRunAction ($mode+"`nSetUIState] states from: GameModeSelect to Lobby") @{'decline-automatic-settings'=$true}){throw 'Automation must not click Play in the lobby'}

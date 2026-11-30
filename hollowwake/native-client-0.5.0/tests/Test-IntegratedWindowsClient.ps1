@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$OutputDirectory,[Parameter(Mandatory=$true)][string]$PrivateInputLeasePath,[switch]$AttachNativeTrace)
+param([Parameter(Mandatory=$true)][string]$OutputDirectory,[Parameter(Mandatory=$true)][string]$PrivateInputLeasePath,[switch]$AttachNativeTrace,[switch]$UseLauncherDownload)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'Get-ClientLoginFailure.ps1')
 . (Join-Path $PSScriptRoot 'Get-ClientFirstRunAction.ps1')
@@ -33,6 +33,7 @@ function Screenshot($name){
     $result.clientWindowRaiseAttempted=$true
     $result.clientWindowRaised=[HwIntegratedPresentation]::Raise($handle,[uint32]$applicationPid)
     $result.clientHasForeground=([HwIntegratedPresentation]::Foreground()-eq $handle)
+    $result.windowsActivationClicks=[HwIntegratedPresentation]::ActivationClicks
     break
    }
   }
@@ -42,6 +43,15 @@ try{
  $package=Get-AppxPackage -Name 'Hollowwake.NativeClientExperiment'
  if($package){$data=Join-Path $env:LOCALAPPDATA ('Packages\'+$package.PackageFamilyName+'\LocalState');New-Item -ItemType Directory -Force $data|Out-Null;$gameData=Join-Path $data 'GameClean';$result.package=$package.PackageFullName}
  else{$gameData=Join-Path $env:RUNNER_TEMP 'HollowwakeIndependentOriginalData'}
+ if($UseLauncherDownload){
+  if(!$package){throw 'A real signed private package is required for launcher-download testing'}
+  $selected=Get-Content (Join-Path $package.InstallLocation 'ContentPlan621.json') -Raw|ConvertFrom-Json
+  $existing=@($selected.files|Where-Object{Test-Path -LiteralPath (Join-Path $gameData $_.path)})
+  $result.initialSelectedDataFiles=$existing.Count
+  if($existing.Count-ne 0){throw 'Fresh-install download test requires empty selected data; existing files were preserved'}
+  $result.sourceAcquisition='actual signed app automatic linked-account downloader'
+  $result.operatorPrestageUsed=$false
+ }else{
  $result.stage='download-complete-pinned-data';SaveResult
  $vs=& "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
  $csc=Join-Path $vs 'MSBuild\Current\Bin\Roslyn\csc.exe';$services=Join-Path $PSScriptRoot '../App/Services';$stager=Join-Path $env:RUNNER_TEMP 'HollowwakeStageGameData.exe'
@@ -50,6 +60,9 @@ try{
  & $stager (Join-Path $PSScriptRoot '../App/ContentPlan621.json') (Join-Path $PSScriptRoot '../App/ContentIndex621.json') $gameData (Join-Path $OutputDirectory 'integrated-windows-data.json') $PrivateInputLeasePath
  if($LASTEXITCODE-ne 0){throw 'Pinned full game-data acquisition failed; no runtime result inferred'}
  $verifiedData=$true
+  $result.sourceAcquisition='operator-authorized staging; production app independently verifies existing files'
+  $result.operatorPrestageUsed=$true
+ }
  $result.stage='verify-installed-private-client';SaveResult
  if(!$package){throw 'Signed private app is not installed; verified original-source comparison can still run independently'}
  $installedPlan=Join-Path $package.InstallLocation 'native-package-manifest.json';$preparedPlan=Join-Path $env:RUNNER_TEMP 'HollowwakePrivatePrepared/GamePayload/native-package-manifest.json'
@@ -74,6 +87,19 @@ public class HwIntegratedPresentation{
  [StructLayout(LayoutKind.Sequential)]struct MOUSEINPUT{public int dx,dy;public uint mouseData,flags,time;public UIntPtr extra;}
  [StructLayout(LayoutKind.Explicit)]struct UNION{[FieldOffset(0)]public MOUSEINPUT mouse;}
  [StructLayout(LayoutKind.Sequential)]struct INPUT{public uint type;public UNION data;}
+ [DllImport("user32.dll")]static extern bool GetWindowRect(IntPtr h,out RECT rect);
+ [DllImport("user32.dll")]static extern IntPtr WindowFromPoint(POINT point);
+ [DllImport("user32.dll")]static extern bool IsChild(IntPtr parent,IntPtr child);
+ public static int ActivationClicks=0;
+ static bool MouseClick(int x,int y){
+  int width=GetSystemMetrics(78),height=GetSystemMetrics(79);if(width<2||height<2)return false;
+  INPUT[] inputs=new INPUT[3];
+  inputs[0].data.mouse.dx=(int)((x-GetSystemMetrics(76))*65535.0/(width-1));
+  inputs[0].data.mouse.dy=(int)((y-GetSystemMetrics(77))*65535.0/(height-1));
+  inputs[0].data.mouse.flags=0x0001|0x8000|0x4000;
+  inputs[1].data.mouse.flags=0x0002;inputs[2].data.mouse.flags=0x0004;
+  return SendInput(3,inputs,Marshal.SizeOf(typeof(INPUT)))==3;
+ }
  [DllImport("user32.dll")]static extern bool GetClientRect(IntPtr h,out RECT rect);
  [DllImport("user32.dll")]static extern bool ClientToScreen(IntPtr h,ref POINT p);
  [DllImport("user32.dll")]static extern int GetSystemMetrics(int index);
@@ -93,7 +119,21 @@ public class HwIntegratedPresentation{
   return SendInput(3,inputs,Marshal.SizeOf(typeof(INPUT)))==3;
  }
  public static IntPtr Foreground(){return GetForegroundWindow();}
- public static bool Raise(IntPtr h,uint process){uint owner;if(h==IntPtr.Zero||!IsWindow(h)||GetWindowThreadProcessId(h,out owner)==0||owner!=process)return false;bool raised=SetWindowPos(h,new IntPtr(-1),0,0,0,0,0x0043);SetForegroundWindow(h);return raised;}
+ public static bool Raise(IntPtr h,uint process){
+  uint owner;if(h==IntPtr.Zero||!IsWindow(h)||GetWindowThreadProcessId(h,out owner)==0||owner!=process)return false;
+  bool raised=SetWindowPos(h,new IntPtr(-1),0,0,0,0,0x0043);SetForegroundWindow(h);
+  if(raised&&GetForegroundWindow()!=h){
+   // An ordinary click on the OWNED original game's blank caption activates
+   // it without waiting for Windows' foreground-lock timeout. Never click a
+   // background application or assert that activation/input succeeded.
+   RECT bounds;if(GetWindowRect(h,out bounds)&&bounds.right-bounds.left>=640&&bounds.bottom-bounds.top>=480){
+    POINT point=new POINT{x=(bounds.left+bounds.right)/2,y=bounds.top+5};
+    IntPtr hit=WindowFromPoint(point);uint hitOwner;
+    if((hit==h||IsChild(h,hit))&&GetWindowThreadProcessId(hit,out hitOwner)!=0&&hitOwner==process&&MouseClick(point.x,point.y))ActivationClicks++;
+   }
+  }
+  return raised;
+ }
 }
 public class HwIntegratedActivation{public static uint Launch(string id){var m=(IHwIntegratedActivation)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("45BA127D-10A8-46EA-8AB7-56EA9078943C")));uint p;Marshal.ThrowExceptionForHR(m.ActivateApplication(id,"",0,out p));return p;}}
 '@
@@ -105,8 +145,11 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
  # Visibility alone occurs before account/startup completion. Respect the same
  # enabled control and completed startup gate required by a real user.
  $startupLog=Join-Path $data 'launcher-startup.log'
- $deadline=[DateTime]::UtcNow.AddMinutes(10);do{
+ $startupMinutes=if($UseLauncherDownload){40}else{10};$downloadCaptureAt=[DateTime]::UtcNow.AddSeconds(30)
+ $deadline=[DateTime]::UtcNow.AddMinutes($startupMinutes);do{
+  if($UseLauncherDownload-and [DateTime]::UtcNow-ge $downloadCaptureAt){Screenshot ('Windows-actual-content-download-'+[DateTime]::UtcNow.ToString('HHmmss'));$downloadCaptureAt=[DateTime]::UtcNow.AddMinutes(2)}
   $e=Control 'LaunchButton';$startupText='';if(Test-Path $startupLog){$startupText=Get-Content $startupLog -Raw}
+  if($UseLauncherDownload){$duringDownload=Join-Path $data 'managed-launch.log';if((Test-Path $duringDownload)-and (Get-Content $duringDownload -Raw)-match 'CONTENT_FAILED HRESULT=([A-Fa-f0-9]{8})'){throw ('Actual automatic content transfer failed with HRESULT 0x'+$Matches[1]+'; see the original UI capture and content audits')}}
   if($e-and $e.Current.IsEnabled-and $startupText-match 'stage=launcher-ready'){break}
   if(!(Get-Process -Id $applicationPid -ErrorAction SilentlyContinue)){throw 'App exited before account/startup completion'}
   Start-Sleep -Seconds 1
@@ -121,7 +164,19 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
   Start-Sleep -Seconds 2
  }while([DateTime]::UtcNow-lt $deadline)
  if($tail-notmatch 'CONTENT_READY bytes=26449827840 total=139 missing=0'){throw 'Production app did not verify the complete selected data; game launch not attempted'}
- Screenshot 'Windows-verified-data-before-real-launch'
+ if($UseLauncherDownload){
+  $audit=Get-Content (Join-Path $data 'content-data-audit.txt') -Raw
+  $transfer=[regex]::Match($audit,'CONTENT_TRANSFER bytes=([0-9]+) total=([0-9]+)')
+  $index=Get-Content (Join-Path $package.InstallLocation 'ContentIndex621.json') -Raw|ConvertFrom-Json
+  $minimumNetwork=[long](($index.entries|Measure-Object -Property compressed -Sum).Sum)
+  if(!$transfer.Success-or [long]$transfer.Groups[1].Value-lt $minimumNetwork-or $minimumNetwork-le 0){throw 'Fresh signed app did not record the required real content transfer; no game launch attempted'}
+  $result.actualAppNetworkBytes=[long]$transfer.Groups[1].Value
+  $result.actualAppInstalledDataBytes=26449827840L
+  $result.fullInstallerTransferPerformed=$true
+  $verifiedData=$true
+  @{scope='Actual fresh signed app, real normal account link, automatic authenticated transfer, production per-file SHA256 and independent WinRT file-open verification';build='6.21-CL-4526925';files=139;bytes=26449827840L;networkBytes=$result.actualAppNetworkBytes;initialSelectedDataFiles=0;wholeArchiveHashChecked=$false;operatorPrestageUsed=$false;xboxTested=$false}|ConvertTo-Json|Set-Content -Encoding UTF8 (Join-Path $OutputDirectory 'integrated-windows-data.json')
+ }
+ Screenshot 'Windows-verified-data-before-real-launch' 
  # Debug attachment changes OS-visible process state. Normal integration runs
  # use no debugger; the narrow trace is explicit opt-in investigation only.
  $result.debuggerRequested=[bool]$AttachNativeTrace;$result.debuggerAttached=$false
@@ -208,7 +263,7 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
  if($applicationPid){try{Screenshot 'Windows-actual-test-failure'}catch{}}
 }finally{
  Remove-Item $PrivateInputLeasePath -ErrorAction SilentlyContinue
- if($data){foreach($name in @('native-launch.log','managed-launch.log','launcher-startup.log','content-data-audit.txt','client-missing-imports.txt')){$path=Join-Path $data $name;if(Test-Path $path){$text=Get-Content $path -Raw;$text=$text-replace '(?i)(-AUTH_PASSWORD=)[^\s]+','$1[REDACTED]';$text|Set-Content -Encoding UTF8 (Join-Path $OutputDirectory ('integrated-'+$name))}}}
+ if($data){foreach($name in @('native-launch.log','managed-launch.log','launcher-startup.log','content-data-audit.txt','content-space-audit.txt','content-location.txt','client-missing-imports.txt')){$path=Join-Path $data $name;if(Test-Path $path){$text=Get-Content $path -Raw;$text=$text-replace '(?i)(-AUTH_PASSWORD=)[^\s]+','$1[REDACTED]';$text|Set-Content -Encoding UTF8 (Join-Path $OutputDirectory ('integrated-'+$name))}}}
  if($data){try{& (Join-Path $PSScriptRoot 'Collect-GameLogs.ps1') -OutputDirectory $OutputDirectory -Since $attemptStarted -Roots @{mapped=(Join-Path $data 'GameClean/6.21/FortniteGame/Saved/Logs');packageLocal=(Join-Path (Split-Path $data) 'LocalCache/Local/FortniteGame/Saved/Logs');packageRoaming=(Join-Path (Split-Path $data) 'LocalCache/Roaming/FortniteGame/Saved/Logs');windowsLocal=(Join-Path $env:LOCALAPPDATA 'FortniteGame/Saved/Logs')}}catch{Write-Host ('Actual game-log collection failed: '+$_.Exception.GetType().Name)}}
  if($data){try{& (Join-Path $PSScriptRoot 'Collect-GameCrashContext.ps1') -CrashRoot (Join-Path $data 'GameClean/6.21/FortniteGame/Saved/Crashes') -OutputDirectory $OutputDirectory -Since $attemptStarted}catch{Write-Host ('Crash-code context export failed: '+$_.Exception.GetType().Name)}}
  # These are actual game-log milestones, separate from creating a thread or
