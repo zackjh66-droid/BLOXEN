@@ -93,6 +93,16 @@ original production-service request is expected until client endpoint/login
 integration is correctly configured; production Epic access is not enabled.
 '@
  [IO.File]::WriteAllText((Join-Path $stage 'INSTALL.txt'),$instructions,[Text.UTF8Encoding]::new($false))
+ # Internal engine error details never enter public startup artifacts. They
+ # travel only inside this existing recipient-authenticated private envelope.
+ if($env:RUNNER_TEMP){
+  $crashEvidence=Join-Path $env:RUNNER_TEMP 'HollowwakePrivateCrashEvidence/engine-error.json'
+  if(Test-Path -LiteralPath $crashEvidence -PathType Leaf){
+   $info=Get-Item -LiteralPath $crashEvidence
+   if($info.Length-gt 262144-or ($info.Attributes-band [IO.FileAttributes]::ReparsePoint)){throw 'Private crash evidence exceeds its fixed scope'}
+   $crashTarget=Join-Path $stage 'PrivateCrashEvidence';New-Item -ItemType Directory -Force $crashTarget|Out-Null;Copy-Item -LiteralPath $crashEvidence -Destination (Join-Path $crashTarget 'engine-error.json')
+  }
+ }
  $selected=@(Get-ChildItem $stage -Recurse -File)
  if($selected|Where-Object {$_.Extension-in @('.pfx','.key','.pem')}){throw 'Private/signing key or source material selected'}
  [IO.Compression.ZipFile]::CreateFromDirectory($stage,$archive,[IO.Compression.CompressionLevel]::Optimal,$false)

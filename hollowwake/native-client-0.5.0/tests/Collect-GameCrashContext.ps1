@@ -2,7 +2,8 @@ param([Parameter(Mandatory=$true)][string]$CrashRoot,[Parameter(Mandatory=$true)
 # Only portable code locations from the original engine's own recent crash XML.
 # Never export the XML, command line, account fields, modules' filesystem paths,
 # memory dumps, arbitrary files or raw register/stack contents.
-$records=@()
+. (Join-Path $PSScriptRoot 'Protect-GameLogSecrets.ps1')
+$records=@();$privateRecords=@()
 if(Test-Path -LiteralPath $CrashRoot -PathType Container){
  foreach($directory in (Get-ChildItem -LiteralPath $CrashRoot -Directory|Where-Object{!($_.Attributes-band [IO.FileAttributes]::ReparsePoint)}|Sort-Object LastWriteTimeUtc -Descending|Select-Object -First 2)){
   $path=Join-Path $directory.FullName 'CrashContext.runtime-xml';if(!(Test-Path -LiteralPath $path -PathType Leaf)){continue};$file=Get-Item -LiteralPath $path
@@ -12,14 +13,35 @@ if(Test-Path -LiteralPath $CrashRoot -PathType Container){
   try{
    $document=[Xml.XmlDocument]::new();$document.XmlResolver=$null;$document.Load($reader);$errorNode=$document.SelectSingleNode('//RuntimeProperties/ErrorMessage');$classification='unclassified'
    if($errorNode-and $errorNode.InnerText-match 'Attempt to process None/Default__Field before it has been added'){$classification='core-uobject-registration-order'}
+   $reasonLength=0;$exceptionKind=$null;$crashKind=$null
+   if($errorNode){$reasonLength=$errorNode.InnerText.Length;$known=[regex]::Match($errorNode.InnerText,'\bEXCEPTION_[A-Z_]{3,64}\b');if($known.Success){$exceptionKind=$known.Value}}
+   $kindNode=$document.SelectSingleNode('//RuntimeProperties/CrashType');if($kindNode-and $kindNode.InnerText-in @('Crash','Assert','Ensure','GPUCrash','Hang','OutOfMemory')){$crashKind=$kindNode.InnerText}
    $frames=@();$addresses=@()
    foreach($field in @('PCallStack','CallStack')){
     $node=$document.SelectSingleNode('//RuntimeProperties/'+$field);if(!$node){continue};$text=$node.InnerText
     foreach($match in [regex]::Matches($text,'(?m)^\s*([A-Za-z0-9_.-]{1,96})\s+(0x[0-9A-Fa-f]{1,16})\s+\+\s+(0x[0-9A-Fa-f]{1,16})(?:\s|$)')|Select-Object -First 32){$frames+=@{module=$match.Groups[1].Value;imageBase=$match.Groups[2].Value;RVA=$match.Groups[3].Value}}
     foreach($match in [regex]::Matches($text,'\b0x[0-9A-Fa-f]{1,16}\b')|Select-Object -First 64){$addresses+=$match.Value}
    }
-   $records+=@{errorClass=$classification;portableFrames=$frames;codeAddresses=$addresses;writtenUtc=$file.LastWriteTimeUtc.ToString('o')}
+   $privateRecord=@{writtenUtc=$file.LastWriteTimeUtc.ToString('o')}
+   foreach($field in @('ErrorMessage','CrashType','IsEnsure','IsAssert','PCallStack','CallStack')){
+    $node=$document.SelectSingleNode('//RuntimeProperties/'+$field)
+    if($node){$value=$node.InnerText;if($value.Length-gt 32768){$value=$value.Substring(0,32768)};$privateRecord[$field]=Protect-GameLogSecrets $value}
+   }
+   $privateRecords+=$privateRecord
+   $records+=@{errorClass=$classification;errorMessageLength=$reasonLength;exceptionKind=$exceptionKind;crashKind=$crashKind;portableFrames=$frames;codeAddresses=$addresses;writtenUtc=$file.LastWriteTimeUtc.ToString('o')}
   }finally{$reader.Dispose()}
  }
 }
 @{scope='Recent original engine crash code locations only; no raw XML/dumps/secrets exported';records=$records}|ConvertTo-Json -Depth 7|Set-Content -Encoding UTF8 (Join-Path $OutputDirectory 'engine-crash-code-locations.json')
+
+# The engine's XML lacked usable frames at the observed Athena transition.
+# Read only the standard dump's exception/module metadata and bounded code
+# candidates. Raw dumps, paths, account fields and memory never leave the runner.
+$sinceUnix=([DateTimeOffset]$Since.ToUniversalTime()).ToUnixTimeMilliseconds()/1000.0
+& python (Join-Path $PSScriptRoot 'read_game_minidump_code.py') --root $CrashRoot --since $sinceUnix --output (Join-Path $OutputDirectory 'minidump-code-locations.json')
+if($LASTEXITCODE-ne 0){throw 'Original engine minidump code-metadata extraction failed'}
+
+if($privateRecords.Count-and $env:RUNNER_TEMP){
+ $privateRoot=Join-Path $env:RUNNER_TEMP 'HollowwakePrivateCrashEvidence';New-Item -ItemType Directory -Force $privateRoot|Out-Null
+ @{scope='Bounded original-engine error fields; excludes command line, accounts, environment and raw dumps';records=$privateRecords}|ConvertTo-Json -Depth 5|Set-Content -Encoding UTF8 (Join-Path $privateRoot 'engine-error.json')
+}
