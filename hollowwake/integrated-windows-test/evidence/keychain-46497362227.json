@@ -1,0 +1,34 @@
+{
+  "run": 46497362227,
+  "source": "64dfe1c1843b0e2bdf6905175d7d08949594f642",
+  "package": "0.6.26.0",
+  "evidence": {
+    "artifact": 15418837017,
+    "sha256": "086bd93645dc59e9b38c63d7aa3441681b928ec850668fdba4c40fc6aca459b0"
+  },
+  "originalExecution": {
+    "entryReached": true,
+    "engineInitialized": true,
+    "frontendLoaded": true,
+    "linkedAccountLoginAccepted": true,
+    "platformAccess": 200,
+    "privateServiceAvailability": 200,
+    "userSettings": 200,
+    "profileQuery": 200,
+    "originalLobbyObserved": false,
+    "failedLoginStep": "QueryKeychain",
+    "firstFailedOperation": "GET /fortnite/api/storefront/v2/keychain?numKeysDownloaded=0&rvn=1",
+    "httpStatus": 501
+  },
+  "fix": {
+    "backendSource": "a7790e20e39169bd6daaaa55e7e410e310cd73fb",
+    "siteVersion": 61,
+    "focusedChecksPassed": 37,
+    "actualKeychainConsumption": "pending",
+    "privateKeyRegistry": "secret runtime binding; no key bytes in source or evidence",
+    "nativeReader": "RVA0x962570 requires nonempty string array; RVA0x11852ab accepts GUID:Base64 with 32 decoded key bytes",
+    "baseKeyProvenance": "All 32 bytes matched eight compiled DWORD stores of the exact supplied client; six base PAKs mounted with its default zero-GUID key. No fabricated/dynamic key or disabled PAK check."
+  },
+  "xboxTested": false,
+  "matchmakingEnabled": false
+}

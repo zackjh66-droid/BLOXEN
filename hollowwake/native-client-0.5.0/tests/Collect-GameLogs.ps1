@@ -1,4 +1,5 @@
 param([Parameter(Mandatory=$true)][string]$OutputDirectory,[Parameter(Mandatory=$true)][datetime]$Since,[Parameter(Mandatory=$true)][hashtable]$Roots)
+. (Join-Path $PSScriptRoot 'Protect-GameLogSecrets.ps1')
 # Only known game Saved/Logs locations, recently written text logs. No dumps,
 # arbitrary directory recursion, memory, credentials or game assets are exported.
 $records=@();$remaining=8
@@ -12,8 +13,7 @@ foreach($label in ($Roots.Keys|Sort-Object)){
    while($received-lt $buffer.Length){$count=$stream.Read($buffer,$received,$buffer.Length-$received);if(!$count){break};$received+=$count}
    $text=[Text.Encoding]::UTF8.GetString($buffer,0,$received)
    if($tailBytes-lt $file.Length){$newline=$text.IndexOf("`n");if($newline-ge 0){$text=$text.Substring($newline+1)}}
-   $text=$text-replace '(?i)(-AUTH_PASSWORD=)[^\s]+','$1[REDACTED]'-replace '(?i)(Bearer\s+)[^\s"<>]+','$1[REDACTED]'-replace '(?i)((?:exchange_code|access_token|refresh_token|session_token)["\s:=]+)[^\s",;&<>]+','$1[REDACTED]'-replace '(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])','[REDACTED]'
-   $text=$text-replace '(?<![A-Za-z0-9_-])hw621(?:r|c)?_[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])','[REDACTED]'
+   $text=Protect-GameLogSecrets $text
    $outputName=('game-log-'+$label+'-'+(8-$remaining)+'.log');$text|Set-Content -Encoding UTF8 (Join-Path $OutputDirectory $outputName)
    $records+=@{location=$label;sourceBytes=$file.Length;exportedTailBytes=$tailBytes;writtenUtc=$file.LastWriteTimeUtc.ToString('o');output=$outputName}
   }finally{$stream.Dispose()}

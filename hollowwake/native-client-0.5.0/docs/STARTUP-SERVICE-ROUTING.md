@@ -48,3 +48,21 @@ network bridge rejected lightswitch-public-service-prod06.ol.epicgames.com
 and its ak alternate. No HTTP status was received for that operation. This is
 the concrete first blocker addressed by the startup per-service route change.
 Original entry/engine/Frontend and linked-account login ran; lobby did not.
+
+Windows run 46497362227 actually consumed the 0.6.26 service routing. Private
+availability returned 200 and the original state machine advanced through
+CheckEntitledToPlay, DownloadingClientSettings and QueryProfile. The real own
+settings enumeration and profile query returned 200. The next abort was
+QueryKeychain: GET /fortnite/api/storefront/v2/keychain?numKeysDownloaded=0&rvn=1
+returned 501. Friends queries returned 404 and were nonfatal in that run.
+
+The original keychain helper at 0x962570 requires a JSON array with at least one
+nonempty string; an empty array is not a working fix. Callback 0x11852ab splits
+GUID:Base64 and requires exactly 32 decoded key bytes. The supplied archive has
+only six Fortnite base PAKs; all six mounted with the embedded default zero-GUID
+key before login. Its actual 32 bytes were verified against eight compiled
+DWORD stores: the first four at 0x6089b7b chain to the final four at 0x5e48e73.
+The approved build registry uses that genuine key privately; no key bytes are
+published here. Missing/wrong-build/wrong-fingerprint registries remain failures.
+Client PAK checks remain enabled. The real keychain response still requires an
+original-client execution test before any lobby claim.

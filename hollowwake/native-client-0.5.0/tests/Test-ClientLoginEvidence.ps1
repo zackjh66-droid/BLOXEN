@@ -34,3 +34,16 @@ LogOnlineAccount: Warning: [UOnlineAccountCommon::AbortLoggingIn] Aborting Onlin
 $next=Get-ClientLoginFailure $availability
 if(!$next.fortniteAuthenticationObserved-or $next.failedLoginStep-ne 'CheckServiceAvailability'-or $next.firstFailedServiceHost-ne 'lightswitch-public-service-prod06.ol.epicgames.com'-or $next.Contains('firstAuthHttpStatus')-or $next.Contains('firstFailedHttpStatus')){throw 'Observed service DNS failure was misclassified or given an invented HTTP status'}
 Write-Host 'PASS original service-availability failure classification without fabricated HTTP response'
+
+. (Join-Path $PSScriptRoot 'Protect-GameLogSecrets.ps1')
+$fixtureKey=[Convert]::ToBase64String([byte[]](1..32));$fixtureWire=('a'*32)+':'+$fixtureKey
+$protected=Protect-GameLogSecrets ('keychain=["'+$fixtureWire+'"] hw621_'+('b'*43))
+if($protected.Contains($fixtureKey)-or !$protected.Contains('[KEY_REDACTED]')-or $protected.Contains('hw621_')){throw 'Sensitive original keychain/session wire data was not redacted'}
+$keychain=@'
+LogOnlineAccount: [UOnlineAccountCommon::ProcessUserLogin] Successfully logged in user. UserId=[omitted]
+LogHttp: Warning: request has been successfully processed. URL: https://hollowwake.jihnjohn10.chatgpt.site/fortnite/api/storefront/v2/keychain?numKeysDownloaded=0&rvn=1, HTTP code: 501, content length: 186
+LogOnlineAccount: Warning: [UOnlineAccountCommon::AbortLoggingIn] Aborting OnlineAccountCommon login due to error [CurrentLoginStep=QueryKeychain]
+'@
+$next=Get-ClientLoginFailure $keychain
+if(!$next.fortniteAuthenticationObserved-or $next.firstFailedHttpStatus-ne 501-or $next.failedLoginStep-ne 'QueryKeychain'-or $next.Contains('firstAuthHttpStatus')){throw 'Original keychain-stage failure was misclassified'}
+Write-Host 'PASS original keychain failure and sensitive keychain-log redaction'

@@ -31,6 +31,11 @@ function Get-ClientLoginFailure([string]$Text){
    $http=[regex]::Matches($prefix,'LogHttp:[^\r\n]*/lightswitch/api/service/bulk/status[^\r\n]*, HTTP code: ([1-5][0-9]{2})(?:,|\s)')
    if($http.Count){$result.firstFailedHttpStatus=[int]$http[$http.Count-1].Groups[1].Value}
   }
+  if($step.Success-and $step.Groups[1].Value-eq 'QueryKeychain'){
+   $result.firstFailedOperation='GET /fortnite/api/storefront/v2/keychain?numKeysDownloaded=0&rvn=1'
+   $http=[regex]::Matches($prefix,'LogHttp:[^\r\n]*/fortnite/api/storefront/v2/keychain[^\r\n]*, HTTP code: ([1-5][0-9]{2})(?:,|\s)')
+   if($http.Count){$result.firstFailedHttpStatus=[int]$http[$http.Count-1].Groups[1].Value}
+  }
   $detail=[regex]::Match($abort.Value,'\[DetailedError=([A-Za-z0-9_.-]{1,120})\]')
   if($detail.Success){$result.firstServiceErrorCode=$detail.Groups[1].Value}
  }
