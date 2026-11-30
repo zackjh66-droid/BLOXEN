@@ -26,6 +26,9 @@
 #include <future>
 #include <chrono>
 #include <atomic>
+#include <deque>
+#include <algorithm>
+#include <combaseapi.h>
 #include <windows.ui.xaml.media.dxinterop.h>
 #include <wrl/client.h>
 #include "Dependencies.h"
@@ -63,14 +66,18 @@ static void Log(const std::string& text){std::lock_guard<std::mutex> g(logMutex)
 // retain it. The file API bridge restores the caller's original LastError.
 static void PrivateFileFailure(const wchar_t* path,DWORD error){
  if(error!=ERROR_ACCESS_DENIED)return;
- static std::mutex mutex;static unsigned records=0;std::lock_guard<std::mutex> lock(mutex);if(records>=128)return;
+ static std::mutex mutex;static std::deque<std::string> records;std::lock_guard<std::mutex> lock(mutex);
  auto slash=logName.find_last_of(L"/\\");if(slash==std::wstring::npos)return;
  int bytes=WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,path,-1,nullptr,0,nullptr,nullptr);if(bytes<=0||bytes>32768)return;
  std::string utf8(bytes,'\0');if(!WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,path,-1,&utf8[0],bytes,nullptr,nullptr))return;utf8.pop_back();
- std::ofstream output(logName.substr(0,slash+1)+L"private-filesystem-errors.jsonl",std::ios::app|std::ios::binary);if(!output)return;
- output<<"{\"api\":\"GetFileAttributesExW\",\"error\":"<<error<<",\"path\":\"";
- const char hex[]="0123456789abcdef";for(unsigned char c:utf8){if(c=='"'||c=='\\')output<<'\\'<<c;else if(c<32)output<<"\\u00"<<hex[c>>4]<<hex[c&15];else output<<c;}
- output<<"\"}\n";output.flush();++records;
+ std::ostringstream line;line<<"{\"api\":\"GetFileAttributesExW\",\"error\":"<<error<<",\"path\":\"";
+ const char hex[]="0123456789abcdef";for(unsigned char c:utf8){if(c=='"'||c=='\\')line<<'\\'<<c;else if(c<32)line<<"\\u00"<<hex[c>>4]<<hex[c&15];else line<<c;}
+ line<<"\"}\n";auto record=line.str();if(std::find(records.begin(),records.end(),record)!=records.end())return;
+ if(records.size()==128)records.pop_front();records.push_back(std::move(record));
+ // Keep the most recent unique failures: the engine probes many optional
+ // configuration files before the observed SDK initialization failure.
+ std::ofstream output(logName.substr(0,slash+1)+L"private-filesystem-errors.jsonl",std::ios::trunc|std::ios::binary);if(!output)return;
+ for(const auto& value:records)output<<value;output.flush();
 }
 static ClientCryptoEnvironment cryptoEnvironment;static std::atomic<bool> cryptoDefaultObserved{false};
 static char* __cdecl ClientCryptoGetenv(const char* name){auto value=cryptoEnvironment.Lookup(name);if(value==ClientCryptoEnvironment::DefaultMask()&&!cryptoDefaultObserved.exchange(true))Log("NATIVE_CRYPTO_CPU_POLICY original OpenSSL getenv request observed; configured legacy CPU-dispatch fallback; hashing and signature verification remain original");return value;}
@@ -315,6 +322,17 @@ extern "C" __declspec(dllexport) int __cdecl HWAttemptPackagedClient(){
   else Log("NATIVE_DATA_SAVED_BRIDGE Win32="+std::to_string(GetLastError())+" configured=false");
   if(!savedAlias){Log("NATIVE_LOAD_BLOCKED own-user Saved/Config mapping is required for service configuration");return E_ACCESSDENIED;}
   auto serviceConfig=PrepareClientServiceConfig();if(FAILED(serviceConfig)){Log("NATIVE_LOAD_BLOCKED client service configuration HRESULT="+std::to_string((long)serviceConfig));return serviceConfig;}
+  // The bundled SG_Com SDK asks the real Shell known-folder API for LocalAppData
+  // and appends Speech Graphics/Carnival. Give only its SDK subtree real private
+  // storage; do not widen arbitrary host-file access or suppress its exceptions.
+  shell=loadSystem?loadSystem(L"shell32.dll",nullptr,0x800):nullptr;
+  using KnownFolder=HRESULT(WINAPI*)(const GUID&,DWORD,HANDLE,PWSTR*);
+  static const GUID localAppData={0xf1b32785,0x6fba,0x4fcf,{0x9d,0x55,0x7b,0x8e,0x7f,0x15,0x70,0x91}};
+  auto knownFolder=shell?reinterpret_cast<KnownFolder>(GetProcAddress(shell,"SHGetKnownFolderPath")):nullptr;
+  PWSTR sdkLocal=nullptr;auto sdkFolderResult=knownFolder?knownFolder(localAppData,0,nullptr,&sdkLocal):HRESULT_FROM_WIN32(ERROR_PROC_NOT_FOUND);
+  bool sdkReady=SUCCEEDED(sdkFolderResult)&&ConfigureDataFilesSpeechGraphics(sdkLocal);auto sdkError=GetLastError();if(sdkLocal)CoTaskMemFree(sdkLocal);if(shell)FreeLibrary(shell);
+  Log("NATIVE_DATA_SPEECH_GRAPHICS HRESULT="+std::to_string(static_cast<long>(sdkFolderResult))+" configured="+(sdkReady?"true":"false")+" Win32="+std::to_string(sdkReady?0:sdkError));
+  if(!sdkReady){Log("NATIVE_LOAD_BLOCKED real Speech Graphics private storage configuration failed");return FAILED(sdkFolderResult)?sdkFolderResult:HRESULT_FROM_WIN32(sdkError?sdkError:ERROR_ACCESS_DENIED);}
   auto location=Windows::ApplicationModel::Package::Current->InstalledLocation->Path;
   std::wstring file=std::wstring(location->Data())+L"\\6.21\\FortniteGame\\Binaries\\Win64\\Fortnite621.imports.private.dll";
   std::ifstream in(file,std::ios::binary|std::ios::ate);if(!in){Log("NATIVE_LOAD_BLOCKED verified client DLL is not in installed package; LocalState import is not a package dependency");return HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND);}

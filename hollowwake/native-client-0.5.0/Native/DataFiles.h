@@ -11,6 +11,9 @@ bool ConfigureDataFiles(const wchar_t* packageRoot,const wchar_t* localDataRoot)
 // Exact own-user known-folder alias; all I/O still lands in this app's scoped
 // game data, with immutable content and executable restrictions retained.
 bool ConfigureDataFilesUserLocal(const wchar_t* actualLocalAppData);
+// Speech Graphics uses SHGetKnownFolderPath(LocalAppData), then its own SDK
+// directory. Configure only that exact subtree after game Saved exists.
+bool ConfigureDataFilesSpeechGraphics(const wchar_t* actualLocalAppData);
 bool RegisterCodeFileAlias(const wchar_t* originalRelative,const wchar_t* packageRelative);
 void* ResolveDataFileImport(const char* dll,const char* name);
 

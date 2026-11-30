@@ -49,6 +49,20 @@ int wmain(int count,wchar_t** args){try{
  Check(API(CreateFileW)((userLocal/L"FortniteGame/Content/Paks/owned.pak").c_str(),GENERIC_WRITE,0,nullptr,OPEN_EXISTING,0,nullptr)==INVALID_HANDLE_VALUE&&GetLastError()==ERROR_ACCESS_DENIED,"Known-folder alias allowed content mutation");
  Check(API(CreateFileW)((userLocal/L"FortniteGame/Saved/outside.dll").c_str(),GENERIC_WRITE,0,nullptr,CREATE_ALWAYS,0,nullptr)==INVALID_HANDLE_VALUE&&GetLastError()==ERROR_ACCESS_DENIED,"Known-folder alias allowed executable writes");
  Check(API(CreateFileW)((userLocal/L"FortniteGame/../unrelated.txt").c_str(),GENERIC_WRITE,0,nullptr,CREATE_ALWAYS,0,nullptr)==INVALID_HANDLE_VALUE&&GetLastError()==ERROR_ACCESS_DENIED,"Known-folder alias escaped its exact game subtree");
+ // Reproduce the SDK's actual known-folder/Speech Graphics/Carnival route.
+ // The fixture uses real files and directories, never manufactured status.
+ auto sdk=userLocal/L"Speech Graphics";auto carnival=sdk/L"Carnival";
+ Check(API(GetFileAttributesW)(carnival.c_str())==INVALID_FILE_ATTRIBUTES&&GetLastError()==ERROR_ACCESS_DENIED,"Fixture did not reproduce SDK known-folder denial");
+ Check(ConfigureDataFilesSpeechGraphics(userLocal.c_str()),"Scoped Speech Graphics storage configuration failed");
+ auto sdkAttributes=API(GetFileAttributesW)(sdk.c_str());Check(sdkAttributes!=INVALID_FILE_ATTRIBUTES&&(sdkAttributes&FILE_ATTRIBUTE_DIRECTORY),"Actual scoped SDK root was not created");
+ Check(API(GetFileAttributesW)(carnival.c_str())==INVALID_FILE_ATTRIBUTES&&GetLastError()==ERROR_FILE_NOT_FOUND,"Absent SDK child did not retain real not-found status");
+ Check(API(CreateDirectoryW)(carnival.c_str(),nullptr),"SDK child directory creation did not persist");
+ auto sdkFile=carnival/L"owned-cache.dat";handle=API(CreateFileW)(sdkFile.c_str(),GENERIC_WRITE,0,nullptr,CREATE_ALWAYS,0,nullptr);Check(handle!=INVALID_HANDLE_VALUE,"SDK data write failed");DWORD sdkWrote=0;Check(WriteFile(handle,"sdk-owned-data",14,&sdkWrote,nullptr)&&sdkWrote==14,"SDK data write bytes failed");CloseHandle(handle);
+ std::ifstream sdkRead(data/L"6.21/FortniteGame/Saved/Speech Graphics/Carnival/owned-cache.dat");std::string sdkText;sdkRead>>sdkText;Check(sdkText=="sdk-owned-data"&&!std::filesystem::exists(sdkFile),"SDK route escaped app data or returned wrong bytes");
+ Check(API(CreateFileW)((carnival/L"outside.dll").c_str(),GENERIC_WRITE,0,nullptr,CREATE_ALWAYS,0,nullptr)==INVALID_HANDLE_VALUE&&GetLastError()==ERROR_ACCESS_DENIED,"SDK route admitted executable mutation");
+ Check(API(GetFileAttributesW)((userLocal/L"Speech Graphics/../Unrelated").c_str())==INVALID_FILE_ATTRIBUTES&&GetLastError()==ERROR_ACCESS_DENIED,"SDK route escaped its exact subtree");
+ Check(ConfigureDataFilesSpeechGraphics(userLocal.c_str())&&!ConfigureDataFilesSpeechGraphics((root/L"DifferentUser").c_str()),"SDK alias could change identity after configuration");
+ std::cout<<"PASS reproduced original SDK status denial; configured real scoped SDK root, missing child, directory creation and actual private persisted bytes; host-user writes, executable writes and traversal remain denied.\n";
  // Evidence must report the real denied path/error while retaining its API result
  // and LastError, including a sink that itself changes LastError.
  ConfigureDataFilesFailureLogger(Failure);auto denied=root/L"UnrelatedPrivatePath/owned.txt";
