@@ -16,6 +16,12 @@ class MinidumpCode(unittest.TestCase):
   with tempfile.TemporaryDirectory()as root:
    path=Path(root)/'owned.dmp';path.write_bytes(self.fixture());result=parse(path)
   self.assertEqual(result['exceptionCode'],'0xC0000005');self.assertEqual(result['accessOperation'],'write');self.assertEqual(result['faultAddressClass'],'low-address');self.assertEqual(result['exceptionLocation'],{'module':'Fortnite621.imports.private.dll','RVA':'0x1234'});self.assertEqual(result['contextInstructionLocation'],result['exceptionLocation']);self.assertEqual([x['RVA']for x in result['stackCodeCandidates']],['0x4567','0x1234']);self.assertFalse(result['rawMemoryExported']);self.assertNotIn('SECRET',json.dumps(result));self.assertNotIn('Users',json.dumps(result))
+ def test_repeated_unused_directory_entries_are_valid_padding(self):
+  data=self.fixture();struct.pack_into('<I',data,8,5)
+  struct.pack_into('<III',data,68,0,0,0);struct.pack_into('<III',data,80,0,0,0)
+  with tempfile.TemporaryDirectory()as root:
+   path=Path(root)/'owned.dmp';path.write_bytes(data);result=parse(path)
+  self.assertEqual(result['exceptionCode'],'0xC0000005')
  def test_invalid_bounds_are_rejected(self):
   with tempfile.TemporaryDirectory()as root:
    path=Path(root)/'owned.dmp'

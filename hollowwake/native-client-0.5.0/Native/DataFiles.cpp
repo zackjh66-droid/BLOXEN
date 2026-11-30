@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <atomic>
 namespace {
+std::atomic<DataFilesFailureLogger> failureLogger{nullptr};
 std::atomic<DataFilesLogger> dataLogger{nullptr};std::atomic<unsigned> pakFindLogs{0};
 std::recursive_mutex gate;std::wstring package,data,cwd,userGame;bool bundledContent=false;std::map<std::wstring,std::wstring> code;
 std::wstring Fold(std::wstring value){for(auto& c:value){if(c==L'/')c=L'\\';if(c>=L'A'&&c<=L'Z')c+=32;}if(value.compare(0,4,L"\\\\?\\")==0)value=value.substr(4);return value;}
@@ -54,7 +55,13 @@ bool FileNameWide(LPCSTR name,std::wstring& wide){
  UINT page=ansi()?CP_ACP:CP_OEMCP;int needed=MultiByteToWideChar(page,0,name,-1,nullptr,0);if(!needed)return false;std::vector<wchar_t> value(needed);if(!MultiByteToWideChar(page,0,name,-1,value.data(),needed))return false;wide=value.data();return true;
 }
 HANDLE WINAPI OpenA(LPCSTR name,DWORD access,DWORD share,LPSECURITY_ATTRIBUTES security,DWORD creation,DWORD attributes,HANDLE templateFile){std::wstring wide;if(!FileNameWide(name,wide))return INVALID_HANDLE_VALUE;return Open(wide.c_str(),access,share,security,creation,attributes,templateFile);}
-BOOL WINAPI AttributesEx(LPCWSTR name,GET_FILEEX_INFO_LEVELS level,LPVOID output){auto path=Map(name,false);return path.empty()?FALSE:GetFileAttributesExFromAppW(path.c_str(),level,output);}
+BOOL WINAPI AttributesEx(LPCWSTR name,GET_FILEEX_INFO_LEVELS level,LPVOID output){auto path=Map(name,false);auto result=path.empty()?FALSE:GetFileAttributesExFromAppW(path.c_str(),level,output);auto error=GetLastError();
+ // Record actual failures without replacing Boost's error or inventing status.
+ // The optional sink is private and bounded by its consumer. Preserve LastError
+ // even if allocating/writing the evidence itself fails.
+ if(!result&&name&&wcsnlen_s(name,32768)<32768)if(auto logger=failureLogger.load()){try{logger(name,error);}catch(...){}}
+ SetLastError(error);return result;
+}
 DWORD WINAPI Attributes(LPCWSTR name){WIN32_FILE_ATTRIBUTE_DATA result={};return AttributesEx(name,GetFileExInfoStandard,&result)?result.dwFileAttributes:INVALID_FILE_ATTRIBUTES;}
 HANDLE FindMapped(LPCWSTR name,FINDEX_INFO_LEVELS level,LPVOID output,FINDEX_SEARCH_OPS operation,LPVOID filter,DWORD flags,const char* api){auto path=Map(name,false);if(path.empty())return INVALID_HANDLE_VALUE;
  auto result=FindFirstFileExFromAppW(path.c_str(),level,output,operation,filter,flags);auto error=GetLastError();
@@ -77,6 +84,7 @@ std::wstring MapReadOnlyImageFile(const wchar_t* name){
  return Map(name,false);
 }
 void ConfigureDataFilesLogger(DataFilesLogger logger){dataLogger.store(logger);}
+void ConfigureDataFilesFailureLogger(DataFilesFailureLogger logger){failureLogger.store(logger);}
 bool ConfigureDataFiles(const wchar_t* packageRoot,const wchar_t* localRoot){std::lock_guard<std::recursive_mutex> lock(gate);if(!packageRoot||!localRoot)return false;auto p=Fold(packageRoot),d=Fold(localRoot);while(!p.empty()&&p.back()==L'\\')p.pop_back();while(!d.empty()&&d.back()==L'\\')d.pop_back();if(p.empty()||d.empty()||p==d)return false;if(!package.empty())return package==p&&data==d;package=p;data=d;WIN32_FILE_ATTRIBUTE_DATA marker={};bundledContent=GetFileAttributesExFromAppW((package+L"\\bundled-content.json").c_str(),GetFileExInfoStandard,&marker)&&!(marker.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY);cwd=package+L"\\6.21\\fortnitegame\\binaries\\win64";return true;}
 bool ConfigureDataFilesUserLocal(const wchar_t* actual){std::lock_guard<std::recursive_mutex> lock(gate);if(!actual||!actual[0]||wcsnlen_s(actual,32768)==32768||data.empty())return false;auto path=Fold(actual);while(!path.empty()&&path.back()==L'\\')path.pop_back();if(path.size()<3||path[1]!=L':'||path[2]!=L'\\'||path.find(L"..")!=std::wstring::npos||Under(path,package)||Under(path,data))return false;auto alias=path+L"\\fortnitegame";if(!userGame.empty())return userGame==alias;userGame=alias;return true;}
 bool RegisterCodeFileAlias(const wchar_t* original,const wchar_t* physical){std::lock_guard<std::recursive_mutex> lock(gate);if(!original||!physical||package.empty())return false;auto o=Fold(original),p=Fold(physical);for(auto path:{o,p})if(path.empty()||path[0]==L'\\'||path.find(L':')!=std::wstring::npos||path.find(L"..")!=std::wstring::npos)return false;if(!Executable(o)||!Executable(p))return false;auto key=package+L"\\"+o,value=package+L"\\"+p;auto old=code.find(key);if(old!=code.end())return old->second==value;code[key]=value;code[value]=value;return true;}

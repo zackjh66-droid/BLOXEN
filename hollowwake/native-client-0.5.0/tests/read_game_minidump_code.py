@@ -21,6 +21,7 @@ def parse(path):
   for i in range(count):
    kind,size,rva=d.unpack('<III',directory+12*i)
    if rva>d.size-size:raise ValueError('minidump stream bounds')
+   if kind==0:continue # Standard UnusedStream directory padding may repeat.
    if kind in streams:raise ValueError('duplicate minidump stream')
    streams[kind]=(size,rva)
   modules=[]

@@ -96,10 +96,10 @@ integration is correctly configured; production Epic access is not enabled.
  # Internal engine error details never enter public startup artifacts. They
  # travel only inside this existing recipient-authenticated private envelope.
  if($env:RUNNER_TEMP){
-  foreach($extraName in @('engine-error.json','engine.dmp')){
+  foreach($extraName in @('engine-error.json','engine.dmp','filesystem-errors.jsonl')){
    $crashEvidence=Join-Path $env:RUNNER_TEMP ('HollowwakePrivateCrashEvidence/'+$extraName)
    if(Test-Path -LiteralPath $crashEvidence -PathType Leaf){
-    $info=Get-Item -LiteralPath $crashEvidence;$maximum=if($extraName-eq 'engine.dmp'){134217728}else{262144}
+    $info=Get-Item -LiteralPath $crashEvidence;$maximum=if($extraName-eq 'engine.dmp'){134217728}elseif($extraName-eq 'filesystem-errors.jsonl'){8388608}else{262144}
     if($info.Length-gt $maximum-or ($info.Attributes-band [IO.FileAttributes]::ReparsePoint)){throw 'Private crash evidence exceeds its fixed scope'}
     $crashTarget=Join-Path $stage 'PrivateCrashEvidence';New-Item -ItemType Directory -Force $crashTarget|Out-Null;Copy-Item -LiteralPath $crashEvidence -Destination (Join-Path $crashTarget $extraName)
    }

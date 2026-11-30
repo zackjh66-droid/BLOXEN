@@ -8,6 +8,8 @@
 static void Check(bool v,const char* reason){if(!v)throw std::runtime_error(reason);}
 template<class T>T Api(const char* name){auto pointer=ResolveDataFileImport("kernel32.dll",name);if(!pointer)throw std::runtime_error(name);return reinterpret_cast<T>(pointer);}
 #define API(n) Api<decltype(&n)>(#n)
+static unsigned failureCount=0;static std::wstring failurePath;static DWORD failureError=0;
+static void Failure(const wchar_t* path,DWORD error){++failureCount;failurePath=path;failureError=error;SetLastError(ERROR_BUSY);}
 int wmain(int count,wchar_t** args){try{
  Check(count==2||count==3,"Owned scratch directory required");bool bundled=count==3&&!wcscmp(args[2],L"bundled");auto root=std::filesystem::absolute(args[1]);auto package=root/L"Package";auto data=root/L"LocalState/GameClean";auto relative=std::filesystem::path(L"6.21/FortniteGame/Content/Paks");std::filesystem::create_directories(data/relative);std::filesystem::create_directories(package/L"6.21/FortniteGame/Binaries/Win64");std::ofstream(data/relative/L"owned.pak",std::ios::binary)<<"owned-data-fixture";std::ofstream(package/L"OwnedCode.dll",std::ios::binary)<<"owned-code-header-fixture";
  if(bundled){std::filesystem::create_directories(package/relative);std::ofstream(package/L"bundled-content.json")<<"owned signed-marker fixture";std::ofstream(package/relative/L"owned.pak")<<"owned-data-fixture";std::ofstream(data/relative/L"owned.pak")<<"stale-local-data";}
@@ -47,5 +49,11 @@ int wmain(int count,wchar_t** args){try{
  Check(API(CreateFileW)((userLocal/L"FortniteGame/Content/Paks/owned.pak").c_str(),GENERIC_WRITE,0,nullptr,OPEN_EXISTING,0,nullptr)==INVALID_HANDLE_VALUE&&GetLastError()==ERROR_ACCESS_DENIED,"Known-folder alias allowed content mutation");
  Check(API(CreateFileW)((userLocal/L"FortniteGame/Saved/outside.dll").c_str(),GENERIC_WRITE,0,nullptr,CREATE_ALWAYS,0,nullptr)==INVALID_HANDLE_VALUE&&GetLastError()==ERROR_ACCESS_DENIED,"Known-folder alias allowed executable writes");
  Check(API(CreateFileW)((userLocal/L"FortniteGame/../unrelated.txt").c_str(),GENERIC_WRITE,0,nullptr,CREATE_ALWAYS,0,nullptr)==INVALID_HANDLE_VALUE&&GetLastError()==ERROR_ACCESS_DENIED,"Known-folder alias escaped its exact game subtree");
+ // Evidence must report the real denied path/error while retaining its API result
+ // and LastError, including a sink that itself changes LastError.
+ ConfigureDataFilesFailureLogger(Failure);auto denied=root/L"UnrelatedPrivatePath/owned.txt";
+ Check(API(GetFileAttributesW)(denied.c_str())==INVALID_FILE_ATTRIBUTES&&GetLastError()==ERROR_ACCESS_DENIED,"Private failure sink changed denied metadata behavior");
+ Check(failureCount==1&&failureError==ERROR_ACCESS_DENIED&&failurePath==denied.native(),"Private failure sink lost exact operation evidence");
+ Check(API(GetFileAttributesW)(logical.c_str())!=INVALID_FILE_ATTRIBUTES&&failureCount==1,"Successful metadata request was logged as a failure");ConfigureDataFilesFailureLogger(nullptr);
  std::cout<<"PASS production data route: actual LocalState read/write/find, registered installed-code metadata, executable write rejection and traversal rejection. No game/Xbox execution.\n";return 0;
  }catch(const std::exception& e){std::cerr<<"FAIL "<<e.what()<<"\n";return 1;}}
