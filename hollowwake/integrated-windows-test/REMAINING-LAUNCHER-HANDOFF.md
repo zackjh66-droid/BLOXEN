@@ -1,5 +1,12 @@
 # Remaining original launcher handoff
 
+> Current status (2026-11-30): the historical vendor-bootstrap limitation below
+> is no longer the first failure of the authorized Hollowwake route. Run46167994141
+> verified the signed package and live account grant, applied the replacement
+> policy, ignored vendor close code4 and attempted actual player login. That login
+> received HTTP409 permission_document_not_implemented. See
+> evidence/verified-launch-policy-46167994141.json. No original lobby/Xbox proof.
+
 Windows run 46162629051 executed the modified original Season 6 client from the
 signed 0.6.24.0 app with the complete verified 139-file dataset (26,449,827,840
 bytes). Its native entry, engine, D3D window, original loading screen and Frontend

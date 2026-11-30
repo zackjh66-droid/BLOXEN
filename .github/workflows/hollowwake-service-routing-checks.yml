@@ -2,7 +2,7 @@ name: Hollowwake service routing source checks
 on:
   push:
     branches: ['hollowwake/native-system-route']
-    paths: ['hollowwake/native-client-0.5.0/private-package/patch_service_hosts.py', 'hollowwake/native-client-0.5.0/tests/ServiceHostPatchTest.py', 'hollowwake/native-client-0.5.0/tests/Test-IntegratedWindowsClient.ps1', '.github/workflows/hollowwake-service-routing-checks.yml']
+    paths: ['hollowwake/native-client-0.5.0/private-package/patch_service_hosts.py', 'hollowwake/native-client-0.5.0/tests/ServiceHostPatchTest.py', 'hollowwake/native-client-0.5.0/tests/Test-IntegratedWindowsClient.ps1', 'hollowwake/native-client-0.5.0/tests/Get-ClientLoginFailure.ps1', 'hollowwake/native-client-0.5.0/tests/Test-ClientLoginEvidence.ps1', '.github/workflows/hollowwake-service-routing-checks.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,3 +32,7 @@ jobs:
           if($blocks.Count-ne 1){throw 'Expected one owned observer interop block'}
           Add-Type -TypeDefinition $blocks[0].Groups[1].Value
           Write-Host 'PASS owned observer C# compilation; no Windows API or game execution'
+
+      - name: Classify recorded native account-login failure without claiming a lobby
+        shell: pwsh
+        run: ./hollowwake/native-client-0.5.0/tests/Test-ClientLoginEvidence.ps1

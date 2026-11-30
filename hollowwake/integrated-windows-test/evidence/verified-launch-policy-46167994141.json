@@ -1,0 +1,41 @@
+{
+  "run": 46167994141,
+  "sourceCommit": "04f2dff6d6dfe629e9094b57d84cc357ae932e73",
+  "package": "0.6.25.0",
+  "platform": "Windows",
+  "xboxTested": false,
+  "originalClientExecuted": true,
+  "engineInitialized": true,
+  "frontendMapLoadObserved": true,
+  "originalUIState": "Login",
+  "signedPackageVerificationObserved": true,
+  "liveLinkedAccountLaunchGrantVerificationObserved": true,
+  "vendorLauncherPolicyReplacedAfterOwnVerification": true,
+  "pakChecksEnabled": true,
+  "gameReportedIgnoredVendorCloseCode": 4,
+  "autologinStarted": true,
+  "actualPlayerExchangeLoginAttempted": true,
+  "playerLoginSucceeded": false,
+  "originalLobbyObserved": false,
+  "firstRemainingFailure": {
+    "operation": "POST /account/api/oauth/token",
+    "httpStatus": 409,
+    "errorCode": "errors.hollowwake.permission_document_not_implemented"
+  },
+  "observerLimitation": "Old observer marked integratedWindows success because engine remained alive; actual game logs show failed player login. New observer classifies recorded login failure and requires lobby evidence review.",
+  "evidenceArtifact": 15273711174,
+  "evidenceArtifactSha256": "6b69a025d743d8101a1d61e2c77045ac16fe6c0fc6e46bc01dfa0e2a7a15d84b",
+  "privateEncryptedCandidateArtifact": 15273790621,
+  "privateEncryptedCandidateSha256": "6d4a976cfedd662c35a61b737735d24070704df4fc7faef9f49ea4a987523c9a",
+  "sameInventoryWindows": {
+    "redirectedTotal": 843,
+    "redirectedUnresolved": 0,
+    "unredirectedTotal": 838,
+    "unredirectedUnresolved": 0,
+    "additionalApexTotal": 1,
+    "additionalApexUnresolved": 0,
+    "dynamicPsapiTotal": 5,
+    "dynamicPsapiUnresolved": 0
+  },
+  "serverFix": "Hollowwake-owned permission report now shares finite scoped resources with route guards; not Epic IAM grants. Native consumption requires next test."
+}

@@ -1,5 +1,6 @@
 param([Parameter(Mandatory=$true)][string]$OutputDirectory,[Parameter(Mandatory=$true)][string]$PrivateInputLeasePath,[switch]$AttachNativeTrace)
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'Get-ClientLoginFailure.ps1')
 New-Item -ItemType Directory -Force $OutputDirectory|Out-Null
 $OutputDirectory=(Resolve-Path $OutputDirectory).Path
 $result=[ordered]@{stage='find-installed-package';windowsTest=$true;xboxTested=$false;launchButtonInvoked=$false;nativeThreadCreated=$false;engineInitializationObserved=$false;frontendMapLoadObserved=$false;originalLobbyObserved=$false;serverMenusVerified=$false;testAccount=$null;failure=$null}
@@ -130,6 +131,8 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
    $latestGame=Get-ChildItem -LiteralPath $gameLogRoot -File -Filter '*.log'|Where-Object{$_.LastWriteTimeUtc-ge $attemptStarted-and $_.Length-le 4194304-and !($_.Attributes-band [IO.FileAttributes]::ReparsePoint)}|Sort-Object LastWriteTimeUtc -Descending|Select-Object -First 1
    if($latestGame){
     $probe='';try{$probe=Get-Content -LiteralPath $latestGame.FullName -Raw}catch{}
+    $loginFailure=Get-ClientLoginFailure $probe
+    if($loginFailure){foreach($key in $loginFailure.Keys){$result[$key]=$loginFailure[$key]};Screenshot ('Windows-actual-client-login-failed-'+$tick);break}
     if($probe-match '(?:Client auth request failed\.|UpdateFailure_PatchCheck)'-and $probe-match '(?:No Autologin|Pushing SignInWidget_)'){
      $result.stage='actual-client-authentication-failed';$result.fortniteAuthenticationObserved=$false;$result.firstFailedOperation='POST /account/api/oauth/token'
      if($probe-notmatch 'Client auth request failed\.'-and $probe-match 'UpdateFailure_PatchCheck'){$result.stage='actual-client-prelogin-update-failed';$result.firstFailedOperation='GET /fortnite/api/v2/versioncheck/Windows'}
@@ -173,6 +176,8 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
  # observing a window. Neither marker establishes visible menus or a lobby.
  foreach($engineLog in (Get-ChildItem -LiteralPath $OutputDirectory -File -Filter 'game-log-mapped-*.log')){
   $engineText=Get-Content -LiteralPath $engineLog.FullName -Raw
+  $loginFailure=Get-ClientLoginFailure $engineText
+  if($loginFailure){foreach($key in $loginFailure.Keys){$result[$key]=$loginFailure[$key]}}
   # A service-policy shutdown is not a native crash. Preserve the exact
   # observed title enumeration failure even if the process already exited.
   if($engineText-match 'EnumerateFiles request failed\.'-and $engineText-match 'UpdateFailure_HotfixCheck'){
@@ -214,6 +219,11 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
   }
  }
  if(!$result.failure-and !$result.engineInitializationObserved){$result.stage='actual-engine-initialization-not-observed';$result.failure='Original game engine initialization was not observed in the actual game logs.'}
+ if(!$result.failure-and !$result.originalLobbyObserved){
+  $result.stage='actual-client-needs-lobby-evidence-review'
+  $result.failure='Original engine survived, but an authenticated original lobby has not been established. Review actual game logs and captures before any release claim.'
+  $result.goalRequiresEvidenceReview=$true
+ }
  # Revoke only this temporary account's linked sessions, never another user's.
  if($browser-and $result.testAccount){try{$devices=Invoke-RestMethod -Uri ($origin+'/api/devices') -WebSession $browser -TimeoutSec 30;foreach($device in $devices.devices){$null=Post '/api/devices/revoke' @{id=$device.id}};$null=Post '/api/auth/sign-out' @{}}catch{Write-Host 'Temporary test-session cleanup could not complete; no credential was exported'}}
  if($applicationPid){Stop-Process -Id $applicationPid -Force -ErrorAction SilentlyContinue}
