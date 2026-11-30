@@ -1,0 +1,43 @@
+{
+  "run": 46486662419,
+  "source": "d882d1c211d94a831faac177c56856bcecc28286",
+  "candidateVersion": "0.6.25.0",
+  "artifact": {
+    "id": 15411912502,
+    "sha256": "41c5345cf3d6f559b0f69712bbcc04d296ecaf34270e03390662ebc4ab7bbac3"
+  },
+  "actualWindowsExecution": {
+    "originalEntryExecuted": true,
+    "engineInitialized": true,
+    "frontendMapLoaded": true,
+    "livePlayerExchangeHttpStatus": 200,
+    "originalGameReported": "ProcessUserLogin: Successfully logged in user",
+    "authenticatedLobbyObserved": false,
+    "firstBlockingLoginStep": "CheckPlatformPlayAllowed",
+    "firstBlockingOperation": "POST /fortnite/api/game/v2/tryPlayOnPlatform/account/{accountId}?platform=PC",
+    "firstBlockingHttpStatus": 501,
+    "additionalFailures": [
+      {
+        "operation": "GET /account/api/public/account/{accountId}/externalAuths",
+        "httpStatus": 403
+      },
+      {
+        "operation": "DELETE /account/api/oauth/sessions/kill",
+        "httpStatus": 403
+      }
+    ],
+    "unredirectedFriendRequests": "Network allowlist rejected original friends service hosts; social integration not verified"
+  },
+  "backendFix": {
+    "siteVersion": 57,
+    "source": "54a5d02574878502ed67cfe41a45ae339f6b5dc0",
+    "focusedChecks": {
+      "passed": 30,
+      "failed": 0
+    },
+    "nativeConsumption": "pending next actual-client run"
+  },
+  "xboxTested": false,
+  "matchmakingEnabled": false,
+  "companionAndRollbackPreserved": true
+}

@@ -10,7 +10,22 @@ function Get-ClientLoginFailure([string]$Text){
  $statuses=[regex]::Matches($prefix,'Invalid response\.[^\r\n]*\bcode=([1-5][0-9]{2})\s')
  $result=[ordered]@{stage='actual-client-login-flow-failed';firstFailedOperation='original account login state machine';failure='Original client aborted account login; an authenticated lobby was not established.';loginFlowCompleted=$false}
  if($identity.Success){$result.fortniteAuthenticationObserved=$false;$result.stage='actual-client-authentication-failed';$result.firstFailedOperation='POST /account/api/oauth/token'}
- if($codes.Count){$result.firstAuthErrorCode=$codes[$codes.Count-1].Groups[1].Value}
- if($statuses.Count){$result.firstAuthHttpStatus=[int]$statuses[$statuses.Count-1].Groups[1].Value}
+ if($identity.Success){
+  if($codes.Count){$result.firstAuthErrorCode=$codes[$codes.Count-1].Groups[1].Value}
+  if($statuses.Count){$result.firstAuthHttpStatus=[int]$statuses[$statuses.Count-1].Groups[1].Value}
+ }else{
+  # A successful player login can be followed by a separate access check.
+  # Do not mislabel an earlier nonfatal 403 as this later operation's status.
+  $result.fortniteAuthenticationObserved=[bool]($prefix-match 'ProcessUserLogin[^\r\n]*Successfully logged in user\.')
+  $step=[regex]::Match($abort.Value,'\[CurrentLoginStep=([A-Za-z0-9_]{1,80})\]')
+  if($step.Success){$result.failedLoginStep=$step.Groups[1].Value}
+  if($step.Success-and $step.Groups[1].Value-eq 'CheckPlatformPlayAllowed'){
+   $result.firstFailedOperation='POST /fortnite/api/game/v2/tryPlayOnPlatform/account/{accountId}?platform=PC'
+   $http=[regex]::Matches($prefix,'LogHttp:[^\r\n]*/fortnite/api/game/v2/tryPlayOnPlatform/account/[a-f0-9]{32}\?platform=PC, HTTP code: ([1-5][0-9]{2})(?:,|\s)')
+   if($http.Count){$result.firstFailedHttpStatus=[int]$http[$http.Count-1].Groups[1].Value}
+  }
+  $detail=[regex]::Match($abort.Value,'\[DetailedError=([A-Za-z0-9_.-]{1,120})\]')
+  if($detail.Success){$result.firstServiceErrorCode=$detail.Groups[1].Value}
+ }
  return $result
 }

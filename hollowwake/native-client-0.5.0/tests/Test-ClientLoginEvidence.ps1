@@ -13,3 +13,15 @@ if(Get-ClientLoginFailure $unrelated){throw 'Unrelated warnings must not fabrica
 $flow=Get-ClientLoginFailure 'Aborting OnlineAccountCommon login due to error [CurrentLoginStep=CheckingEntitlements]'
 if(!$flow-or $flow.stage-ne 'actual-client-login-flow-failed'){throw 'Later account-flow failure was ignored'}
 Write-Host 'PASS recorded native login failure and nonfatal-warning classification; no lobby claim'
+
+# Actual next operation from run46486662419: account redemption succeeded;
+# an earlier optional 403 is not the later platform request's 501.
+$platform=@'
+LogOnline: Warning: OSS: Invalid response. CorrId=omitted code=403 error=Failure ErrorCode=errors.hollowwake.account_scope_mismatch, Message=omitted
+LogOnlineAccount: [UOnlineAccountCommon::ProcessUserLogin] Successfully logged in user. UserId=[omitted]
+LogHttp: Warning: request has been successfully processed. URL: https://hollowwake.jihnjohn10.chatgpt.site/fortnite/api/game/v2/tryPlayOnPlatform/account/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa?platform=PC, HTTP code: 501, content length: 186
+LogOnlineAccount: Warning: [UOnlineAccountCommon::AbortLoggingIn] Aborting OnlineAccountCommon login due to error [CurrentLoginStep=CheckPlatformPlayAllowed] [LoginResult=26] [DetailedError=service_not_implemented]
+'@
+$next=Get-ClientLoginFailure $platform
+if(!$next.fortniteAuthenticationObserved-or $next.firstFailedHttpStatus-ne 501-or $next.failedLoginStep-ne 'CheckPlatformPlayAllowed'-or $next.Contains('firstAuthHttpStatus')-or $next.firstServiceErrorCode-ne 'service_not_implemented'){throw 'Post-authentication platform failure was misclassified'}
+Write-Host 'PASS real post-authentication failure classification, no unrelated status reuse'
