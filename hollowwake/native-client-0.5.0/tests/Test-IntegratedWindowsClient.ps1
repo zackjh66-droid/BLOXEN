@@ -1,8 +1,10 @@
 param([Parameter(Mandatory=$true)][string]$OutputDirectory,[Parameter(Mandatory=$true)][string]$PrivateInputLeasePath,[switch]$AttachNativeTrace)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'Get-ClientLoginFailure.ps1')
+. (Join-Path $PSScriptRoot 'Get-ClientFirstRunAction.ps1')
 New-Item -ItemType Directory -Force $OutputDirectory|Out-Null
 $OutputDirectory=(Resolve-Path $OutputDirectory).Path
+$completedFirstRunActions=@{}
 $result=[ordered]@{stage='find-installed-package';windowsTest=$true;xboxTested=$false;launchButtonInvoked=$false;nativeThreadCreated=$false;engineInitializationObserved=$false;frontendMapLoadObserved=$false;originalLobbyObserved=$false;serverMenusVerified=$false;testAccount=$null;failure=$null}
 $applicationPid=0;$processObserver=$null;$executionTrace=$null;$browser=$null;$data=$null;$gameData=$null;$verifiedData=$false;$attemptStarted=[DateTime]::UtcNow
 function SaveResult { $result|ConvertTo-Json -Depth 7|Set-Content -Encoding UTF8 (Join-Path $OutputDirectory 'integrated-windows-result.json') }
@@ -67,6 +69,29 @@ public class HwIntegratedPresentation{
  [DllImport("user32.dll")]static extern bool SetWindowPos(IntPtr h,IntPtr after,int x,int y,int cx,int cy,uint flags);
  [DllImport("user32.dll")]static extern bool SetForegroundWindow(IntPtr h);
  [DllImport("user32.dll")]public static extern IntPtr GetForegroundWindow();
+ [StructLayout(LayoutKind.Sequential)]struct RECT{public int left,top,right,bottom;}
+ [StructLayout(LayoutKind.Sequential)]struct POINT{public int x,y;}
+ [StructLayout(LayoutKind.Sequential)]struct MOUSEINPUT{public int dx,dy;public uint mouseData,flags,time;public UIntPtr extra;}
+ [StructLayout(LayoutKind.Explicit)]struct UNION{[FieldOffset(0)]public MOUSEINPUT mouse;}
+ [StructLayout(LayoutKind.Sequential)]struct INPUT{public uint type;public UNION data;}
+ [DllImport("user32.dll")]static extern bool GetClientRect(IntPtr h,out RECT rect);
+ [DllImport("user32.dll")]static extern bool ClientToScreen(IntPtr h,ref POINT p);
+ [DllImport("user32.dll")]static extern int GetSystemMetrics(int index);
+ [DllImport("user32.dll",SetLastError=true)]static extern uint SendInput(uint count,INPUT[] input,int size);
+ public static bool ClickOriginalWindow(IntPtr h,uint process,double x,double y){
+  uint owner;RECT rect;POINT point=new POINT();
+  if(x<0.05||x>0.95||y<0.05||y>0.95||!IsWindow(h)||GetWindowThreadProcessId(h,out owner)==0||owner!=process||GetForegroundWindow()!=h||!GetClientRect(h,out rect))return false;
+  int width=rect.right-rect.left,height=rect.bottom-rect.top;
+  if(width<640||height<480||!ClientToScreen(h,ref point))return false;
+  int screenWidth=GetSystemMetrics(78),screenHeight=GetSystemMetrics(79);
+  if(screenWidth<2||screenHeight<2)return false;
+  INPUT[] inputs=new INPUT[3];
+  inputs[0].data.mouse.dx=(int)((point.x+width*x-GetSystemMetrics(76))*65535/(screenWidth-1));
+  inputs[0].data.mouse.dy=(int)((point.y+height*y-GetSystemMetrics(77))*65535/(screenHeight-1));
+  inputs[0].data.mouse.flags=0x0001|0x8000|0x4000;
+  inputs[1].data.mouse.flags=0x0002;inputs[2].data.mouse.flags=0x0004;
+  return SendInput(3,inputs,Marshal.SizeOf(typeof(INPUT)))==3;
+ }
  public static IntPtr Foreground(){return GetForegroundWindow();}
  public static bool Raise(IntPtr h,uint process){uint owner;if(h==IntPtr.Zero||!IsWindow(h)||GetWindowThreadProcessId(h,out owner)==0||owner!=process)return false;bool raised=SetWindowPos(h,new IntPtr(-1),0,0,0,0,0x0043);SetForegroundWindow(h);return raised;}
 }
@@ -112,7 +137,7 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
  }
  $result.stage='invoke-actual-launch-button';SaveResult
  InvokeControl 'LaunchButton';$result.launchButtonInvoked=$true;$result.launchedAt=[DateTime]::UtcNow.ToString('o');SaveResult
- $native=Join-Path $data 'native-launch.log';$observations=@();$deadline=[DateTime]::UtcNow.AddMinutes(3);$tick=0
+ $native=Join-Path $data 'native-launch.log';$observations=@();$deadline=[DateTime]::UtcNow.AddMinutes(5);$tick=0
  do{
   Start-Sleep -Seconds 5;$tick++
   $alive=[bool](Get-Process -Id $applicationPid -ErrorAction SilentlyContinue)
@@ -131,6 +156,20 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
    $latestGame=Get-ChildItem -LiteralPath $gameLogRoot -File -Filter '*.log'|Where-Object{$_.LastWriteTimeUtc-ge $attemptStarted-and $_.Length-le 4194304-and !($_.Attributes-band [IO.FileAttributes]::ReparsePoint)}|Sort-Object LastWriteTimeUtc -Descending|Select-Object -First 1
    if($latestGame){
     $probe='';try{$probe=Get-Content -LiteralPath $latestGame.FullName -Raw}catch{}
+    # Interact only with the fresh test account's original first-run UI.
+    # These are ordinary Windows inputs, never an account/check bypass or an
+    # Xbox-controller claim. Preserve a capture before every attempted action.
+    $action=Get-ClientFirstRunAction $probe $completedFirstRunActions
+    if($action){
+     Screenshot ('Windows-actual-client-before-'+$action.id)
+     foreach($window in [Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Window))){
+      if($window.Current.ProcessId-eq $applicationPid-and $window.Current.Name.Trim()-eq 'Fortnite'){
+       $sent=[HwIntegratedPresentation]::ClickOriginalWindow([IntPtr]$window.Current.NativeWindowHandle,[uint32]$applicationPid,$action.x,$action.y)
+       if($sent){$completedFirstRunActions[$action.id]=$true;if(!$result.windowsInputActions){$result.windowsInputActions=@()};$result.windowsInputActions+=@{action=$action.id;time=[DateTime]::UtcNow.ToString('o');scope='ordinary input to owned original Windows game window; Xbox untested'};Write-Host ('ORIGINAL_UI_INPUT '+$action.id);Screenshot ('Windows-actual-client-after-'+$action.id)}
+       break
+      }
+     }
+    }
     $loginFailure=Get-ClientLoginFailure $probe
     if($loginFailure){foreach($key in $loginFailure.Keys){$result[$key]=$loginFailure[$key]};Screenshot ('Windows-actual-client-login-failed-'+$tick);break}
     if($probe-match '(?:Client auth request failed\.|UpdateFailure_PatchCheck)'-and $probe-match '(?:No Autologin|Pushing SignInWidget_)'){
@@ -146,7 +185,7 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
    }
   }
 
-  if($tick-in @(2,4,6,8,10,12,24,36)-or !$alive){Screenshot ('Windows-actual-client-after-launch-'+$tick)}
+  if($tick-in @(2,4,6,8,10,12,18,24,30,36,48,60)-or !$alive){Screenshot ('Windows-actual-client-after-launch-'+$tick)}
   $dialogs=[Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Window))
   $titles=@();foreach($dialog in $dialogs){$title=$dialog.Current.Name;if($title-match 'Fortnite|Error|Message|Hollowwake'){$texts=$dialog.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Text));$body=@();foreach($textControl in $texts){if($textControl.Current.Name.Length-lt 1000){$body+=$textControl.Current.Name}};$body=@($body|ForEach-Object{$_-replace '(?i)(-AUTH_PASSWORD=)[^\s]+','$1[REDACTED]'-replace '(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])','[REDACTED]'});$titles+=@{title=$title;text=$body};if(($body-join ' ')-match 'Failed to open descriptor file'){ $result.firstEngineError=($body-join ' ');$result.originalEngineStartupObserved=$true }}}
   $observations+=@{seconds=$tick*5;alive=$alive;windowTitles=$titles}

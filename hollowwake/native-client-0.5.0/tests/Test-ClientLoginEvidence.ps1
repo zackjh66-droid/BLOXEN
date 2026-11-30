@@ -47,3 +47,19 @@ LogOnlineAccount: Warning: [UOnlineAccountCommon::AbortLoggingIn] Aborting Onlin
 $next=Get-ClientLoginFailure $keychain
 if(!$next.fortniteAuthenticationObserved-or $next.firstFailedHttpStatus-ne 501-or $next.failedLoginStep-ne 'QueryKeychain'-or $next.Contains('firstAuthHttpStatus')){throw 'Original keychain-stage failure was misclassified'}
 Write-Host 'PASS original keychain failure and sensitive keychain-log redaction'
+
+. (Join-Path $PSScriptRoot 'Get-ClientFirstRunAction.ps1')
+$firstRun=@'
+LogFortUI: [UFortUIStateWidget_Login::EndMOTDFlow] Logged in
+LogCommonInput: Verbose: StartNextOperation: activatable panel pushed on stack for panel: ConfirmationWindow_C_2147482172
+'@
+$action=Get-ClientFirstRunAction $firstRun @{}
+if(!$action-or $action.id-ne 'decline-automatic-settings'){throw 'Recorded original first-run dialog was not actionable'}
+if(Get-ClientFirstRunAction $firstRun @{'decline-automatic-settings'=$true}){throw 'First-run dialog input must not repeat'}
+if(Get-ClientFirstRunAction ($firstRun+"`n"+$recorded) @{}){throw 'A failed account login must not be dismissed by input automation'}
+if(Get-ClientFirstRunAction 'ConfirmationWindow_C_1' @{}){throw 'An unidentified dialog must not trigger input'}
+$mode=$firstRun+"`nSetUIState] states from: Login to GameModeSelect"
+$action=Get-ClientFirstRunAction $mode @{'decline-automatic-settings'=$true}
+if(!$action-or $action.id-ne 'select-battle-royale'){throw 'Original mode selection was not actionable'}
+if(Get-ClientFirstRunAction ($mode+"`nSetUIState] states from: GameModeSelect to Lobby") @{'decline-automatic-settings'=$true}){throw 'Automation must not click Play in the lobby'}
+Write-Host 'PASS bounded first-run ordinary Windows input plan; no inferred lobby or Xbox result'
