@@ -25,3 +25,12 @@ LogOnlineAccount: Warning: [UOnlineAccountCommon::AbortLoggingIn] Aborting Onlin
 $next=Get-ClientLoginFailure $platform
 if(!$next.fortniteAuthenticationObserved-or $next.firstFailedHttpStatus-ne 501-or $next.failedLoginStep-ne 'CheckPlatformPlayAllowed'-or $next.Contains('firstAuthHttpStatus')-or $next.firstServiceErrorCode-ne 'service_not_implemented'){throw 'Post-authentication platform failure was misclassified'}
 Write-Host 'PASS real post-authentication failure classification, no unrelated status reuse'
+
+$availability=@'
+LogOnlineAccount: [UOnlineAccountCommon::ProcessUserLogin] Successfully logged in user. UserId=[omitted]
+LogHttp: Warning: libcurl info message cache 0 (Could not resolve host: lightswitch-public-service-prod06.ol.epicgames.com)
+LogOnlineAccount: Warning: [UOnlineAccountCommon::AbortLoggingIn] Aborting OnlineAccountCommon login due to error [CurrentLoginStep=CheckServiceAvailability] [DetailedError=Service status request failed for service Fortnite with error: Connection to the server failed.]
+'@
+$next=Get-ClientLoginFailure $availability
+if(!$next.fortniteAuthenticationObserved-or $next.failedLoginStep-ne 'CheckServiceAvailability'-or $next.firstFailedServiceHost-ne 'lightswitch-public-service-prod06.ol.epicgames.com'-or $next.Contains('firstAuthHttpStatus')-or $next.Contains('firstFailedHttpStatus')){throw 'Observed service DNS failure was misclassified or given an invented HTTP status'}
+Write-Host 'PASS original service-availability failure classification without fabricated HTTP response'

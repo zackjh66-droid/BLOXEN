@@ -275,7 +275,7 @@ static HRESULT PrepareClientServiceConfig(bool verifiedHollowwakeLaunch=false){
  std::ifstream check(file,std::ios::binary);std::string observed((std::istreambuf_iterator<char>(check)),{});
  if(check.bad()||observed!=merged)return E_FAIL;
  Log(std::string("NATIVE_LAUNCH_POLICY ")+(verifiedHollowwakeLaunch?"Hollowwake signed-package and live-account verification replaces vendor launcher requirement; PAK checks and failure close enabled":"original launcher requirement armed; PAK checks and failure close enabled"));
- Log("NATIVE_SERVICE_CONFIG written and read back Saved/Config/WindowsClient/Engine.ini; HTTPS MCP primary and alternate host=hollowwake.jihnjohn10.chatgpt.site; no credentials stored; game consumption/login unverified");return S_OK;
+ Log("NATIVE_SERVICE_CONFIG written and read back Saved/Config/WindowsClient/Engine.ini; 64 startup HTTP service scopes; HTTPS MCP primary and alternate host=hollowwake.jihnjohn10.chatgpt.site; no credentials stored; per-service game consumption remains to be observed");return S_OK;
 }
 extern "C" __declspec(dllexport) int __cdecl HWConfigureClientLogin(const wchar_t* code,unsigned seconds){
  if(!code||wcsnlen_s(code,44)!=43)return E_INVALIDARG;
@@ -289,7 +289,7 @@ extern "C" __declspec(dllexport) int __cdecl HWAttemptPackagedClient(){
  try{
   if(!boundCoreWindow||!gamePanel){Log("NATIVE_LOAD_BLOCKED graphics window not bound");return E_UNEXPECTED;}
   static std::atomic<bool> attempted{false};if(attempted.exchange(true))return HRESULT_FROM_WIN32(ERROR_ALREADY_EXISTS);
-  Log("ATTEMPT_BEGIN runtime=0.6.25.0 native-packaged route");
+  Log("ATTEMPT_BEGIN runtime=0.6.26.0 native-packaged route");
   {auto slash=logName.find_last_of(L"/\\");if(slash!=std::wstring::npos){std::ofstream reset(logName.substr(0,slash+1)+L"native-imports-unresolved.txt",std::ios::trunc);}}
   auto trustedPackage=Hollowwake::VerifySignedHollowwakePackage(Log);if(FAILED(trustedPackage)){Log("NATIVE_LOAD_BLOCKED signed Hollowwake package verification failed HRESULT="+std::to_string((long)trustedPackage));return trustedPackage;}
   auto preflight=HWPreflightClient();if(FAILED(preflight))return preflight;

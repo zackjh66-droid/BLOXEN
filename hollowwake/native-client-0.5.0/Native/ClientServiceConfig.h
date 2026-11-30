@@ -10,7 +10,21 @@ inline std::string MergeClientServiceConfig(const std::string& existing,bool hol
  if(existing.size()>1024*1024||existing.find('\0')!=std::string::npos)
   throw std::invalid_argument("Client Engine.ini must be bounded UTF-8 text");
  const std::string target="hollowwake.jihnjohn10.chatgpt.site";
- const std::vector<std::string> services={"OnlineSubsystemMcp.BaseServiceMcp","OnlineSubsystemMcp.AccountServiceMcp","OnlineSubsystemMcp.GameServiceMcp"};
+ // The per-service sections override BaseServiceMcp. Original run46486662419
+ // proved the friends override still selected the vendor hosts. These exact
+ // HTTP service names also occur in the 6.21 image's startup constructors.
+ // Leave commerce, matchmaking, XMPP and STOMP configuration untouched: HTTP
+ // domain routing does not implement those protocols or enable their features.
+ const std::vector<std::string> services={
+  "OnlineSubsystemMcp.BaseServiceMcp","OnlineSubsystemMcp.AccountServiceMcp","OnlineSubsystemMcp.GameServiceMcp",
+  "OnlineSubsystemMcp.OnlineFriendsMcp","OnlineSubsystemMcp.OnlineServiceAvailabilityMcp",
+  "OnlineSubsystemMcp.OnlineGameAccessMcp","OnlineSubsystemMcp.OnlineEulaServiceMcp",
+  "OnlineSubsystemMcp.OnlineEntitlementsMcp","OnlineSubsystemMcp.OnlineUserCloudMcp",
+  "OnlineSubsystemMcp.OnlineTitleFileMcp","OnlineSubsystemMcp.OnlineUsersMcp",
+  "OnlineSubsystemMcp.OnlineAccountMappingMcp","OnlineSubsystemMcp.OnlineBuildInfoMcpV2",
+  "OnlineSubsystemMcp.OnlineIdentityMcp","OnlineSubsystemMcp.OnlineConnectionStatusMcp",
+  "OnlineSubsystemMcp.OnlineWaitingRoomMcp"
+ };
  const std::vector<std::string> suffixes={""," Fortnite"," Prod"," Fortnite Prod"};
  std::vector<std::string> sections;
  for(const auto& service:services)for(const auto& suffix:suffixes)sections.push_back(service+suffix);

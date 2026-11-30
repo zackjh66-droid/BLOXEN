@@ -24,6 +24,13 @@ function Get-ClientLoginFailure([string]$Text){
    $http=[regex]::Matches($prefix,'LogHttp:[^\r\n]*/fortnite/api/game/v2/tryPlayOnPlatform/account/[a-f0-9]{32}\?platform=PC, HTTP code: ([1-5][0-9]{2})(?:,|\s)')
    if($http.Count){$result.firstFailedHttpStatus=[int]$http[$http.Count-1].Groups[1].Value}
   }
+  if($step.Success-and $step.Groups[1].Value-eq 'CheckServiceAvailability'){
+   $result.firstFailedOperation='GET /lightswitch/api/service/bulk/status?serviceId=Fortnite'
+   $hostFailure=[regex]::Matches($prefix,'Could not resolve host: (lightswitch-public-service-[a-z0-9-]+\.(?:ol|ak)\.epicgames\.com)')
+   if($hostFailure.Count){$result.firstFailedServiceHost=$hostFailure[0].Groups[1].Value;$result.firstFailedTransport='DNS resolution rejected or failed; no HTTP response observed'}
+   $http=[regex]::Matches($prefix,'LogHttp:[^\r\n]*/lightswitch/api/service/bulk/status[^\r\n]*, HTTP code: ([1-5][0-9]{2})(?:,|\s)')
+   if($http.Count){$result.firstFailedHttpStatus=[int]$http[$http.Count-1].Groups[1].Value}
+  }
   $detail=[regex]::Match($abort.Value,'\[DetailedError=([A-Za-z0-9_.-]{1,120})\]')
   if($detail.Success){$result.firstServiceErrorCode=$detail.Groups[1].Value}
  }

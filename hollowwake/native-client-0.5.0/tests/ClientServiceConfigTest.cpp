@@ -17,7 +17,21 @@ int main(){
  assert(twice==merged);
  assert(twice.find("epicgames.com")==std::string::npos);
  // Repeat launches must have precisely one primary/alternate value per scope.
- size_t at=0,count=0;while((at=twice.find("\nDomain=hollowwake.",at))!=std::string::npos){++count;++at;}assert(count==12);
+ size_t at=0,count=0;while((at=twice.find("\nDomain=hollowwake.",at))!=std::string::npos){++count;++at;}assert(count==64);
+ // Regression: service-specific overrides outrank the base service, including
+ // its alternate domains. Retain unrelated service fields and disabled features.
+ const auto startup=Hollowwake::MergeClientServiceConfig(
+  "[OnlineSubsystemMcp.OnlineFriendsMcp Fortnite Prod]\nDomain=friends-public-service-prod06.ol.epicgames.com\n+AltDomains=friends-public-service-prod.ak.epicgames.com\nRequestTimeout=17\n"
+  "[OnlineSubsystemMcp.OnlineServiceAvailabilityMcp Prod]\nDomain=lightswitch-public-service-prod06.ol.epicgames.com\n"
+  "[OnlineSubsystemMcp.OnlineUserCloudMcp]\nDomain=old-cloud.example\n"
+  "[OnlineSubsystemMcp.XMPP]\nDomain=unimplemented-xmpp.example\nEnabled=false\n");
+ assert(startup.find("epicgames.com")==std::string::npos);
+ assert(startup.find("old-cloud.example")==std::string::npos);
+ assert(startup.find("RequestTimeout=17")!=std::string::npos);
+ assert(startup.find("Domain=unimplemented-xmpp.example\nEnabled=false")!=std::string::npos);
+ for(const auto& name:{"OnlineFriendsMcp Fortnite Prod","OnlineServiceAvailabilityMcp Prod","OnlineUserCloudMcp"})
+  assert(startup.find("[OnlineSubsystemMcp."+std::string(name)+"]\nProtocol=https\nDomain=hollowwake.jihnjohn10.chatgpt.site")!=std::string::npos);
+ assert(Hollowwake::MergeClientServiceConfig(startup)==startup);
  auto mixed=Hollowwake::MergeClientServiceConfig("[onlinesubsystemmcp.accountservicemcp prod]\n DoMaIn = old.example\n .AltDomains = old.example\n-AltDomains=old2.example\n");assert(mixed.find("old.example")==std::string::npos);assert(mixed.find("old2.example")==std::string::npos);
  for(const auto& bad:{std::string(1024*1024+1,'x'),std::string("a\0b",3)}){bool rejected=false;try{Hollowwake::MergeClientServiceConfig(bad);}catch(const std::invalid_argument&){rejected=true;}assert(rejected);}
  assert(merged.find("bAllowLauncherCheck=True")!=std::string::npos);

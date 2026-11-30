@@ -1,0 +1,42 @@
+{
+  "run": 46492848194,
+  "source": "11b7be97bc53e1c5e3a474069d852ddd4b6ce20c",
+  "package": "0.6.25.0",
+  "evidenceArtifact": {
+    "id": 15413044941,
+    "sha256": "b7dffe5cbd1c495d33be5a4fd481ed77cece399d680ef3626095ca1496e2653c"
+  },
+  "entryReached": true,
+  "engineInitialized": true,
+  "frontendMapLoaded": true,
+  "originalAccountLoginAccepted": true,
+  "observedHttp": {
+    "platformAccess": 200,
+    "ownAccount": 200,
+    "externalAuths": 200,
+    "killOthers": 204
+  },
+  "originalLobbyObserved": false,
+  "firstFailure": {
+    "loginStep": "CheckServiceAvailability",
+    "operation": "GET /lightswitch/api/service/bulk/status?serviceId=Fortnite",
+    "host": "lightswitch-public-service-prod06.ol.epicgames.com",
+    "alternate": "lightswitch-public-service-prod.ak.epicgames.com",
+    "transport": "DNS resolution rejected by existing endpoint policy; no HTTP response received"
+  },
+  "preparedFix": {
+    "nativeCandidate": "0.6.26.0",
+    "change": "Write per-service HTTP startup Protocol/Domain/AltDomains for all four configuration passes",
+    "backendVersion": 59,
+    "backendSource": "706ee7af85f6e526f84af14f804eed1dcabc05c2",
+    "tests": {
+      "focusedPassed": 31,
+      "focusedFailed": 0,
+      "nativeConfigMergeFixture": "pass"
+    },
+    "actualGameConsumption": "not yet tested"
+  },
+  "xboxTested": false,
+  "matchmakingEnabled": false,
+  "workingCompanionAndRollbackPreserved": true
+}

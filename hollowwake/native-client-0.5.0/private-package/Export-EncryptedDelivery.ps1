@@ -26,10 +26,14 @@ try{
 HOLLOWWAKE EXPERIMENTAL NATIVE CLIENT PACKAGE
 
 This includes the converted original Season 6 client and native dependencies.
-It has NOT been executed on Xbox or confirmed to reach an original loading
-screen/lobby. Website linking is separate from Fortnite authentication; the
-version-specific in-client login/endpoint integration remains unverified.
-Match servers are absent. Do not use Epic credentials.
+Physical Xbox startup, original loading-screen/lobby and controller behavior
+remain unverified. Earlier Windows run 46486662419 rendered the original 6.21
+login screen and the original game accepted a linked Hollowwake account, then
+stopped at the platform-access service check. That is not lobby proof. This
+candidate also changes startup HTTP routing and needs its own execution test.
+The launcher supplies a fresh one-use game grant for the linked Hollowwake
+account; the actual client must redeem it with Hollowwake. Do not enter Epic
+credentials. Matchmaking remains disabled.
 
 Keep the working companion/rollback installed. This package has the separate
 Hollowwake.NativeClientExperiment identity. Use Xbox Device Portal Apps > Add,
