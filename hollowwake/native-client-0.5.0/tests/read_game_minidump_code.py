@@ -81,7 +81,7 @@ def collect(root,since):
   for file in sorted(folder.glob('*.dmp'),key=lambda x:x.stat().st_mtime,reverse=True)[:2]:
    if file.is_symlink()or file.stat().st_mtime<since-2:continue
    try:records.append(parse(file))
-   except(ValueError,UnicodeError,OSError,struct.error)as error:records.append({'metadataReadFailed':True,'errorKind':type(error).__name__,'rawMemoryExported':False})
+   except(ValueError,UnicodeError,OSError,struct.error)as error:records.append({'metadataReadFailed':True,'errorKind':type(error).__name__,'reason':str(error)if str(error).startswith(('minidump ','not a standard','short minidump','duplicate minidump'))else'metadata parse rejected','rawMemoryExported':False})
  return records
 if __name__=='__main__':
  parser=argparse.ArgumentParser();parser.add_argument('--root',type=Path,required=True);parser.add_argument('--since',type=float,required=True);parser.add_argument('--output',type=Path,required=True);args=parser.parse_args()

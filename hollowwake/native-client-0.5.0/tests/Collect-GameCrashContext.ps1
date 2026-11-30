@@ -1,7 +1,7 @@
 param([Parameter(Mandatory=$true)][string]$CrashRoot,[Parameter(Mandatory=$true)][string]$OutputDirectory,[Parameter(Mandatory=$true)][datetime]$Since)
 # Only portable code locations from the original engine's own recent crash XML.
-# Never export the XML, command line, account fields, modules' filesystem paths,
-# memory dumps, arbitrary files or raw register/stack contents.
+# Public output excludes XML, command lines, accounts, paths, dumps and raw
+# registers/stack contents. A fixed recent dump can be preserved privately below.
 . (Join-Path $PSScriptRoot 'Protect-GameLogSecrets.ps1')
 $records=@();$privateRecords=@()
 if(Test-Path -LiteralPath $CrashRoot -PathType Container){
@@ -36,7 +36,7 @@ if(Test-Path -LiteralPath $CrashRoot -PathType Container){
 
 # The engine's XML lacked usable frames at the observed Athena transition.
 # Read only the standard dump's exception/module metadata and bounded code
-# candidates. Raw dumps, paths, account fields and memory never leave the runner.
+# candidates. Public output excludes raw dumps, paths, account fields and memory.
 $sinceUnix=([DateTimeOffset]$Since.ToUniversalTime()).ToUnixTimeMilliseconds()/1000.0
 & python (Join-Path $PSScriptRoot 'read_game_minidump_code.py') --root $CrashRoot --since $sinceUnix --output (Join-Path $OutputDirectory 'minidump-code-locations.json')
 if($LASTEXITCODE-ne 0){throw 'Original engine minidump code-metadata extraction failed'}
@@ -44,4 +44,12 @@ if($LASTEXITCODE-ne 0){throw 'Original engine minidump code-metadata extraction 
 if($privateRecords.Count-and $env:RUNNER_TEMP){
  $privateRoot=Join-Path $env:RUNNER_TEMP 'HollowwakePrivateCrashEvidence';New-Item -ItemType Directory -Force $privateRoot|Out-Null
  @{scope='Bounded original-engine error fields; excludes command line, accounts, environment and raw dumps';records=$privateRecords}|ConvertTo-Json -Depth 5|Set-Content -Encoding UTF8 (Join-Path $privateRoot 'engine-error.json')
+}
+
+# Preserve at most one recent standard engine dump privately. It can contain
+# game data/session material and must NEVER enter public artifacts or downloads.
+# Only the existing recipient-encrypted delivery exporter can select this file.
+if($env:RUNNER_TEMP-and (Test-Path -LiteralPath $CrashRoot)){
+ $dump=Get-ChildItem -LiteralPath $CrashRoot -Directory|Where-Object{!($_.Attributes-band [IO.FileAttributes]::ReparsePoint)}|ForEach-Object{Get-ChildItem -LiteralPath $_.FullName -File -Filter '*.dmp'}|Where-Object{$_.LastWriteTimeUtc-ge $Since.ToUniversalTime().AddSeconds(-2)-and $_.Length-gt 0-and $_.Length-le 134217728-and !($_.Attributes-band [IO.FileAttributes]::ReparsePoint)}|Sort-Object LastWriteTimeUtc -Descending|Select-Object -First 1
+ if($dump){$privateRoot=Join-Path $env:RUNNER_TEMP 'HollowwakePrivateCrashEvidence';New-Item -ItemType Directory -Force $privateRoot|Out-Null;Copy-Item -LiteralPath $dump.FullName -Destination (Join-Path $privateRoot 'engine.dmp')}
 }

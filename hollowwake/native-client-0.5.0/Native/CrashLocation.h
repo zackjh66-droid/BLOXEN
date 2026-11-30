@@ -72,3 +72,29 @@ inline std::string DescribeCrashControlTransfer(CONTEXT const* context,CrashModu
 #endif
 }
 }
+
+namespace Hollowwake {
+// MSVC x64 exception metadata contains compiler type names, not object contents.
+// Never inspect the thrown object or export its message, registers or heap.
+inline std::string DescribeCppExceptionType(EXCEPTION_RECORD const& record,CrashModuleLookup lookup,CrashModuleFilename filename,CrashReadMemory read,CrashQueryMemory query){
+#if defined(_M_X64)
+ if(record.ExceptionCode!=0xe06d7363||record.NumberParameters!=4||!lookup||!filename||!read||!query)return {};
+ if(record.ExceptionInformation[0]!=0x19930520&&record.ExceptionInformation[0]!=0x19930521&&record.ExceptionInformation[0]!=0x19930522)return {};
+ const auto info=record.ExceptionInformation[2],base=record.ExceptionInformation[3];HMODULE owner=nullptr;
+ if(!info||!base||!lookup(6,reinterpret_cast<LPCWSTR>(info),&owner)||reinterpret_cast<ULONG_PTR>(owner)!=base)return {};
+ const auto process=reinterpret_cast<HANDLE>(static_cast<LONG_PTR>(-1));
+ auto copy=[&](ULONG_PTR address,void* target,SIZE_T size){MEMORY_BASIC_INFORMATION region={};SIZE_T got=0;if(!size||query(reinterpret_cast<LPCVOID>(address),&region,sizeof(region))!=sizeof(region)||region.State!=MEM_COMMIT||region.AllocationBase!=owner||size>region.RegionSize||(region.Protect&(PAGE_GUARD|PAGE_NOACCESS))||address<reinterpret_cast<ULONG_PTR>(region.BaseAddress)||address-reinterpret_cast<ULONG_PTR>(region.BaseAddress)>region.RegionSize-size)return false;return read(process,reinterpret_cast<LPCVOID>(address),target,size,&got)&&got==size;};
+ auto relative=[&](DWORD offset)->ULONG_PTR{return offset&&base<=~ULONG_PTR(0)-offset?base+offset:0;};
+ DWORD arrayOffset=0,firstOffset=0,typeOffset=0;int count=0;
+ if(!copy(info+12,&arrayOffset,4))return {};
+ auto array=relative(arrayOffset);if(!array||!copy(array,&count,4)||count<1||count>64||!copy(array+4,&firstOffset,4))return {};
+ auto first=relative(firstOffset);if(!first||!copy(first+4,&typeOffset,4))return {};
+ auto type=relative(typeOffset);if(!type||type>~ULONG_PTR(0)-16)return {};
+ std::string name;for(unsigned i=0;i<192;++i){char value=0;if(!copy(type+16+i,&value,1))return {};if(!value)break;if(!((value>='a'&&value<='z')||(value>='A'&&value<='Z')||(value>='0'&&value<='9')||value=='.'||value=='?'||value=='@'||value=='_'||value=='$'))return {};name+=value;}
+ if(name.size()<3||name.size()>=192||name[0]!='.'||name[1]!='?')return {};
+ return "\nNATIVE_CPP_EXCEPTION compilerType="+name+" "+CrashCodeLocation(info,lookup,filename)+"; object/message not read; exception behavior unchanged";
+#else
+ return {};
+#endif
+}
+}

@@ -10,7 +10,19 @@ __declspec(noinline) static void FailOwnedCode(){volatile int* pointer=reinterpr
 static void Run(){__try{FailOwnedCode();}__except(Capture(GetExceptionInformation())){}}
 __declspec(noinline) static void CallOwnedNull(){auto call=reinterpret_cast<void(*)()>(ownedTarget);call();_ReadWriteBarrier();}
 static void RunNullCall(){__try{CallOwnedNull();}__except(Capture(GetExceptionInformation())){}}
+static std::string cppType;
+static LONG CALLBACK CaptureCppType(EXCEPTION_POINTERS* value){
+ if(value&&value->ExceptionRecord&&value->ExceptionRecord->ExceptionCode==0xe06d7363)
+  cppType=Hollowwake::DescribeCppExceptionType(*value->ExceptionRecord,GetModuleHandleExW,GetModuleFileNameW,ReadProcessMemory,VirtualQuery);
+ return EXCEPTION_CONTINUE_SEARCH;
+}
 int main(){
+ auto cppHandler=AddVectoredExceptionHandler(1,CaptureCppType);if(!cppHandler)return 24;
+ bool caught=false;try{throw std::runtime_error("OWNED_PRIVATE_EXCEPTION_MESSAGE_MUST_NOT_BE_READ");}catch(const std::runtime_error&){caught=true;}
+ RemoveVectoredExceptionHandler(cppHandler);
+ if(!caught||cppType.find("runtime_error")==std::string::npos||cppType.find("OWNED_PRIVATE")!=std::string::npos||cppType.find(":\\")!=std::string::npos)return 25;
+ std::cout<<"PASS actual caught MSVC C++ exception reports compiler type only; object/message not read; normal catch behavior retained\n";
+
  Run();
  if(observed.find("NATIVE_CRASH code=3221225477")==std::string::npos||observed.find("caller=CrashLocationTest.exe RVA=")==std::string::npos||observed.find("access=write target=0")==std::string::npos||observed.find(":\\")!=std::string::npos)return 1;
  EXCEPTION_RECORD absent={};absent.ExceptionCode=EXCEPTION_ILLEGAL_INSTRUCTION;absent.ExceptionAddress=reinterpret_cast<void*>(1);
