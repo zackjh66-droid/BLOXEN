@@ -1,0 +1,34 @@
+{
+  "run": 46613297249,
+  "artifact": 15471306113,
+  "artifactSha256": "852eb9ede21938c5178187933d4e0a225ca9fb413fddd9c132b86738aa4ff344",
+  "nativePackageSha256": "b3937b934eef0ce29677ea4d9a12a9e16523ec5a339e92f0bbd73d0cc1a0e370",
+  "websiteVersion": 75,
+  "source": "20841d9f8840c8c5539e0ccc4efbb5cf8efdbd72",
+  "reviewKind": "Manual review of actual original Windows screenshots; automated CI still requires independent evidence review",
+  "shopFeaturedCardsVisuallyConfirmed": 2,
+  "shopDailyCardsVisuallyConfirmed": 6,
+  "featuredFullBodyAssetsVisuallyConfirmed": [
+    "Hay Man",
+    "Straw Ops"
+  ],
+  "shopOriginalShowroomPreserved": true,
+  "freeClaimsAcceptedAndOwnedInOriginalClient": 8,
+  "nativeClaimButtonTested": false,
+  "lockerBefore": "800x600 launch viewport; plus marks crowd small slots",
+  "lockerAfter": "Visibly larger game window; plus marks fit within narrow slots. Exact requested1280x960 check returned false; do not label this an exact1280x960 test.",
+  "lockerIconAssetModified": false,
+  "xboxViewportOrIconsVerified": false,
+  "matchmakingEnabled": false,
+  "photos": {
+    "classic-shop": {
+      "bytes": 2136363,
+      "sha256": "7c23c59761de083897deab911e84a5e154212d0f59daebc163abd8d90af3073e"
+    },
+    "locker-scale": {
+      "bytes": 2297491,
+      "sha256": "63de2aa2eedaf87a127dd9b44a55c023703d10e626a3b855e89692032c273630"
+    }
+  },
+  "playgroundCurrentBlocker": "Original local-player Login/spawn client_missing_unique_id; separate previous test, config restored. No playable Playground or friends match demonstrated."
+}
