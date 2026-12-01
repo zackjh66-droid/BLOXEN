@@ -4,6 +4,9 @@
 #include <bcrypt.h>
 #include <string>
 #include <cmath>
+#include <thread>
+#include <chrono>
+#include "InstalledPackageAudit.h"
 namespace Hollowwake {
 using LaunchVerificationLog=void(*)(const std::string&);
 inline HRESULT VerifySignedHollowwakePackage(LaunchVerificationLog log){
@@ -12,7 +15,22 @@ inline HRESULT VerifySignedHollowwakePackage(LaunchVerificationLog log){
  if(std::wstring(id->Name->Data())!=L"Hollowwake.NativeClientExperiment"||std::wstring(id->Publisher->Data())!=L"CN=HollowwakeDevelopment"||std::wstring(id->FamilyName->Data())!=L"Hollowwake.NativeClientExperiment_hhk4xxjdv8gbt"||id->Architecture!=Windows::System::ProcessorArchitecture::X64)return E_ACCESSDENIED;
  auto signature=package->SignatureKind;
  if(signature!=Windows::ApplicationModel::PackageSignatureKind::Developer&&signature!=Windows::ApplicationModel::PackageSignatureKind::Enterprise&&signature!=Windows::ApplicationModel::PackageSignatureKind::Store)return E_ACCESSDENIED;
- if(!package->Status->VerifyIsOK()||!concurrency::create_task(package->VerifyContentIntegrityAsync()).get())return TRUST_E_BAD_DIGEST;
+ // Refresh Package.Status on every observation; retaining its old object
+ // cannot observe a deployment completing. No invalid status is accepted.
+ unsigned statusFlags=0;bool healthy=false;
+ for(unsigned attempt=0;attempt<=16;++attempt){
+  auto state=package->Status;statusFlags=(state->DataOffline?1u:0)|(state->DependencyIssue?2u:0)|(state->DeploymentInProgress?4u:0)|(state->Disabled?8u:0)|(state->IsPartiallyStaged?16u:0)|(state->LicenseIssue?32u:0)|(state->Modified?64u:0)|(state->NeedsRemediation?128u:0)|(state->NotAvailable?256u:0)|(state->PackageOffline?512u:0)|(state->Servicing?1024u:0)|(state->Tampered?2048u:0);
+  healthy=state->VerifyIsOK();if(log)log("NATIVE_DIAGNOSTIC code=902 flags="+std::to_string(statusFlags)+" HRESULT="+std::to_string(healthy?0L:static_cast<long>(HRESULT_FROM_WIN32(ERROR_INVALID_STATE)))+" total="+std::to_string(attempt));
+  if(healthy||attempt==16||!(statusFlags&(4u|1024u))||(statusFlags&~(4u|16u|1024u)))break;
+  std::this_thread::sleep_for(std::chrono::milliseconds(250));
+ }
+ if(!healthy){if(log)log("NATIVE_LOAD_BLOCKED OS package status is unusable flags="+std::to_string(statusFlags));AuditInstalledPackage(log);return HRESULT_FROM_WIN32(ERROR_INVALID_STATE);}
+ if(log)log("NATIVE_DIAGNOSTIC code=903");
+ bool integrity=false;
+ try{integrity=concurrency::create_task(package->VerifyContentIntegrityAsync()).get();}
+ catch(Platform::Exception^ error){if(log)log("NATIVE_DIAGNOSTIC code=906 HRESULT="+std::to_string(static_cast<long>(error->HResult)));AuditInstalledPackage(log);return error->HResult;}
+ if(log)log(std::string("NATIVE_DIAGNOSTIC code=")+(integrity?"904":"905"));
+ if(!integrity){AuditInstalledPackage(log);return TRUST_E_BAD_DIGEST;}
  if(log)log("HOLLOWWAKE_PACKAGE_VERIFIED OS registered signed x64 package identity, status and content integrity; no unsigned/loose package accepted");
  return S_OK;
 }

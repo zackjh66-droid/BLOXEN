@@ -11,6 +11,14 @@ namespace Hollowwake.Services {
   // requires actual main-image code on the original entry thread. Neither
   // marker establishes engine initialization, rendering or a lobby.
   public static bool EntryInvocationReported(string text){return Regex.IsMatch(text??"",@"(?m)^NATIVE_ENTRY (?:thread=[0-9]+ )?calling original entry(?:;|$)")||Regex.IsMatch(text??"",@"(?m)^NATIVE_ENTRY original client import observed; thread=[0-9]+ caller=Fortnite621\.imports\.private\.dll RVA=[0-9]+(?:\r?$)");}
+  // A next-start upload can recover an attempt from the PREVIOUS installed
+  // version. Its current launcher version does not identify the executed code.
+  public static string AttemptPackageVersion(string saved,string native,string current){
+   const string version=@"[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}";
+   if(saved!=null&&Regex.IsMatch(saved,@"\A"+version+@"\z"))return saved;
+   var matches=Regex.Matches(native??"",@"(?m)^ATTEMPT_BEGIN runtime=("+version+@")(?= |\r?$)");
+   return matches.Count>0?matches[matches.Count-1].Groups[1].Value:current;
+  }
   public static bool Binding(string text){return text!=null&&binding.IsMatch(text);}
   // Original game-log outcomes, not arbitrary log uploads. Only fixed numeric
   // classifications leave the app; account IDs, URLs, tokens and paths do not.
