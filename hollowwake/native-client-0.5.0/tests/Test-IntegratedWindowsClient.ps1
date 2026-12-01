@@ -211,6 +211,14 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
    $latestGame=Get-ChildItem -LiteralPath $gameLogRoot -File -Filter '*.log'|Where-Object{$_.LastWriteTimeUtc-ge $attemptStarted-and $_.Length-le 4194304-and !($_.Attributes-band [IO.FileAttributes]::ReparsePoint)}|Sort-Object LastWriteTimeUtc -Descending|Select-Object -First 1
    if($latestGame){
     $probe='';try{$probe=Get-Content -LiteralPath $latestGame.FullName -Raw}catch{}
+    # Preserve genuine milestones while observed. A later bounded log tail can
+    # lose startup markers when software-renderer hitch diagnostics grow.
+    # Neither these markers nor thread creation asserts a visible lobby.
+    if($probe-match 'LogInit: Display: Game Engine Initialized\.'){$result.engineInitializationObserved=$true}
+    if($probe-match 'LogLoad: Took [0-9.]+ seconds to LoadMap\(/Game/Maps/Frontend\)'){$result.frontendMapLoadObserved=$true}
+    $observedStates=[regex]::Matches($probe,'SetUIState\] states from: [A-Za-z0-9_]+ to ([A-Za-z0-9_]+)')
+    if($observedStates.Count){$result.originalUIStateObserved=$observedStates[$observedStates.Count-1].Groups[1].Value}
+
     # Interact only with the fresh test account's original first-run UI.
     # These are ordinary Windows inputs, never an account/check bypass or an
     # Xbox-controller claim. Preserve a capture before every attempted action.

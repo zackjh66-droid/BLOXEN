@@ -40,3 +40,23 @@ unique denied requests: the first implementation's first-128 limit filled
 with optional engine configuration probes before the SDK failure and did not
 capture its path. The dump and matched SDK initializer provided the evidence
 for this change instead.
+
+
+## Actual post-fix Windows result
+
+Run 46540276090, native source `6f7d58654452bf3c80ee8bfc6a54cfef66c19cbb`,
+logged SDK storage configuration HRESULT 0 and rendered the original Season 6
+Athena lobby, including the character, original menu tabs and the same normal
+Hollowwake account used at mode selection. No fatal SDK filesystem exception
+appeared after this fix. The test harness ended the surviving app after its
+observation. Screenshot `Windows-actual-client-after-launch-30.png` SHA-256:
+`4670b6d69f1801360589424e5c877df615014d1875397022e990c1c040d6355e`.
+This is manual review of an actual Windows screenshot, not a mockup or Xbox proof.
+
+The CI verdict remains failure: its exported final 1 MiB of a 1,495,228-byte log
+lost earlier engine startup markers to a software-renderer hitch flood. The
+original result is retained unchanged. The observer now retains real startup
+milestones as it sees them; it still does not infer a visible lobby from those
+markers. Xbox execution, controller behavior and shop interaction remain
+unverified. The rendered UI says OUT OF SEASON; active-season service support
+is incomplete. Matchmaking remains disabled.
