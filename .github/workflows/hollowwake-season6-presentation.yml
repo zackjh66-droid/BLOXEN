@@ -1,0 +1,52 @@
+name: Hollowwake released-client Season 6 presentation
+on:
+  push:
+    branches: ['hollowwake/native-system-route']
+    paths: ['.github/workflows/hollowwake-season6-presentation.yml','hollowwake/native-client-0.5.0/tests/Install-ReleasedClient621.ps1']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hollowwake-season6-presentation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  actual-client:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validate actual-test PowerShell syntax
+        shell: pwsh
+        run: |
+          foreach($name in @('Install-ReleasedClient621.ps1','Test-IntegratedWindowsClient.ps1')){$tokens=$null;$errors=$null;$null=[Management.Automation.Language.Parser]::ParseFile((Join-Path 'hollowwake/native-client-0.5.0/tests' $name),[ref]$tokens,[ref]$errors);if($errors.Count){throw ($errors.Message-join '; ')}}
+      - name: Create one-run private input delivery key
+        shell: pwsh
+        run: ./hollowwake/native-client-0.5.0/tests/WindowsInputKey.ps1 -Directory "$env:RUNNER_TEMP/HollowwakeInputPublicKey"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hollowwake-windows-input-public-key
+          path: ${{ runner.temp }}/HollowwakeInputPublicKey/input-public-key.json
+          retention-days: 1
+      - name: Receive one-run encrypted private input lease
+        timeout-minutes: 22
+        shell: pwsh
+        run: ./hollowwake/native-client-0.5.0/tests/Receive-WindowsInputLease.ps1 -OutputPath "$env:RUNNER_TEMP/hw-private-input-lease.json"
+      - name: Install exact existing signed626 client and Microsoft dependencies
+        shell: powershell
+        run: ./hollowwake/native-client-0.5.0/tests/Install-ReleasedClient621.ps1 -OutputDirectory artifacts/season6-presentation
+      - name: Run original released client with complete verified data and a real linked account
+        timeout-minutes: 60
+        shell: powershell
+        run: ./hollowwake/native-client-0.5.0/tests/Test-IntegratedWindowsClient.ps1 -OutputDirectory artifacts/season6-presentation/IntegratedWindows -PrivateInputLeasePath "$env:RUNNER_TEMP/hw-private-input-lease.json"
+      - name: Preserve actual screens and sanitized logs; never upload game files or raw dumps
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hollowwake-season6-actual-client-evidence
+          path: |
+            artifacts/season6-presentation/**/*.json
+            artifacts/season6-presentation/**/*.log
+            artifacts/season6-presentation/IntegratedWindows/*.png
+          retention-days: 3
