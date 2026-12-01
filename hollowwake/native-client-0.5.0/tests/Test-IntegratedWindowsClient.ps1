@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$OutputDirectory,[Parameter(Mandatory=$true)][string]$PrivateInputLeasePath,[switch]$AttachNativeTrace,[switch]$UseLauncherDownload,[switch]$ProbeMenus,[switch]$ProbeStandaloneMap)
+param([Parameter(Mandatory=$true)][string]$OutputDirectory,[Parameter(Mandatory=$true)][string]$PrivateInputLeasePath,[switch]$AttachNativeTrace,[switch]$UseLauncherDownload,[switch]$ProbeMenus,[switch]$ProbeStandaloneMap,[switch]$ProbeLargeViewport)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'Get-ClientLoginFailure.ps1')
 . (Join-Path $PSScriptRoot 'Get-ClientFirstRunAction.ps1')
@@ -120,6 +120,32 @@ public class HwIntegratedPresentation{
   inputs[1].data.mouse.flags=0x0002;inputs[2].data.mouse.flags=0x0004;
   return SendInput(3,inputs,Marshal.SizeOf(typeof(INPUT)))==3;
  }
+ [StructLayout(LayoutKind.Sequential,CharSet=CharSet.Unicode)]struct DEVMODE{
+  [MarshalAs(UnmanagedType.ByValTStr,SizeConst=32)]public string device;
+  public ushort spec,driver,size,extra;public uint fields;
+  public int posX,posY;public uint orientation,fixedOutput;
+  public short color,duplex,yResolution,ttOption,collate;
+  [MarshalAs(UnmanagedType.ByValTStr,SizeConst=32)]public string form;
+  public ushort logPixels;public uint bits,width,height,flags,frequency,icmMethod,icmIntent,media,dither,reserved1,reserved2,panningWidth,panningHeight;
+ }
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern bool EnumDisplaySettings(string device,int mode,ref DEVMODE value);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern int ChangeDisplaySettings(ref DEVMODE value,uint flags);
+ [DllImport("user32.dll")]static extern IntPtr GetWindowLongPtr(IntPtr window,int index);
+ [DllImport("user32.dll")]static extern bool AdjustWindowRectEx(ref RECT rect,uint style,bool menu,uint exStyle);
+ public static bool PrepareLargeTestDisplay(){
+  if(GetSystemMetrics(0)>=1600&&GetSystemMetrics(1)>=1050)return true;
+  var mode=new DEVMODE();mode.size=(ushort)Marshal.SizeOf(typeof(DEVMODE));
+  if(!EnumDisplaySettings(null,-1,ref mode))return false;
+  mode.width=1920;mode.height=1080;mode.fields=0x80000|0x100000;
+  return ChangeDisplaySettings(ref mode,0)==0&&GetSystemMetrics(0)>=1600&&GetSystemMetrics(1)>=1050;
+ }
+ public static bool ResizeOwnedGame(IntPtr h,uint process){
+  uint owner;if(!IsWindow(h)||GetWindowThreadProcessId(h,out owner)==0||owner!=process||GetSystemMetrics(0)<1600||GetSystemMetrics(1)<1050)return false;
+  RECT r=new RECT{left=0,top=0,right=1280,bottom=960};
+  if(!AdjustWindowRectEx(ref r,(uint)GetWindowLongPtr(h,-16).ToInt64(),false,(uint)GetWindowLongPtr(h,-20).ToInt64()))return false;
+  if(!SetWindowPos(h,IntPtr.Zero,30,25,r.right-r.left,r.bottom-r.top,0x44))return false;
+  RECT client;return GetClientRect(h,out client)&&client.right-client.left==1280&&client.bottom-client.top==960;
+ }
  public static IntPtr Foreground(){return GetForegroundWindow();}
  public static bool Raise(IntPtr h,uint process){
   uint owner;if(h==IntPtr.Zero||!IsWindow(h)||GetWindowThreadProcessId(h,out owner)==0||owner!=process)return false;
@@ -139,6 +165,7 @@ public class HwIntegratedPresentation{
 }
 public class HwIntegratedActivation{public static uint Launch(string id){var m=(IHwIntegratedActivation)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("45BA127D-10A8-46EA-8AB7-56EA9078943C")));uint p;Marshal.ThrowExceptionForHR(m.ActivateApplication(id,"",0,out p));return p;}}
 '@
+ if($ProbeLargeViewport){$result.largeDisplayAvailable=[HwIntegratedPresentation]::PrepareLargeTestDisplay()}
  if($ProbeMenus){$result.freeShopProtocol=Test-FreeShopClaims621 $origin $browser;SaveResult}
  if($ProbeStandaloneMap){
   # Isolated original UE configuration experiment, never a published Play mode.
@@ -207,8 +234,8 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
  }
  $result.stage='invoke-actual-launch-button';SaveResult
  InvokeControl 'LaunchButton';$result.launchButtonInvoked=$true;$result.launchedAt=[DateTime]::UtcNow.ToString('o');SaveResult
- $menuIndex=0;$menuNextTick=18;$menuPending=$null;$menuPlan=@(@{id='locker';x=0.555},@{id='item-shop';x=0.63},@{id='battle-pass';x=0.31},@{id='challenges';x=0.403},@{id='career';x=0.705},@{id='lobby-return';x=0.23})
- $native=Join-Path $data 'native-launch.log';$observations=@();$deadline=[DateTime]::UtcNow.AddMinutes(5);$tick=0
+ $menuIndex=0;$menuNextTick=18;$menuPending=$null;$largeResizeAttempted=$false;$menuPlan=@(@{id='locker';x=0.555},@{id='item-shop';x=0.63},@{id='battle-pass';x=0.31},@{id='challenges';x=0.403},@{id='career';x=0.705},@{id='lobby-return';x=0.23})
+ $native=Join-Path $data 'native-launch.log';$observations=@();$deadline=[DateTime]::UtcNow.AddMinutes($(if($ProbeLargeViewport){7}else{5}));$tick=0
  do{
   Start-Sleep -Seconds 5;$tick++
   $alive=[bool](Get-Process -Id $applicationPid -ErrorAction SilentlyContinue)
@@ -251,8 +278,18 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
      }
     }
     if($ProbeMenus-and $result.originalUIStateObserved-eq 'FrontEnd'-and $tick-ge $menuNextTick){
-     if($menuPending){Screenshot ('Windows-actual-client-menu-'+$menuPending);$menuPending=$null}
-     if($menuIndex-lt $menuPlan.Count){
+     $pauseMenu=$false
+     if($menuPending){
+      Screenshot ('Windows-actual-client-menu-'+$menuPending)
+      if($ProbeLargeViewport-and $menuPending-eq 'locker'-and !$largeResizeAttempted-and $result.largeDisplayAvailable){
+       $largeResizeAttempted=$true
+       foreach($candidate in [Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Window))){
+        if($candidate.Current.ProcessId-eq $applicationPid-and $candidate.Current.Name.Trim()-eq 'Fortnite'){$result.largeGameWindowResized=[HwIntegratedPresentation]::ResizeOwnedGame([IntPtr]$candidate.Current.NativeWindowHandle,[uint32]$applicationPid);break}
+       }
+       if($result.largeGameWindowResized){$menuPending='locker-1280x960';$pauseMenu=$true}else{$menuPending=$null}
+      }else{$menuPending=$null}
+     }
+     if(!$pauseMenu-and $menuIndex-lt $menuPlan.Count){
       $menu=$menuPlan[$menuIndex]
       Screenshot ('Windows-actual-client-before-menu-'+$menu.id)
       foreach($window in [Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Window))){

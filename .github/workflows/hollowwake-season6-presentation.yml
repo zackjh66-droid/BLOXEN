@@ -50,7 +50,7 @@ jobs:
       - name: Run original released client with complete verified data and a real linked account
         timeout-minutes: 60
         shell: powershell
-        run: ./hollowwake/native-client-0.5.0/tests/Test-IntegratedWindowsClient.ps1 -OutputDirectory artifacts/season6-presentation/IntegratedWindows -PrivateInputLeasePath "$env:RUNNER_TEMP/hw-private-input-lease.json" -ProbeMenus
+        run: ./hollowwake/native-client-0.5.0/tests/Test-IntegratedWindowsClient.ps1 -OutputDirectory artifacts/season6-presentation/IntegratedWindows -PrivateInputLeasePath "$env:RUNNER_TEMP/hw-private-input-lease.json" -ProbeMenus -ProbeLargeViewport
       - name: Preserve actual screens and sanitized logs; never upload game files or raw dumps
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
