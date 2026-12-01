@@ -9,7 +9,7 @@ static DWORD WINAPI CallClientExport(void* address){
  volatile int result=reinterpret_cast<NativeClientEntry>(address)();
  return static_cast<DWORD>(result);
 }
-HRESULT RunNativeClientThread(NativeClientEntry entry,SIZE_T reserve,int* result,NativeClientLogger log,NativeThreadExitCode queryExit,NativeClientHandoff handoff){
+HRESULT RunNativeClientThread(NativeClientEntry entry,SIZE_T reserve,int* result,NativeClientLogger log,NativeThreadExitCode queryExit,NativeClientHandoff handoff,NativeClientThreadObserver observer){
  if(!entry||!result)return E_POINTER;
  if(handoff!=NativeClientHandoff::OsEntry&&handoff!=NativeClientHandoff::ExportCallback)return E_INVALIDARG;
  // This operation must not become a mandatory API-set import of the launcher.
@@ -24,6 +24,7 @@ HRESULT RunNativeClientThread(NativeClientEntry entry,SIZE_T reserve,int* result
  auto parameter=handoff==NativeClientHandoff::ExportCallback?reinterpret_cast<void*>(entry):peb;
  HANDLE thread=CreateThread(nullptr,reserve,start,parameter,STACK_SIZE_PARAM_IS_A_RESERVATION,&id);
  if(!thread)return HRESULT_FROM_WIN32(GetLastError());
+ if(observer)observer(id);
  if(log)log(std::string("NATIVE_STARTUP handoff=")+(handoff==NativeClientHandoff::ExportCallback?"export-callback":"os-entry")+" thread="+std::to_string(id)+" stackReserve="+std::to_string(reserve)+"; native TLS; no host COM initialization; engine execution and lobby not confirmed by this log");
  auto wait=WaitForSingleObjectEx(thread,INFINITE,FALSE);DWORD error=wait==WAIT_FAILED?GetLastError():ERROR_SUCCESS,exitCode=0;
  if(wait==WAIT_OBJECT_0&&!queryExit(thread,&exitCode)){error=GetLastError();if(!error)error=ERROR_GEN_FAILURE;}

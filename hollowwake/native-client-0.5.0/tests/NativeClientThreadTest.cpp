@@ -13,6 +13,7 @@ extern "C" __declspec(allocate(".CRT$XLB")) const PIMAGE_TLS_CALLBACK Hollowwake
 #pragma comment(linker,"/INCLUDE:HollowwakeOwnedTls")
 static __declspec(thread) int localValue=17;
 static DWORD caller=0,child=0;static HRESULT initial=E_FAIL,sta=E_FAIL,callerSta=E_FAIL;static APTTYPE apartment=APTTYPE_CURRENT;static APTTYPEQUALIFIER qualifier=APTTYPEQUALIFIER_NONE;static SIZE_T reserved=0;static bool tls=false;
+static DWORD observed=0;static void Observe(DWORD id){observed=id;}
 static int __cdecl Entry(){
  reserved=0;
  child=GetCurrentThreadId();tls=localValue==17;localValue=88;
@@ -35,12 +36,13 @@ int main(int argc,char** argv){
  struct Case{const char* name;bool passed,missing,early,invalid,queryFailure,emptyErrorFailure;HRESULT hr;int result;SIZE_T stack;};std::vector<Case> cases;
  for(auto mode:{NativeClientHandoff::OsEntry,NativeClientHandoff::ExportCallback}){
   child=0;int result=-1;bool missing=RunNativeClientThread(Entry,1048576,&result,Log,nullptr,mode)==HRESULT_FROM_WIN32(ERROR_PROC_NOT_FOUND)&&result==-1&&child==0;
-  auto hr=RunNativeClientThread(Entry,1048576,&result,Log,&GetExitCodeThread,mode);auto measuredStack=reserved;
+  observed=0;auto hr=RunNativeClientThread(Entry,1048576,&result,Log,&GetExitCodeThread,mode,Observe);auto measuredStack=reserved;
+  bool observerMatched=observed!=0&&observed==child&&observed!=caller;
   int earlyResult=123;bool early=SUCCEEDED(RunNativeClientThread(EarlyExit,1048576,&earlyResult,Log,&GetExitCodeThread,mode))&&earlyResult==77;
   bool invalid=RunNativeClientThread(Entry,1,&result,nullptr,&GetExitCodeThread,mode)==E_INVALIDARG;
   int unavailable=-1;bool queryFailure=RunNativeClientThread(Entry,1048576,&unavailable,nullptr,&FailedQuery,mode)==E_ACCESSDENIED&&unavailable==-1;
   bool emptyErrorFailure=RunNativeClientThread(Entry,1048576,&unavailable,nullptr,&FailedQueryWithoutError,mode)==HRESULT_FROM_WIN32(ERROR_GEN_FAILURE)&&unavailable==-1;
-  cases.push_back({mode==NativeClientHandoff::OsEntry?"os-entry":"export-callback",SUCCEEDED(hr)&&result==621&&localValue==99&&invalid&&early&&missing&&queryFailure&&emptyErrorFailure,missing,early,invalid,queryFailure,emptyErrorFailure,hr,result,measuredStack});
+  cases.push_back({mode==NativeClientHandoff::OsEntry?"os-entry":"export-callback",SUCCEEDED(hr)&&result==621&&observerMatched&&localValue==99&&invalid&&early&&missing&&queryFailure&&emptyErrorFailure,missing,early,invalid,queryFailure,emptyErrorFailure,hr,result,measuredStack});
  }
  int unused=-1;bool badMode=RunNativeClientThread(Entry,1048576,&unused,nullptr,&GetExitCodeThread,static_cast<NativeClientHandoff>(99))==E_INVALIDARG&&unused==-1;
  CoUninitialize();

@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$OutputDirectory,[Parameter(Mandatory=$true)][string]$PrivateInputLeasePath,[switch]$AttachNativeTrace,[switch]$UseLauncherDownload,[switch]$ProbeMenus,[switch]$ProbeStandaloneMap,[switch]$ProbeLargeViewport)
+param([Parameter(Mandatory=$true)][string]$OutputDirectory,[Parameter(Mandatory=$true)][string]$PrivateInputLeasePath,[switch]$AttachNativeTrace,[switch]$UseLauncherDownload,[switch]$ProbeMenus,[switch]$ProbeStandaloneMap,[switch]$ProbeLargeViewport,[switch]$ProbeSoloPlayground)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'Get-ClientLoginFailure.ps1')
 . (Join-Path $PSScriptRoot 'Get-ClientFirstRunAction.ps1')
@@ -233,7 +233,7 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
  if(!$result.debuggerAttached){$result.traceFailure='Windows debugger could not attach; inspect native-execution-trace.log. No guest behavior was inferred.'}
  }
  $result.stage='invoke-actual-launch-button';SaveResult
- InvokeControl 'LaunchButton';$result.launchButtonInvoked=$true;$result.launchedAt=[DateTime]::UtcNow.ToString('o');SaveResult
+ if($ProbeSoloPlayground){InvokeControl 'SoloPlaygroundButton';$result.soloProbe=@{method='production opt-in launcher action; original login then native game-thread local travel';normalLoginObserved=$false;travelRequestIssued=$false;travelRequestReturned=$false;terrainLoadObserved=$false;playerSpawnVerified=$false;movementVerified=$false;playgroundVerified=$false;networkListenerStarted=$false;matchmakingEnabled=$false}}else{InvokeControl 'LaunchButton'};$result.launchButtonInvoked=$true;$result.launchedAt=[DateTime]::UtcNow.ToString('o');SaveResult
  $menuIndex=0;$menuNextTick=18;$menuPending=$null;$largeResizeAttempted=$false;$menuPlan=if($ProbeLargeViewport){@(@{id='item-shop';x=0.63},@{id='locker';x=0.555})}else{@(@{id='locker';x=0.555},@{id='item-shop';x=0.63},@{id='battle-pass';x=0.31},@{id='challenges';x=0.403},@{id='career';x=0.705},@{id='lobby-return';x=0.23})}
  $native=Join-Path $data 'native-launch.log';$observations=@();$deadline=[DateTime]::UtcNow.AddMinutes($(if($ProbeLargeViewport){7}else{5}));$tick=0
  do{
@@ -242,6 +242,13 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
   $nativeText='';if(Test-Path $native){$nativeText=Get-Content $native -Raw}
   if($nativeText-match 'NATIVE_THREAD original entry is OS start address'){$result.nativeThreadCreated=$true}
   if($nativeText-match '(?m)^NATIVE_STARTUP handoff=(export-callback|os-entry) thread=[0-9]+ stackReserve=1048576;'){$result.nativeThreadCreated=$true;$result.nativeHandoff=$Matches[1]}
+  if($ProbeSoloPlayground){
+   if($nativeText-match 'SOLO621 normal-login-and-frontend-observed'){$result.soloProbe.normalLoginObserved=$true}
+   if($nativeText-match 'SOLO621 issuing-original-local-map-travel'){$result.soloProbe.travelRequestIssued=$true}
+   if($nativeText-match 'SOLO621 original-travel-request-returned'){$result.soloProbe.travelRequestReturned=$true}
+   $blocked=[regex]::Match($nativeText,'SOLO621 (?:blocked=|PREPARE_FAILED )([^\r\n]{1,400})')
+   if($blocked.Success){$result.stage='solo-native-travel-blocked';$result.firstFailedOperation=$blocked.Groups[1].Value;$result.failure='Integrated solo adapter refused execution; see exact validation failure.';Screenshot 'Windows-solo-adapter-blocked';break}
+  }
   $managedNow='';if(Test-Path $managed){$managedNow=Get-Content $managed -Raw}
   $nativeReturns=[regex]::Matches($managedNow,'Native loading returned (-?\d+)\.')
   if($nativeReturns.Count){$nativeReturn=[int]$nativeReturns[$nativeReturns.Count-1].Groups[1].Value;$result.nativeReturnCode=$nativeReturn;$result.nativeReturnCodeHex=('0x'+$nativeReturn.ToString('X8'));if($nativeReturn-lt 0){$result.stage='actual-native-launch-returned-error';$result.failure=('Actual native startup returned '+$result.nativeReturnCodeHex+'; original entry and lobby are not established.');Screenshot 'Windows-native-launch-returned-error';break}}
@@ -259,6 +266,11 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
     # Neither these markers nor thread creation asserts a visible lobby.
     if($probe-match 'LogInit: Display: Game Engine Initialized\.'){$result.engineInitializationObserved=$true}
     if($probe-match 'LogLoad: Took [0-9.]+ seconds to LoadMap\(/Game/Maps/Frontend\)'){$result.frontendMapLoadObserved=$true}
+    if($ProbeSoloPlayground){
+     if($probe-match 'LogLoad: Took [0-9.]+ seconds to LoadMap\(/Game/Athena/Maps/Athena_Terrain'){$result.soloProbe.terrainLoadObserved=$true}
+     $spawnFailure=[regex]::Match($probe,'(?:Login failed:|Couldn.t spawn player:) ([A-Za-z0-9_.-]{1,120})')
+     if($spawnFailure.Success){$result.soloProbe.firstSpawnFailure=$spawnFailure.Groups[1].Value;$result.firstFailedOperation='original local-player Login/spawn: '+$spawnFailure.Groups[1].Value}
+    }
     if($ProbeStandaloneMap-and $probe-match 'LogLoad: Took [0-9.]+ seconds to LoadMap\(/Game/Athena/Maps/Athena_Terrain'){$result.standaloneProbe.terrainLoadObserved=$true}
     $observedStates=[regex]::Matches($probe,'SetUIState\] states from: [A-Za-z0-9_]+ to ([A-Za-z0-9_]+)')
     if($observedStates.Count){$result.originalUIStateObserved=$observedStates[$observedStates.Count-1].Groups[1].Value}

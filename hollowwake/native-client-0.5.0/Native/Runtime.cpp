@@ -41,6 +41,7 @@
 #include "DataFiles.h"
 #include "StartupImport.h"
 #include "NativeClientThread.h"
+#include "SoloPlayground621.h"
 #include "PreparedClient.generated.h"
 #include "PlatformAudit.h"
 #include "StartupPlatform.h"
@@ -254,6 +255,11 @@ static LONG CALLBACK NativeCrashRecord(EXCEPTION_POINTERS* data){static std::ato
 // Explicit native-loader experiment. It accepts no download URL, credentials,
 // arbitrary DLL path or user command line. The UI's existing mapper is unchanged.
 static Hollowwake::ClientLaunchIdentity gameIdentity;
+static std::atomic<bool> soloPlaygroundRequested{false};
+extern "C" __declspec(dllexport) int __cdecl HWConfigureSoloPlayground(int enabled){
+ if(enabled!=0&&enabled!=1)return E_INVALIDARG;
+ soloPlaygroundRequested=enabled!=0;return S_OK;
+}
 static HRESULT PrepareClientServiceConfig(bool verifiedHollowwakeLaunch=false){
  // The actual Windows game log names Saved/Config/WindowsClient/Engine.ini.
  // DataFiles maps that own-user FortniteGame subtree to this exact data root.
@@ -310,7 +316,8 @@ extern "C" __declspec(dllexport) int __cdecl HWAttemptPackagedClient(){
  try{
   if(!boundCoreWindow||!gamePanel){Log("NATIVE_LOAD_BLOCKED graphics window not bound");return E_UNEXPECTED;}
   static std::atomic<bool> attempted{false};if(attempted.exchange(true))return HRESULT_FROM_WIN32(ERROR_ALREADY_EXISTS);
-  Log("ATTEMPT_BEGIN runtime=0.6.26.0 native-packaged route");
+  const bool solo=soloPlaygroundRequested.exchange(false);
+  Log(std::string("ATTEMPT_BEGIN runtime=0.6.27.0 native-packaged route soloLocalTravel=")+(solo?"true":"false"));
   {auto slash=logName.find_last_of(L"/\\");if(slash!=std::wstring::npos){std::ofstream reset(logName.substr(0,slash+1)+L"native-imports-unresolved.txt",std::ios::trunc);}}
   auto trustedPackage=Hollowwake::VerifySignedHollowwakePackage(Log);if(FAILED(trustedPackage)){Log("NATIVE_LOAD_BLOCKED signed Hollowwake package verification failed HRESULT="+std::to_string((long)trustedPackage));return trustedPackage;}
   auto preflight=HWPreflightClient();if(FAILED(preflight))return preflight;
@@ -397,8 +404,12 @@ extern "C" __declspec(dllexport) int __cdecl HWAttemptPackagedClient(){
   if(!BindWinMainCommandImport(module,"api-ms-win-crt-runtime-l1-1-0.dll",reinterpret_cast<void*>(&Hollowwake::PackagedWinMainTail),kPreparedCompilerImports,kPreparedCompilerImportCount)){auto error=GetLastError();Log("NATIVE_STARTUP_FAILED _get_narrow_winmain_command_line binding Win32="+std::to_string(error));return HRESULT_FROM_WIN32(error);}
   Log("NATIVE_STARTUP_BOUND image-local WinMain command import; host CRT globals unchanged");
   auto entry=reinterpret_cast<int(__cdecl*)()>(GetProcAddress(module,"StartHollowwakeClient"));if(!entry){Log("NATIVE_LOAD_BLOCKED preserved client-entry export missing");return HRESULT_FROM_WIN32(ERROR_PROC_NOT_FOUND);}
+  if(solo){auto local=Windows::Storage::ApplicationData::Current->LocalFolder->Path;std::wstring gameLog=std::wstring(local->Data())+L"\\GameClean\\6.21\\FortniteGame\\Saved\\Logs\\FortniteGame.log";
+   auto prepared=PrepareSoloPlayground621(module,kPreparedOriginalImageBytes,queryImage,kPreparedCompilerImports,kPreparedCompilerImportCount,gameLog.c_str(),Log);
+   if(FAILED(prepared)){Log("SOLO621 PREPARE_FAILED HRESULT="+std::to_string(static_cast<unsigned long>(prepared)));return prepared;}
+  }
   auto queryExit=reinterpret_cast<NativeThreadExitCode>(Hollowwake::ResolveNativeSystemImport("kernel32.dll","GetExitCodeThread"));
-  int result=0;auto started=RunNativeClientThread(entry,static_cast<SIZE_T>(stackReserve),&result,Log,queryExit,NativeClientHandoff::ExportCallback);if(FAILED(started)){Log("NATIVE_THREAD_FAILED HRESULT="+std::to_string((unsigned long)started));return started;}return result;
+  int result=0;auto started=RunNativeClientThread(entry,static_cast<SIZE_T>(stackReserve),&result,Log,queryExit,NativeClientHandoff::ExportCallback,solo?ObserveSoloGameThread621:nullptr);StopSoloPlayground621();if(FAILED(started)){Log("NATIVE_THREAD_FAILED HRESULT="+std::to_string((unsigned long)started));return started;}return result;
  }catch(Platform::Exception^ e){Log("NATIVE_LOAD_EXCEPTION HRESULT="+std::to_string(e->HResult));return e->HResult;}
  catch(const std::exception& e){Log(std::string("NATIVE_LOAD_EXCEPTION ")+e.what());return E_FAIL;}
 }

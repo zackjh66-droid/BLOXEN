@@ -30,6 +30,10 @@ if($LASTEXITCODE){throw 'Section-preserving native loader fixture failed'}
 & cl.exe /nologo /std:c++17 /EHsc /MD /DWIN32_LEAN_AND_MEAN /DNOMINMAX (Join-Path $source 'tests\CrashLocationTest.cpp') kernel32.lib /Fe:"$OutputDirectory\CrashLocationTest.exe" 2>&1|Tee-Object (Join-Path $OutputDirectory 'crash-location-build.log')
 if($LASTEXITCODE){throw 'Crash location production metadata compilation failed'}
 & "$OutputDirectory\CrashLocationTest.exe" 2>&1|Tee-Object (Join-Path $OutputDirectory 'crash-location-test.log');if($LASTEXITCODE){throw 'Actual owned-code fault did not identify module/RVA and operation'}
+& cl.exe /nologo /std:c++17 /EHsc /MD /W4 (Join-Path $source 'tests\Engine621ReflectionTest.cpp') /Fe:"$OutputDirectory\Engine621ReflectionTest.exe" 2>&1|Tee-Object (Join-Path $OutputDirectory 'solo-reflection-build.log')
+if($LASTEXITCODE){throw 'Exact 6.21 reflection adapter fixture did not compile'}
+& "$OutputDirectory\Engine621ReflectionTest.exe" 2>&1|Tee-Object (Join-Path $OutputDirectory 'solo-reflection-test.log')
+if($LASTEXITCODE){throw 'Exact reflection and fresh-login scheduling fixture failed'}
 $native=Join-Path $source 'App';New-Item -ItemType Directory -Force $native|Out-Null
 Copy-Item (Join-Path $source 'Native\bin\x64\Release\HollowwakeClientRuntime.dll') $native
 & dumpbin.exe /nologo /imports (Join-Path $native 'HollowwakeClientRuntime.dll') 2>&1|Tee-Object (Join-Path $OutputDirectory 'launcher-native-imports.log')
@@ -152,7 +156,7 @@ if($PrivatePreparedDirectory){
  $codePaths=@($privatePlan.files|ForEach-Object {$_.packageRelativePath})+@($privatePlan.proxyDlls|ForEach-Object {$_.proxyDll})+@('HollowwakeClientRuntime.dll','HWAUD.dll','dsoal-aldrv.dll')+$extraCode
  $codeRecords=@(foreach($relative in $codePaths){$file=Get-Item (Join-Path (Join-Path $source 'App') $relative);@{path=$relative;bytes=$file.Length;sha256=(Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()}})
  @{schema=1;build='6.21-CL-4526925';providerVariant=$(if($PrivateMesaDirectory){'audio-mesa'}else{'audio'});files=$codeRecords}|ConvertTo-Json -Depth 5|Set-Content -Encoding UTF8 (Join-Path $source 'App\package-code-index.json')
- $privateManifest=Join-Path $source 'App\Package.appxmanifest';(Get-Content $privateManifest -Raw).Replace('Version="0.5.0.0"','Version="0.6.26.0"')|Set-Content -Encoding UTF8 $privateManifest
+ $privateManifest=Join-Path $source 'App\Package.appxmanifest';(Get-Content $privateManifest -Raw).Replace('Version="0.5.0.0"','Version="0.6.27.0"')|Set-Content -Encoding UTF8 $privateManifest
 }
 if($PrivateContentDirectory){
  python (Join-Path $source 'private-package\bundle_content.py') --prepared $PrivateContentDirectory --copy-to (Join-Path $source 'App') --manifest (Join-Path $source 'App\ContentPlan621.json')
