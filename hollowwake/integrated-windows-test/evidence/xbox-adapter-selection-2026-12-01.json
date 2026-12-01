@@ -1,0 +1,172 @@
+{
+  "source": "User-supplied original Xbox game log; private raw file retained locally",
+  "gameLogBytes": 69418,
+  "gameLogSha256": "ae9b5ecb907e889347fa4da26ad2a2fe90cea84b28dc685a49fd93b614fb9ecb",
+  "packageVersion": "0.6.26.0",
+  "clientBuild": "6.21-CL-4526925",
+  "originalClientCodeExecutedXbox": true,
+  "engineInitializationCompletedObserved": false,
+  "loadingScreenVerifiedXbox": false,
+  "lobbyVerifiedXbox": false,
+  "firstStoppingOperation": "original D3D11 adapter selection",
+  "originalError": "Failed to choose a D3D11 Adapter.",
+  "originalExitRequest": "FPlatformMisc::RequestExit(1)",
+  "adapter": {
+    "description": "SraKmd_arden",
+    "featureLevel": "11_0",
+    "vendorId": "0x1414",
+    "outputs": 1
+  },
+  "memory": {
+    "physicalGiB": 5.0,
+    "processPhysicalMB": 378.41,
+    "freePhysicalMB": 4840.01
+  },
+  "appTypeGameConfirmedByUser": true,
+  "tsfErrorFollowedBySlateAndAdapterEnumeration": true,
+  "missingInventoryBefore": {
+    "redirectedTotal": 843,
+    "redirectedMissing": 0,
+    "platformTotal": 838,
+    "platformMissing": 22,
+    "normalPlatformMissing": 0
+  },
+  "missingPlatformBindings": [
+    {
+      "name": "BluetoothApis.dll!BluetoothGATTGetCharacteristicValue",
+      "error": 126,
+      "normalImport": false,
+      "mainImage": false
+    },
+    {
+      "name": "BluetoothApis.dll!BluetoothGATTGetCharacteristics",
+      "error": 126,
+      "normalImport": false,
+      "mainImage": false
+    },
+    {
+      "name": "BluetoothApis.dll!BluetoothGATTGetDescriptors",
+      "error": 126,
+      "normalImport": false,
+      "mainImage": false
+    },
+    {
+      "name": "BluetoothApis.dll!BluetoothGATTGetServices",
+      "error": 126,
+      "normalImport": false,
+      "mainImage": false
+    },
+    {
+      "name": "BluetoothApis.dll!BluetoothGATTRegisterEvent",
+      "error": 126,
+      "normalImport": false,
+      "mainImage": false
+    },
+    {
+      "name": "BluetoothApis.dll!BluetoothGATTSetCharacteristicValue",
+      "error": 126,
+      "normalImport": false,
+      "mainImage": false
+    },
+    {
+      "name": "BluetoothApis.dll!BluetoothGATTSetDescriptorValue",
+      "error": 126,
+      "normalImport": false,
+      "mainImage": false
+    },
+    {
+      "name": "BluetoothApis.dll!BluetoothGATTUnregisterEvent",
+      "error": 126,
+      "normalImport": false,
+      "mainImage": false
+    },
+    {
+      "name": "NDFAPI.DLL!NdfCloseIncident",
+      "error": 126,
+      "normalImport": false,
+      "mainImage": false
+    },
+    {
+      "name": "NDFAPI.DLL!NdfCreateWebIncident",
+      "error": 126,
+      "normalImport": false,
+      "mainImage": false
+    },
+    {
+      "name": "NDFAPI.DLL!NdfExecuteDiagnosis",
+      "error": 126,
+      "normalImport": false,
+      "mainImage": false
+    },
+    {
+      "name": "bthprops.cpl!BluetoothEnableDiscovery",
+      "error": 126,
+      "normalImport": false,
+      "mainImage": false
+    },
+    {
+      "name": "bthprops.cpl!BluetoothEnableIncomingConnections",
+      "error": 126,
+      "normalImport": false,
+      "mainImage": false
+    },
+    {
+      "name": "bthprops.cpl!BluetoothFindDeviceClose",
+      "error": 126,
+      "normalImport": false,
+      "mainImage": false
+    },
+    {
+      "name": "bthprops.cpl!BluetoothFindFirstDevice",
+      "error": 126,
+      "normalImport": false,
+      "mainImage": false
+    },
+    {
+      "name": "bthprops.cpl!BluetoothFindFirstRadio",
+      "error": 126,
+      "normalImport": false,
+      "mainImage": false
+    },
+    {
+      "name": "bthprops.cpl!BluetoothFindNextDevice",
+      "error": 126,
+      "normalImport": false,
+      "mainImage": false
+    },
+    {
+      "name": "bthprops.cpl!BluetoothFindRadioClose",
+      "error": 126,
+      "normalImport": false,
+      "mainImage": false
+    },
+    {
+      "name": "bthprops.cpl!BluetoothGetRadioInfo",
+      "error": 126,
+      "normalImport": false,
+      "mainImage": false
+    },
+    {
+      "name": "bthprops.cpl!BluetoothIsConnectable",
+      "error": 126,
+      "normalImport": false,
+      "mainImage": false
+    },
+    {
+      "name": "bthprops.cpl!BluetoothSdpGetAttributeValue",
+      "error": 126,
+      "normalImport": false,
+      "mainImage": false
+    },
+    {
+      "name": "bthprops.cpl!BluetoothSdpGetContainerElementData",
+      "error": 126,
+      "normalImport": false,
+      "mainImage": false
+    }
+  ],
+  "candidateFix": "0.6.28 enables original -AllowSoftwareRendering for Windows.Xbox as well as desktop/server; original device/feature-level checks retained, no forced software driver",
+  "sameXboxInventoryAfter": null,
+  "candidateXboxAfterTested": false,
+  "matchmakingEnabled": false
+}
