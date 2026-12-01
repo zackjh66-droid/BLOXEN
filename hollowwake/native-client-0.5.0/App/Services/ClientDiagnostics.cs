@@ -12,7 +12,7 @@ namespace Hollowwake.Services {
   public static List<Dictionary<string,object>> GameOutcomes(){try{
    long ticks=Convert.ToInt64(ApplicationData.Current.LocalSettings.Values["DiagnosticGameLogStartedTicks"]??0L);if(ticks<=0)return new List<Dictionary<string,object>>();
    var relative=Path.Combine("GameClean","6.21","FortniteGame","Saved","Logs","FortniteGame.log");var path=Path.Combine(Root,relative);
-   if(!File.Exists(path)||(File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0||File.GetLastWriteTimeUtc(path).Ticks<ticks)return new List<Dictionary<string,object>>();
+   if(!File.Exists(path)||(File.GetAttributes(path)&System.IO.FileAttributes.ReparsePoint)!=0||File.GetLastWriteTimeUtc(path).Ticks<ticks)return new List<Dictionary<string,object>>();
    return DiagnosticSanitizer.GameEvents(Read(relative));
   }catch{return new List<Dictionary<string,object>>();}}
   static IJsonValue Value(object value){
