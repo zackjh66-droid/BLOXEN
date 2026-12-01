@@ -217,6 +217,7 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
   $verifiedData=$true
   @{scope='Actual fresh signed app, real normal account link, automatic authenticated transfer, production per-file SHA256 and independent WinRT file-open verification';build='6.21-CL-4526925';files=139;bytes=26449827840L;networkBytes=$result.actualAppNetworkBytes;initialSelectedDataFiles=0;wholeArchiveHashChecked=$false;operatorPrestageUsed=$false;xboxTested=$false}|ConvertTo-Json|Set-Content -Encoding UTF8 (Join-Path $OutputDirectory 'integrated-windows-data.json')
  }
+ if($ProbeLargeViewport){$result.largeDisplayAvailable=[HwIntegratedPresentation]::PrepareLargeTestDisplay()}
  Screenshot 'Windows-verified-data-before-real-launch' 
  # Debug attachment changes OS-visible process state. Normal integration runs
  # use no debugger; the narrow trace is explicit opt-in investigation only.
@@ -233,7 +234,7 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
  }
  $result.stage='invoke-actual-launch-button';SaveResult
  InvokeControl 'LaunchButton';$result.launchButtonInvoked=$true;$result.launchedAt=[DateTime]::UtcNow.ToString('o');SaveResult
- $menuIndex=0;$menuNextTick=18;$menuPending=$null;$largeResizeAttempted=$false;$menuPlan=if($ProbeLargeViewport){@(@{id='locker';x=0.555},@{id='item-shop';x=0.63})}else{@(@{id='locker';x=0.555},@{id='item-shop';x=0.63},@{id='battle-pass';x=0.31},@{id='challenges';x=0.403},@{id='career';x=0.705},@{id='lobby-return';x=0.23})}
+ $menuIndex=0;$menuNextTick=18;$menuPending=$null;$largeResizeAttempted=$false;$menuPlan=if($ProbeLargeViewport){@(@{id='item-shop';x=0.63},@{id='locker';x=0.555})}else{@(@{id='locker';x=0.555},@{id='item-shop';x=0.63},@{id='battle-pass';x=0.31},@{id='challenges';x=0.403},@{id='career';x=0.705},@{id='lobby-return';x=0.23})}
  $native=Join-Path $data 'native-launch.log';$observations=@();$deadline=[DateTime]::UtcNow.AddMinutes($(if($ProbeLargeViewport){7}else{5}));$tick=0
  do{
   Start-Sleep -Seconds 5;$tick++
@@ -281,12 +282,11 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
      if($menuPending){
       Screenshot ('Windows-actual-client-menu-'+$menuPending)
       if($ProbeLargeViewport-and $menuPending-eq 'locker'-and !$largeResizeAttempted){
-       $result.largeDisplayAvailable=[HwIntegratedPresentation]::PrepareLargeTestDisplay()
        $largeResizeAttempted=$true
        foreach($candidate in [Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Window))){
         if($candidate.Current.ProcessId-eq $applicationPid-and $candidate.Current.Name.Trim()-eq 'Fortnite'){$result.largeGameWindowResized=[HwIntegratedPresentation]::ResizeOwnedGame([IntPtr]$candidate.Current.NativeWindowHandle,[uint32]$applicationPid);break}
        }
-       if($result.largeGameWindowResized){$menuPending='locker-1280x960';$pauseMenu=$true}else{$menuPending=$null}
+       $menuPending='locker-resize-observed';$pauseMenu=$true
       }else{$menuPending=$null}
      }
      if(!$pauseMenu-and $menuIndex-lt $menuPlan.Count){

@@ -47,7 +47,7 @@ jobs:
       - name: Install exact existing signed626 client and Microsoft dependencies
         shell: powershell
         run: ./hollowwake/native-client-0.5.0/tests/Install-ReleasedClient621.ps1 -OutputDirectory artifacts/season6-presentation
-      - name: Compare original locker and classic shop after normal Battle Royale entry
+      - name: Capture original classic shop first, then compare locker viewport
         timeout-minutes: 60
         shell: powershell
         run: ./hollowwake/native-client-0.5.0/tests/Test-IntegratedWindowsClient.ps1 -OutputDirectory artifacts/season6-presentation/IntegratedWindows -PrivateInputLeasePath "$env:RUNNER_TEMP/hw-private-input-lease.json" -ProbeMenus -ProbeLargeViewport
