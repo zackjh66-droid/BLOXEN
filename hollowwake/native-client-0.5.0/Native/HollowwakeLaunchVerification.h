@@ -24,13 +24,13 @@ inline HRESULT VerifySignedHollowwakePackage(LaunchVerificationLog log){
   if(healthy||attempt==16||!(statusFlags&(4u|1024u))||(statusFlags&~(4u|16u|1024u)))break;
   std::this_thread::sleep_for(std::chrono::milliseconds(250));
  }
- if(!healthy){if(log)log("NATIVE_LOAD_BLOCKED OS package status is unusable flags="+std::to_string(statusFlags));AuditInstalledPackage(log);return HRESULT_FROM_WIN32(ERROR_INVALID_STATE);}
+ if(!healthy){if(log)log("NATIVE_LOAD_BLOCKED OS package status is unusable flags="+std::to_string(statusFlags));if(log)AuditInstalledPackage(log);return HRESULT_FROM_WIN32(ERROR_INVALID_STATE);}
  if(log)log("NATIVE_DIAGNOSTIC code=903");
  bool integrity=false;
  try{integrity=concurrency::create_task(package->VerifyContentIntegrityAsync()).get();}
- catch(Platform::Exception^ error){if(log)log("NATIVE_DIAGNOSTIC code=906 HRESULT="+std::to_string(static_cast<long>(error->HResult)));AuditInstalledPackage(log);return error->HResult;}
+ catch(Platform::Exception^ error){if(log)log("NATIVE_DIAGNOSTIC code=906 HRESULT="+std::to_string(static_cast<long>(error->HResult)));if(log)AuditInstalledPackage(log);return error->HResult;}
  if(log)log(std::string("NATIVE_DIAGNOSTIC code=")+(integrity?"904":"905"));
- if(!integrity){AuditInstalledPackage(log);return TRUST_E_BAD_DIGEST;}
+ if(!integrity){if(log)AuditInstalledPackage(log);return TRUST_E_BAD_DIGEST;}
  if(log)log("HOLLOWWAKE_PACKAGE_VERIFIED OS registered signed x64 package identity, status and content integrity; no unsigned/loose package accepted");
  return S_OK;
 }
