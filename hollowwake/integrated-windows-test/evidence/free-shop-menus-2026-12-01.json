@@ -1,0 +1,45 @@
+{
+  "run": 46598658440,
+  "artifact": 15463772800,
+  "artifactSha256": "40bb678f79a6b29ab0b1fcc959fedc7dae4ec196c72e91d27d401085515a1d5b",
+  "packageSha256": "b3937b934eef0ce29677ea4d9a12a9e16523ec5a339e92f0bbd73d0cc1a0e370",
+  "websiteVersion": 72,
+  "review": "Manual review of actual unchanged released Windows client captures; automated CI continues to require manual review",
+  "panels": {
+    "locker": {
+      "sha256": "4cfa548d65b9cf27ae8f8ee343f8636eb10126df66ce1424951508194388e661",
+      "bytes": 819665,
+      "originalPanelVisuallyConfirmed": true
+    },
+    "item-shop": {
+      "sha256": "d0337eb480cabd612ff3fbf95a5b330df3534da4930959b51f64d6a7e0581dc0",
+      "bytes": 792218,
+      "originalPanelVisuallyConfirmed": true
+    },
+    "battle-pass": {
+      "sha256": "21418da0b3d2a2f11bad06425c96fa71cb7e929f42f81a6dbf555bfa56f973e1",
+      "bytes": 700706,
+      "originalPanelVisuallyConfirmed": true
+    },
+    "challenges": {
+      "sha256": "f31be4f4070900611005a225635e5002f396b56ac7ea92149a8cc39a35014e5a",
+      "bytes": 677238,
+      "originalPanelVisuallyConfirmed": true
+    },
+    "career": {
+      "sha256": "4a879ff2446ccf14088b924f9972ae2da3c19a517bca9b2745d9e8a3e289d3c2",
+      "bytes": 754216,
+      "originalPanelVisuallyConfirmed": true
+    }
+  },
+  "freeClaimsPersistedThroughGameAPI": 4,
+  "nativeClaimButtonTested": false,
+  "nativeLockerShowsEquippedClaimedOutfit": "Cuddle Team Leader",
+  "nativeShopShowsAll4AsOwned": true,
+  "controllerStateFixturePassed": true,
+  "physicalXboxTested": false,
+  "matchmakingEnabled": false,
+  "gameplayOrBattlePassProgressionTested": false,
+  "careerSubpagesTested": false,
+  "humanFaceBlurConclusion": "800x600 and TAA confirmed; locker bear outfit preview is more detailed; no isolated human-face comparison or Xbox fidelity test performed"
+}
