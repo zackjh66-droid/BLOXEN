@@ -25,10 +25,12 @@ jobs:
         shell: pwsh
         run: |
           $vs=& "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
-          $dev=Join-Path $vs 'Common7\Tools\VsDevCmd.bat'
+          Import-Module (Join-Path $vs 'Common7\Tools\Microsoft.VisualStudio.DevShell.dll')
+          Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
           $fixture=Join-Path $env:RUNNER_TEMP 'HWControllerStateTest.exe'
-          $command='""'+$dev+'" -arch=x64 -host_arch=x64 && cl /nologo /std:c++17 /EHsc /MD /DWIN32_LEAN_AND_MEAN /DNOMINMAX hollowwake\native-client-0.5.0\tests\ControllerStateTest.cpp /Fe:"'+$fixture+'" && "'+$fixture+'""'
-          & cmd.exe /d /s /c $command
+          & cl.exe /nologo /std:c++17 /EHsc /MD /DWIN32_LEAN_AND_MEAN /DNOMINMAX hollowwake/native-client-0.5.0/tests/ControllerStateTest.cpp "/Fe:$fixture"
+          if($LASTEXITCODE){throw 'Production controller fixture did not compile'}
+          & $fixture
           if($LASTEXITCODE){throw 'Production controller fixture failed'}
       - name: Create one-run private input delivery key
         shell: pwsh
