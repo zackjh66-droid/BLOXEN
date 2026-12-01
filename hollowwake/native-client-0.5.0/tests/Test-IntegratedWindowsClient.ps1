@@ -165,7 +165,6 @@ public class HwIntegratedPresentation{
 }
 public class HwIntegratedActivation{public static uint Launch(string id){var m=(IHwIntegratedActivation)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("45BA127D-10A8-46EA-8AB7-56EA9078943C")));uint p;Marshal.ThrowExceptionForHR(m.ActivateApplication(id,"",0,out p));return p;}}
 '@
- if($ProbeLargeViewport){$result.largeDisplayAvailable=[HwIntegratedPresentation]::PrepareLargeTestDisplay()}
  if($ProbeMenus){$result.freeShopProtocol=Test-FreeShopClaims621 $origin $browser;SaveResult}
  if($ProbeStandaloneMap){
   # Isolated original UE configuration experiment, never a published Play mode.
@@ -234,7 +233,7 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
  }
  $result.stage='invoke-actual-launch-button';SaveResult
  InvokeControl 'LaunchButton';$result.launchButtonInvoked=$true;$result.launchedAt=[DateTime]::UtcNow.ToString('o');SaveResult
- $menuIndex=0;$menuNextTick=18;$menuPending=$null;$largeResizeAttempted=$false;$menuPlan=@(@{id='locker';x=0.555},@{id='item-shop';x=0.63},@{id='battle-pass';x=0.31},@{id='challenges';x=0.403},@{id='career';x=0.705},@{id='lobby-return';x=0.23})
+ $menuIndex=0;$menuNextTick=18;$menuPending=$null;$largeResizeAttempted=$false;$menuPlan=if($ProbeLargeViewport){@(@{id='locker';x=0.555},@{id='item-shop';x=0.63})}else{@(@{id='locker';x=0.555},@{id='item-shop';x=0.63},@{id='battle-pass';x=0.31},@{id='challenges';x=0.403},@{id='career';x=0.705},@{id='lobby-return';x=0.23})}
  $native=Join-Path $data 'native-launch.log';$observations=@();$deadline=[DateTime]::UtcNow.AddMinutes($(if($ProbeLargeViewport){7}else{5}));$tick=0
  do{
   Start-Sleep -Seconds 5;$tick++
@@ -281,7 +280,8 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
      $pauseMenu=$false
      if($menuPending){
       Screenshot ('Windows-actual-client-menu-'+$menuPending)
-      if($ProbeLargeViewport-and $menuPending-eq 'locker'-and !$largeResizeAttempted-and $result.largeDisplayAvailable){
+      if($ProbeLargeViewport-and $menuPending-eq 'locker'-and !$largeResizeAttempted){
+       $result.largeDisplayAvailable=[HwIntegratedPresentation]::PrepareLargeTestDisplay()
        $largeResizeAttempted=$true
        foreach($candidate in [Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Window))){
         if($candidate.Current.ProcessId-eq $applicationPid-and $candidate.Current.Name.Trim()-eq 'Fortnite'){$result.largeGameWindowResized=[HwIntegratedPresentation]::ResizeOwnedGame([IntPtr]$candidate.Current.NativeWindowHandle,[uint32]$applicationPid);break}
@@ -300,6 +300,7 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
        }
       }
      }
+     if($ProbeLargeViewport-and $menuIndex-ge $menuPlan.Count-and !$menuPending){$result.menuCaptureSequenceCompleted=$true;break}
      $menuNextTick=$tick+4
     }
     $loginFailure=Get-ClientLoginFailure $probe
