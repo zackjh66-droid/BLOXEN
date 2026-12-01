@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$OutputDirectory,[Parameter(Mandatory=$true)][string]$PrivateInputLeasePath,[switch]$AttachNativeTrace,[switch]$UseLauncherDownload,[switch]$ProbeMenus)
+param([Parameter(Mandatory=$true)][string]$OutputDirectory,[Parameter(Mandatory=$true)][string]$PrivateInputLeasePath,[switch]$AttachNativeTrace,[switch]$UseLauncherDownload,[switch]$ProbeMenus,[switch]$ProbeStandaloneMap)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'Get-ClientLoginFailure.ps1')
 . (Join-Path $PSScriptRoot 'Get-ClientFirstRunAction.ps1')
@@ -7,6 +7,7 @@ New-Item -ItemType Directory -Force $OutputDirectory|Out-Null
 $OutputDirectory=(Resolve-Path $OutputDirectory).Path
 $completedFirstRunActions=@{}
 $result=[ordered]@{stage='find-installed-package';windowsTest=$true;xboxTested=$false;launchButtonInvoked=$false;nativeThreadCreated=$false;engineInitializationObserved=$false;frontendMapLoadObserved=$false;originalLobbyObserved=$false;serverMenusVerified=$false;testAccount=$null;failure=$null}
+$standaloneConfigPath=$null;$standaloneConfigBefore=$null;$standaloneConfigExisted=$false
 $applicationPid=0;$processObserver=$null;$executionTrace=$null;$browser=$null;$data=$null;$gameData=$null;$verifiedData=$false;$attemptStarted=[DateTime]::UtcNow
 function SaveResult { $result|ConvertTo-Json -Depth 7|Set-Content -Encoding UTF8 (Join-Path $OutputDirectory 'integrated-windows-result.json') }
 function Invoke-IntegratedActivation([string]$AppId){
@@ -139,6 +140,18 @@ public class HwIntegratedPresentation{
 public class HwIntegratedActivation{public static uint Launch(string id){var m=(IHwIntegratedActivation)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("45BA127D-10A8-46EA-8AB7-56EA9078943C")));uint p;Marshal.ThrowExceptionForHR(m.ActivateApplication(id,"",0,out p));return p;}}
 '@
  if($ProbeMenus){$result.freeShopProtocol=Test-FreeShopClaims621 $origin $browser;SaveResult}
+ if($ProbeStandaloneMap){
+  # Isolated original UE configuration experiment, never a published Play mode.
+  # No listen URL, network driver, auth bypass or synthetic gameplay is added.
+  $standaloneConfigPath=Join-Path $data 'GameClean/6.21/FortniteGame/Saved/Config/WindowsClient/Engine.ini'
+  $standaloneConfigExisted=Test-Path -LiteralPath $standaloneConfigPath
+  if($standaloneConfigExisted){if((Get-Item -LiteralPath $standaloneConfigPath).Length-gt 1048576){throw 'Own test Engine.ini exceeds bound'};$standaloneConfigBefore=[IO.File]::ReadAllBytes($standaloneConfigPath)}
+  New-Item -ItemType Directory -Force (Split-Path $standaloneConfigPath)|Out-Null
+  $text=if($standaloneConfigExisted){[IO.File]::ReadAllText($standaloneConfigPath)}else{''}
+  $text+="`r`n[/Script/EngineSettings.GameMapsSettings]`r`nGameDefaultMap=/Game/Athena/Maps/Athena_Terrain.Athena_Terrain`r`nGlobalDefaultGameMode=/Game/Athena/Athena_GameMode.Athena_GameMode_C`r`n"
+  [IO.File]::WriteAllText($standaloneConfigPath,$text,[Text.UTF8Encoding]::new($false))
+  $result.standaloneProbe=@{method='Own test-account Saved Engine.ini GameMapsSettings; original engine configuration';map='/Game/Athena/Maps/Athena_Terrain';gameMode='/Game/Athena/Athena_GameMode.Athena_GameMode_C';externalServerStarted=$false;terrainLoadObserved=$false;playgroundVerified=$false}
+ }
  $result.stage='normal-app-activation-and-real-device-link';SaveResult
  $applicationPid=Invoke-IntegratedActivation ($package.PackageFamilyName+'!App');$processObserver=[Diagnostics.Process]::GetProcessById($applicationPid);$null=$processObserver.Handle;$deadline=[DateTime]::UtcNow.AddSeconds(90);$code=$null
  do{$e=Control 'CodeText';if($e){$candidate=$e.Current.Name.Replace(' ','').Replace('-','');if($candidate-match '^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$'){$code=$candidate;break}};if(!(Get-Process -Id $applicationPid -ErrorAction SilentlyContinue)){throw 'App exited before device approval'};Start-Sleep -Milliseconds 500}while([DateTime]::UtcNow-lt $deadline)
@@ -219,6 +232,7 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
     # Neither these markers nor thread creation asserts a visible lobby.
     if($probe-match 'LogInit: Display: Game Engine Initialized\.'){$result.engineInitializationObserved=$true}
     if($probe-match 'LogLoad: Took [0-9.]+ seconds to LoadMap\(/Game/Maps/Frontend\)'){$result.frontendMapLoadObserved=$true}
+    if($ProbeStandaloneMap-and $probe-match 'LogLoad: Took [0-9.]+ seconds to LoadMap\(/Game/Athena/Maps/Athena_Terrain'){$result.standaloneProbe.terrainLoadObserved=$true}
     $observedStates=[regex]::Matches($probe,'SetUIState\] states from: [A-Za-z0-9_]+ to ([A-Za-z0-9_]+)')
     if($observedStates.Count){$result.originalUIStateObserved=$observedStates[$observedStates.Count-1].Groups[1].Value}
 
@@ -350,6 +364,7 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
  if($browser-and $result.testAccount){try{$devices=Invoke-RestMethod -Uri ($origin+'/api/devices') -WebSession $browser -TimeoutSec 30;foreach($device in $devices.devices){$null=Post '/api/devices/revoke' @{id=$device.id}};$null=Post '/api/auth/sign-out' @{}}catch{Write-Host 'Temporary test-session cleanup could not complete; no credential was exported'}}
  if($applicationPid){Stop-Process -Id $applicationPid -Force -ErrorAction SilentlyContinue}
  if($executionTrace){if(!$executionTrace.WaitForExit(10000)){$result.traceFailure='Internal debugger did not exit after app cleanup';Stop-Process -Id $executionTrace.Id -Force -ErrorAction SilentlyContinue};$executionTrace.Dispose()}
+ if($standaloneConfigPath){try{if($standaloneConfigExisted){[IO.File]::WriteAllBytes($standaloneConfigPath,$standaloneConfigBefore)}else{Remove-Item -LiteralPath $standaloneConfigPath -ErrorAction SilentlyContinue};$result.standaloneProbe.originalConfigRestored=$true}catch{$result.standaloneProbe.originalConfigRestored=$false}}
  if($processObserver){$processObserver.Dispose()}
  SaveResult
 }
