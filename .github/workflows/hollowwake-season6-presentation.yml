@@ -20,7 +20,16 @@ jobs:
       - name: Validate actual-test PowerShell syntax
         shell: pwsh
         run: |
-          foreach($name in @('Install-ReleasedClient621.ps1','Test-IntegratedWindowsClient.ps1')){$tokens=$null;$errors=$null;$null=[Management.Automation.Language.Parser]::ParseFile((Join-Path 'hollowwake/native-client-0.5.0/tests' $name),[ref]$tokens,[ref]$errors);if($errors.Count){throw ($errors.Message-join '; ')}}
+          foreach($name in @('Install-ReleasedClient621.ps1','Test-IntegratedWindowsClient.ps1','Test-FreeShopClaims621.ps1')){$tokens=$null;$errors=$null;$null=[Management.Automation.Language.Parser]::ParseFile((Join-Path 'hollowwake/native-client-0.5.0/tests' $name),[ref]$tokens,[ref]$errors);if($errors.Count){throw ($errors.Message-join '; ')}}
+      - name: Check production controller translation and lifecycle
+        shell: pwsh
+        run: |
+          $vs=& "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          $dev=Join-Path $vs 'Common7\Tools\VsDevCmd.bat'
+          $fixture=Join-Path $env:RUNNER_TEMP 'HWControllerStateTest.exe'
+          $command='""'+$dev+'" -arch=x64 -host_arch=x64 && cl /nologo /std:c++17 /EHsc /MD /DWIN32_LEAN_AND_MEAN /DNOMINMAX hollowwake\native-client-0.5.0\tests\ControllerStateTest.cpp /Fe:"'+$fixture+'" && "'+$fixture+'""'
+          & cmd.exe /d /s /c $command
+          if($LASTEXITCODE){throw 'Production controller fixture failed'}
       - name: Create one-run private input delivery key
         shell: pwsh
         run: ./hollowwake/native-client-0.5.0/tests/WindowsInputKey.ps1 -Directory "$env:RUNNER_TEMP/HollowwakeInputPublicKey"
@@ -39,7 +48,7 @@ jobs:
       - name: Run original released client with complete verified data and a real linked account
         timeout-minutes: 60
         shell: powershell
-        run: ./hollowwake/native-client-0.5.0/tests/Test-IntegratedWindowsClient.ps1 -OutputDirectory artifacts/season6-presentation/IntegratedWindows -PrivateInputLeasePath "$env:RUNNER_TEMP/hw-private-input-lease.json"
+        run: ./hollowwake/native-client-0.5.0/tests/Test-IntegratedWindowsClient.ps1 -OutputDirectory artifacts/season6-presentation/IntegratedWindows -PrivateInputLeasePath "$env:RUNNER_TEMP/hw-private-input-lease.json" -ProbeMenus
       - name: Preserve actual screens and sanitized logs; never upload game files or raw dumps
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

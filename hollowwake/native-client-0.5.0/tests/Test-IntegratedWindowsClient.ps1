@@ -1,7 +1,8 @@
-param([Parameter(Mandatory=$true)][string]$OutputDirectory,[Parameter(Mandatory=$true)][string]$PrivateInputLeasePath,[switch]$AttachNativeTrace,[switch]$UseLauncherDownload)
+param([Parameter(Mandatory=$true)][string]$OutputDirectory,[Parameter(Mandatory=$true)][string]$PrivateInputLeasePath,[switch]$AttachNativeTrace,[switch]$UseLauncherDownload,[switch]$ProbeMenus)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'Get-ClientLoginFailure.ps1')
 . (Join-Path $PSScriptRoot 'Get-ClientFirstRunAction.ps1')
+. (Join-Path $PSScriptRoot 'Test-FreeShopClaims621.ps1')
 New-Item -ItemType Directory -Force $OutputDirectory|Out-Null
 $OutputDirectory=(Resolve-Path $OutputDirectory).Path
 $completedFirstRunActions=@{}
@@ -137,6 +138,7 @@ public class HwIntegratedPresentation{
 }
 public class HwIntegratedActivation{public static uint Launch(string id){var m=(IHwIntegratedActivation)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("45BA127D-10A8-46EA-8AB7-56EA9078943C")));uint p;Marshal.ThrowExceptionForHR(m.ActivateApplication(id,"",0,out p));return p;}}
 '@
+ if($ProbeMenus){$result.freeShopProtocol=Test-FreeShopClaims621 $origin $browser;SaveResult}
  $result.stage='normal-app-activation-and-real-device-link';SaveResult
  $applicationPid=Invoke-IntegratedActivation ($package.PackageFamilyName+'!App');$processObserver=[Diagnostics.Process]::GetProcessById($applicationPid);$null=$processObserver.Handle;$deadline=[DateTime]::UtcNow.AddSeconds(90);$code=$null
  do{$e=Control 'CodeText';if($e){$candidate=$e.Current.Name.Replace(' ','').Replace('-','');if($candidate-match '^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$'){$code=$candidate;break}};if(!(Get-Process -Id $applicationPid -ErrorAction SilentlyContinue)){throw 'App exited before device approval'};Start-Sleep -Milliseconds 500}while([DateTime]::UtcNow-lt $deadline)
@@ -192,6 +194,7 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
  }
  $result.stage='invoke-actual-launch-button';SaveResult
  InvokeControl 'LaunchButton';$result.launchButtonInvoked=$true;$result.launchedAt=[DateTime]::UtcNow.ToString('o');SaveResult
+ $menuIndex=0;$menuNextTick=18;$menuPending=$null;$menuPlan=@(@{id='locker';x=0.555},@{id='item-shop';x=0.63},@{id='battle-pass';x=0.31},@{id='challenges';x=0.403},@{id='career';x=0.705},@{id='lobby-return';x=0.23})
  $native=Join-Path $data 'native-launch.log';$observations=@();$deadline=[DateTime]::UtcNow.AddMinutes(5);$tick=0
  do{
   Start-Sleep -Seconds 5;$tick++
@@ -232,6 +235,21 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
        break
       }
      }
+    }
+    if($ProbeMenus-and $result.originalUIStateObserved-eq 'FrontEnd'-and $tick-ge $menuNextTick){
+     if($menuPending){Screenshot ('Windows-actual-client-menu-'+$menuPending);$menuPending=$null}
+     if($menuIndex-lt $menuPlan.Count){
+      $menu=$menuPlan[$menuIndex]
+      Screenshot ('Windows-actual-client-before-menu-'+$menu.id)
+      foreach($window in [Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Window))){
+       if($window.Current.ProcessId-eq $applicationPid-and $window.Current.Name.Trim()-eq 'Fortnite'){
+        $sent=[HwIntegratedPresentation]::ClickOriginalWindow([IntPtr]$window.Current.NativeWindowHandle,[uint32]$applicationPid,$menu.x,0.0633)
+        if(!$result.menuInputs){$result.menuInputs=@()};$result.menuInputs+=@{tab=$menu.id;inputDelivered=$sent;panelVerified=$false;time=[DateTime]::UtcNow.ToString('o')}
+        if($sent){$menuPending=$menu.id;$menuIndex++};break
+       }
+      }
+     }
+     $menuNextTick=$tick+4
     }
     $loginFailure=Get-ClientLoginFailure $probe
     if($loginFailure){foreach($key in $loginFailure.Keys){$result[$key]=$loginFailure[$key]};Screenshot ('Windows-actual-client-login-failed-'+$tick);break}
