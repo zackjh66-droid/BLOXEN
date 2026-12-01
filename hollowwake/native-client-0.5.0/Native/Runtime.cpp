@@ -12,6 +12,7 @@
 // Original bounded loading stages for the exact inspected 6.21 main executable.
 // Guest execution is explicit; unsupported paths terminate with a named log.
 #include <windows.h>
+#include <intrin.h>
 #include <fileapifromapp.h>
 #include <bcrypt.h>
 #include <roerrorapi.h>
@@ -81,7 +82,11 @@ static void PrivateFileFailure(const wchar_t* path,DWORD error){
  for(const auto& value:records)output<<value;output.flush();
 }
 static ClientCryptoEnvironment cryptoEnvironment;static std::atomic<bool> cryptoDefaultObserved{false};
-static char* __cdecl ClientCryptoGetenv(const char* name){auto value=cryptoEnvironment.Lookup(name);if(value==ClientCryptoEnvironment::DefaultMask()&&!cryptoDefaultObserved.exchange(true))Log("NATIVE_CRYPTO_CPU_POLICY original OpenSSL getenv request observed; configured legacy CPU-dispatch fallback; hashing and signature verification remain original");return value;}
+static std::atomic<DWORD> originalClientThread{0};
+static void ObserveOriginalClientImport(void*);
+static void ObserveOriginalClientThread(DWORD thread){originalClientThread=thread;ObserveSoloGameThread621(thread);}
+static __declspec(noinline) char* __cdecl ClientCryptoGetenv(const char* name){ObserveOriginalClientImport(_ReturnAddress());auto value=cryptoEnvironment.Lookup(name);if(value==ClientCryptoEnvironment::DefaultMask()&&!cryptoDefaultObserved.exchange(true))Log("NATIVE_CRYPTO_CPU_POLICY original OpenSSL getenv request observed; configured legacy CPU-dispatch fallback; hashing and signature verification remain original");return value;}
+static void RecordClientMemory(unsigned stage){try{Log("NATIVE_MEMORY bytes="+std::to_string(Windows::System::MemoryManager::AppMemoryUsage)+" total="+std::to_string(Windows::System::MemoryManager::AppMemoryUsageLimit)+" code="+std::to_string(stage));}catch(Platform::Exception^ e){try{Log("NATIVE_MEMORY HRESULT="+std::to_string(static_cast<unsigned long>(e->HResult))+" code="+std::to_string(stage));}catch(...){}}catch(...){}}
 static std::atomic<bool> testingGraphics{false};static std::atomic<unsigned> compositionSerial{0};
 unsigned ReadCompositionAttachmentSerial(){return compositionSerial.load();}
 bool SetOwnedGraphicsProbe(bool value){return testingGraphics.exchange(value);}
@@ -250,6 +255,14 @@ static Hollowwake::CrashModuleFilename crashFilename=nullptr;
 static Hollowwake::CrashReadMemory crashRead=nullptr;
 static Hollowwake::CrashQueryMemory crashQuery=nullptr;
 static HMODULE crashClientImage=nullptr;
+static void ObserveOriginalClientImport(void* returnAddress){
+ static std::atomic<bool> observed{false};auto address=reinterpret_cast<ULONG_PTR>(returnAddress),base=reinterpret_cast<ULONG_PTR>(crashClientImage);
+ if(!base||address<base||address-base>=kPreparedOriginalImageBytes||GetCurrentThreadId()!=originalClientThread.load()||observed.exchange(true))return;
+ // Hook is installed after original DLL initialization and only in the main
+ // image. A measured caller on its actual entry thread proves client code
+ // executed; thread creation alone does not. No argument/value is recorded.
+ Log("NATIVE_ENTRY original client import observed; thread="+std::to_string(GetCurrentThreadId())+" caller=Fortnite621.imports.private.dll RVA="+std::to_string(address-base));
+}
 static LONG CALLBACK NativeCrashRecord(EXCEPTION_POINTERS* data){static std::atomic_flag writing=ATOMIC_FLAG_INIT;if(!data||!data->ExceptionRecord)return EXCEPTION_CONTINUE_SEARCH;auto code=data->ExceptionRecord->ExceptionCode;if(code!=0xC0000005&&code!=0xC000001D&&code!=0xC00000FD&&code!=1&&code!=0xe06d7363)return EXCEPTION_CONTINUE_SEARCH;static std::atomic<unsigned> cppRecords{0};if(code==0xe06d7363&&cppRecords.fetch_add(1)>=128)return EXCEPTION_CONTINUE_SEARCH;if(!writing.test_and_set()){try{auto description=Hollowwake::DescribeCrash(*data->ExceptionRecord,crashLookup,crashFilename);if(code==1)description.replace(0,12,"NATIVE_CLIENT_EXCEPTION");if(code==0xe06d7363)description.replace(0,12,"NATIVE_CPP_THROW");Log(description+"; exception continues to OS"+Hollowwake::DescribeCppExceptionType(*data->ExceptionRecord,crashLookup,crashFilename,crashRead,crashQuery)+Hollowwake::DescribeCrashStackCandidates(data->ContextRecord,crashLookup,crashFilename,crashRead,crashQuery)+Hollowwake::DescribeCrashControlTransfer(data->ContextRecord,crashLookup,crashFilename,crashRead,crashQuery)+Hollowwake::DescribeClientTransferFailure(data,crashClientImage,kPreparedOriginalImageBytes,crashLookup,crashFilename,crashRead));}catch(...){}writing.clear();}return EXCEPTION_CONTINUE_SEARCH;}
 
 // Explicit native-loader experiment. It accepts no download URL, credentials,
@@ -317,7 +330,7 @@ extern "C" __declspec(dllexport) int __cdecl HWAttemptPackagedClient(){
   if(!boundCoreWindow||!gamePanel){Log("NATIVE_LOAD_BLOCKED graphics window not bound");return E_UNEXPECTED;}
   static std::atomic<bool> attempted{false};if(attempted.exchange(true))return HRESULT_FROM_WIN32(ERROR_ALREADY_EXISTS);
   const bool solo=soloPlaygroundRequested.exchange(false);
-  Log(std::string("ATTEMPT_BEGIN runtime=0.6.27.0 native-packaged route soloLocalTravel=")+(solo?"true":"false"));
+  Log(std::string("ATTEMPT_BEGIN runtime=0.6.28.0 native-packaged route soloLocalTravel=")+(solo?"true":"false"));
   {auto slash=logName.find_last_of(L"/\\");if(slash!=std::wstring::npos){std::ofstream reset(logName.substr(0,slash+1)+L"native-imports-unresolved.txt",std::ios::trunc);}}
   auto trustedPackage=Hollowwake::VerifySignedHollowwakePackage(Log);if(FAILED(trustedPackage)){Log("NATIVE_LOAD_BLOCKED signed Hollowwake package verification failed HRESULT="+std::to_string((long)trustedPackage));return trustedPackage;}
   auto preflight=HWPreflightClient();if(FAILED(preflight))return preflight;
@@ -355,7 +368,13 @@ extern "C" __declspec(dllexport) int __cdecl HWAttemptPackagedClient(){
   UINT launchWidth=0,launchHeight=0;auto sizeResult=HWReadViewport(&launchWidth,&launchHeight);if(FAILED(sizeResult))return sizeResult;
   std::wstring launchCommand=L"FortniteClient-Win64-Shipping.exe -windowed -d3d11 -ResX="+std::to_wstring(launchWidth)+L" -ResY="+std::to_wstring(launchHeight);
   auto deviceFamily=Windows::System::Profile::AnalyticsInfo::VersionInfo->DeviceFamily;
-  if(std::wstring(deviceFamily->Data())==L"Windows.Desktop"||std::wstring(deviceFamily->Data())==L"Windows.Server"){launchCommand+=L" -AllowSoftwareRendering";Log("NATIVE_STARTUP Windows desktop/server permits the original engine software-adapter option; actual feature-level checks and hardware preference retained");}
+  if(std::wstring(deviceFamily->Data())==L"Windows.Desktop"||std::wstring(deviceFamily->Data())==L"Windows.Server"||std::wstring(deviceFamily->Data())==L"Windows.Xbox"){
+   // Xbox's real SraKmd_arden adapter reports Microsoft vendor0x1414. The
+   // original 6.21 selection code rejects that vendor without this original
+   // command-line option, even when it exposes feature level11_0 and an output.
+   // This permits consideration; it does not force WARP or invent capabilities.
+   launchCommand+=L" -AllowSoftwareRendering";Log("NATIVE_STARTUP desktop/server/Xbox permits original Microsoft-vendor adapter selection; real adapter, feature-level, device creation and presentation checks retained; no forced software driver");
+  }
   std::wstring gameLogin,proofCode,proofAccount;struct WipeLaunchProof{std::wstring& code;~WipeLaunchProof(){if(!code.empty())SecureZeroMemory(&code[0],code.size()*sizeof(wchar_t));}} wipeProof{proofCode};if(!gameIdentity.Consume(GetTickCount64(),gameLogin,&proofCode,&proofAccount)){Log("NATIVE_LOAD_BLOCKED a fresh linked-account launch ticket is required");return E_ACCESSDENIED;}launchCommand+=gameLogin;
   if(!Hollowwake::ConfigurePackagedNamespace(L"Fortnite621.imports.private.dll",launchCommand.c_str())){Log("NATIVE_LOAD_BLOCKED namespace configuration refused");return E_UNEXPECTED;}
   Log("NATIVE_STARTUP windowed D3D11 requested at actual virtual viewport; one-time game exchange ticket configured; no project session supplied");
@@ -409,7 +428,8 @@ extern "C" __declspec(dllexport) int __cdecl HWAttemptPackagedClient(){
    if(FAILED(prepared)){Log("SOLO621 PREPARE_FAILED HRESULT="+std::to_string(static_cast<unsigned long>(prepared)));return prepared;}
   }
   auto queryExit=reinterpret_cast<NativeThreadExitCode>(Hollowwake::ResolveNativeSystemImport("kernel32.dll","GetExitCodeThread"));
-  int result=0;auto started=RunNativeClientThread(entry,static_cast<SIZE_T>(stackReserve),&result,Log,queryExit,NativeClientHandoff::ExportCallback,solo?ObserveSoloGameThread621:nullptr);StopSoloPlayground621();if(FAILED(started)){Log("NATIVE_THREAD_FAILED HRESULT="+std::to_string((unsigned long)started));return started;}return result;
+  RecordClientMemory(1);
+  int result=0;auto started=RunNativeClientThread(entry,static_cast<SIZE_T>(stackReserve),&result,Log,queryExit,NativeClientHandoff::ExportCallback,ObserveOriginalClientThread);StopSoloPlayground621();if(FAILED(started)){Log("NATIVE_THREAD_FAILED HRESULT="+std::to_string((unsigned long)started));return started;}return result;
  }catch(Platform::Exception^ e){Log("NATIVE_LOAD_EXCEPTION HRESULT="+std::to_string(e->HResult));return e->HResult;}
  catch(const std::exception& e){Log(std::string("NATIVE_LOAD_EXCEPTION ")+e.what());return E_FAIL;}
 }

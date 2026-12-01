@@ -42,10 +42,10 @@ using Register=ATOM(WINAPI*)(const NativeClass*);using Create=HWND(WINAPI*)(DWOR
 HWND WINAPI CreateClientWindow(DWORD ex,LPCWSTR cls,LPCWSTR title,DWORD style,int x,int y,int w,int h,HWND parent,HMENU menu,HINSTANCE instance,LPVOID args){
  auto create=UserApi<Create>("CreateWindowExW");auto set=UserApi<BOOL(WINAPI*)(HWND,LPCWSTR,HANDLE)>("SetPropW");auto destroy=UserApi<BOOL(WINAPI*)(HWND)>("DestroyWindow");
  if(!create){MissingWindowApi("USER32.dll!CreateWindowExW");return nullptr;}if(!set){MissingWindowApi("USER32.dll!SetPropW");return nullptr;}if(!destroy){MissingWindowApi("USER32.dll!DestroyWindow");return nullptr;}
- auto window=create(ex,cls,title,style,x,y,w,h,parent,menu,instance,args);if(!window)return nullptr;
+ auto window=create(ex,cls,title,style,x,y,w,h,parent,menu,instance,args);if(!window){auto error=GetLastError();if(auto log=windowLogger.load())log("USER32.dll!CreateWindowExW",error);SetLastError(error);return nullptr;}
  // The OS removes window properties when the actual HWND is destroyed. A
  // recycled HWND cannot inherit the previous client's composition ownership.
- if(!set(window,surfaceProperty,(HANDLE)&surfaceIdentity)){auto error=GetLastError();destroy(window);SetLastError(error);return nullptr;}return window;
+ if(!set(window,surfaceProperty,(HANDLE)&surfaceIdentity)){auto error=GetLastError();destroy(window);if(auto log=windowLogger.load())log("USER32.dll!SetPropW",error);SetLastError(error);return nullptr;}return window;
 }
 using Default=LRESULT(WINAPI*)(HWND,UINT,WPARAM,LPARAM);using Begin=HDC(WINAPI*)(HWND,NativePaint*);using End=BOOL(WINAPI*)(HWND,const NativePaint*);
 using GetDc=HDC(WINAPI*)(HWND);using ReleaseDc=int(WINAPI*)(HWND,HDC);using Is=BOOL(WINAPI*)(HWND);using Invalidate=BOOL(WINAPI*)(HWND,const RECT*,BOOL);

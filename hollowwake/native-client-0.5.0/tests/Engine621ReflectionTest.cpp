@@ -9,6 +9,12 @@ struct Fixture {
  std::map<Address,std::vector<unsigned char>> regions;
  static constexpr Address base=0x100000000,root=0x200000000,namesChunk=root+0x1000,objectsChunk=root+0x3000,objectTable=root+0x4000,vtable=root+0x5000;
  Reader reader{this,Copy};
+ unsigned nameCopies=0;
+ static bool NameCopy(void* context,Address entry,bool wide,std::string& out){
+  auto& f=*static_cast<Fixture*>(context);++f.nameCopies;out.clear();
+  for(unsigned i=0;i<1024;++i){std::uint16_t ch=0;if(wide){if(!f.reader.Get(entry+0x10+i*2,ch))return false;}else{unsigned char byte=0;if(!f.reader.Get(entry+0x10+i,byte))return false;ch=byte;}if(!ch)return true;if(ch>127)return false;out.push_back(static_cast<char>(ch));}return false;
+ }
+ static bool RefuseName(void*,Address,bool,std::string&){return false;}
  static bool Copy(void* context,Address address,void* out,std::size_t n){auto& regions=static_cast<Fixture*>(context)->regions;auto it=regions.upper_bound(address);if(it==regions.begin())return false;--it;auto delta=address-it->first;if(delta>it->second.size()||n>it->second.size()-delta)return false;std::memcpy(out,it->second.data()+delta,n);return true;}
  void Region(Address at,std::size_t size){regions[at].resize(size);}
  template<class T>void Put(Address at,T value){auto it=regions.upper_bound(at);Require(it!=regions.begin(),"fixture region absent");--it;auto delta=at-it->first;Require(delta<=it->second.size()&&sizeof(value)<=it->second.size()-delta,"fixture write overflow");std::memcpy(it->second.data()+delta,&value,sizeof(value));}
@@ -36,13 +42,16 @@ struct Fixture {
  }
 };
 int main(){try{
- std::string why;Fixture f;Reflection reflection(f.reader,Fixture::base);Require(reflection.Initialize(why),why.c_str());Address cdo=0,fn=0,world=0,event=0;
+ std::string why;Fixture f;Reflection reflection(f.reader,Fixture::base,Fixture::NameCopy);Require(reflection.Initialize(why),why.c_str());Address cdo=0,fn=0,world=0,event=0;
  Require(reflection.FindConsoleObjects(cdo,fn,why),why.c_str());Require(cdo==f.Object(0)&&fn==f.Object(3),"wrong actual objects");Require(reflection.ConsoleParameters(fn,why),why.c_str());Require(reflection.FrontendWorld(world,why),why.c_str());Require(reflection.ProcessEvent(cdo,0x6317000,event,why),why.c_str());Require(event==Fixture::base+Profile::ProcessEvent,"wrong event");
+ Reflection withCopy(f.reader,Fixture::base,Fixture::NameCopy);Require(withCopy.Initialize(why)&&withCopy.FindConsoleObjects(cdo,fn,why)&&f.nameCopies>0,"name-copy API callback not used");
+ Reflection refusingCopy(f.reader,Fixture::base,Fixture::RefuseName);Require(!refusingCopy.Initialize(why),"failed original name copy incorrectly fell back to encoded bytes");
  f.Put<int>(f.Object(8)+0x44,9);Require(!reflection.ConsoleParameters(fn,why),"bad parameter offset accepted");f.Put<int>(f.Object(8)+0x44,8);
  f.Put<Address>(f.Object(9)+0x28,f.Object(7));Require(!reflection.ConsoleParameters(fn,why),"cyclic properties accepted");f.Put<Address>(f.Object(9)+0x28,0);
  f.Put<unsigned>(fn+0x88,0);Require(!reflection.ConsoleParameters(fn,why),"non-native function accepted");f.Put<unsigned>(fn+0x88,0x2400);
  f.Put<unsigned char>(fn+0x8c,4);Require(!reflection.ConsoleParameters(fn,why),"wrong parameter count accepted");f.Put<unsigned char>(fn+0x8c,3);
  f.Put<Address>(Fixture::vtable+63*8,event);Require(!reflection.ProcessEvent(cdo,0x6317000,event,why),"ambiguous vtable accepted");f.Put<Address>(Fixture::vtable+63*8,Fixture::base+0x1000);
+ f.Put<Address>(Fixture::vtable+100*8,Fixture::base+Profile::ProcessEvent);Require(reflection.ProcessEvent(cdo,0x6317000,event,why),"adjacent class vtable wrongly treated as this class");
  f.Put<int>(f.Object(5)+0x18,0);Require(!reflection.FrontendWorld(world,why),"non-frontend accepted");f.Put<int>(f.Object(5)+0x18,6);
  f.Put<unsigned char>(Fixture::base+Profile::ObjectReference,0x49);Require(!reflection.Initialize(why),"different image accepted");
  char value=0;Require(!f.reader.Bytes(~Address(0)-1,&value,3)&&!f.reader.Bytes(0,&value,1)&&!f.reader.Bytes(Fixture::base,nullptr,1),"invalid reads accepted");

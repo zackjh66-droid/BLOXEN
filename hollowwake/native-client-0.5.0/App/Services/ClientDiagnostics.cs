@@ -5,10 +5,16 @@ namespace Hollowwake.Services {
   static string Root{get{return ApplicationData.Current.LocalFolder.Path;}}
   static string Pending{get{return Path.Combine(Root,"PendingDiagnostics");}}
   public static string Version(){var v=Windows.ApplicationModel.Package.Current.Id.Version;return v.Major+"."+v.Minor+"."+v.Build+"."+v.Revision;}
-  public static void BeginAttempt(){try{ApplicationData.Current.LocalSettings.Values["DiagnosticAttempt"]=Guid.NewGuid().ToString("N");var native=Path.Combine(Root,"native-launch.log");ApplicationData.Current.LocalSettings.Values["DiagnosticOffset"]=File.Exists(native)?new FileInfo(native).Length:0L;var managed=Path.Combine(Root,"managed-launch.log");ApplicationData.Current.LocalSettings.Values["DiagnosticManagedOffset"]=File.Exists(managed)?new FileInfo(managed).Length:0L;}catch{}}
+  public static void BeginAttempt(){try{ApplicationData.Current.LocalSettings.Values["DiagnosticGameLogStartedTicks"]=DateTime.UtcNow.Ticks;ApplicationData.Current.LocalSettings.Values["DiagnosticAttempt"]=Guid.NewGuid().ToString("N");var native=Path.Combine(Root,"native-launch.log");ApplicationData.Current.LocalSettings.Values["DiagnosticOffset"]=File.Exists(native)?new FileInfo(native).Length:0L;var managed=Path.Combine(Root,"managed-launch.log");ApplicationData.Current.LocalSettings.Values["DiagnosticManagedOffset"]=File.Exists(managed)?new FileInfo(managed).Length:0L;}catch{}}
   public static void MarkEntryPending(){try{File.WriteAllText(Path.Combine(Root,"client-entry.pending"),"A native launch was requested; completion has not been recorded.");}catch{}}
   public static void CompleteAttempt(){try{var path=Path.Combine(Root,"client-entry.pending");if(File.Exists(path))File.Delete(path);}catch{}}
   static string Read(string name,long offset=0){try{var path=Path.Combine(Root,name);if(!File.Exists(path))return "";using(var file=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite)){if(offset<0||offset>file.Length)offset=0;file.Position=Math.Max(offset,file.Length-1048576);using(var reader=new StreamReader(file,Encoding.UTF8))return reader.ReadToEnd();}}catch{return "";}}
+  public static List<Dictionary<string,object>> GameOutcomes(){try{
+   long ticks=Convert.ToInt64(ApplicationData.Current.LocalSettings.Values["DiagnosticGameLogStartedTicks"]??0L);if(ticks<=0)return new List<Dictionary<string,object>>();
+   var relative=Path.Combine("GameClean","6.21","FortniteGame","Saved","Logs","FortniteGame.log");var path=Path.Combine(Root,relative);
+   if(!File.Exists(path)||(File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0||File.GetLastWriteTimeUtc(path).Ticks<ticks)return new List<Dictionary<string,object>>();
+   return DiagnosticSanitizer.GameEvents(Read(relative));
+  }catch{return new List<Dictionary<string,object>>();}}
   static IJsonValue Value(object value){
    if(value is string)return JsonValue.CreateStringValue((string)value);if(value is bool)return JsonValue.CreateBooleanValue((bool)value);if(value is int)return JsonValue.CreateNumberValue((int)value);
    var dictionary=value as Dictionary<string,object>;if(dictionary!=null){var d=new JsonObject();foreach(var e in dictionary)d[e.Key]=Value(e.Value);return d;}
@@ -19,6 +25,7 @@ namespace Hollowwake.Services {
    long offset=0;try{offset=Convert.ToInt64(ApplicationData.Current.LocalSettings.Values["DiagnosticOffset"]??0L);}catch{}
    long managedOffset=0;try{managedOffset=Convert.ToInt64(ApplicationData.Current.LocalSettings.Values["DiagnosticManagedOffset"]??0L);}catch{}
    var native=Read("native-launch.log",offset);bool incompleteVerification=File.Exists(Path.Combine(Root,"content-verification.pending"));int omitted;var events=DiagnosticSanitizer.Events(native+"\n"+Read("managed-launch.log",managedOffset)+"\nNATIVE_STARTUP "+Read("runtime-policy.txt")+ "\n" + Read("content-data-audit.txt") + "\n" + Read("content-code-audit.txt") + "\n" + Read("content-space-audit.txt")+(incompleteVerification?"\nCONTENT_DATA_PENDING total=139":""),out omitted);
+   events.AddRange(GameOutcomes());
    var missing=new List<Dictionary<string,object>>();var names=new HashSet<string>(StringComparer.OrdinalIgnoreCase);int redirected=0,platformMissing=0,platformTotal=0;
    foreach(var row in Read("native-imports-unresolved.txt").Split(new[]{'\n'},StringSplitOptions.RemoveEmptyEntries)){var n=row.Trim();if(DiagnosticSanitizer.Binding(n)&&names.Add("redirected:"+n)){missing.Add(new Dictionary<string,object>{{"name",n},{"source","redirected"},{"error",127},{"normal",true},{"main",false}});redirected++;}}
    JsonObject platform;if(JsonObject.TryParse(Read("native-platform-imports.json"),out platform))try{

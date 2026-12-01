@@ -374,7 +374,9 @@ namespace Hollowwake
                 if(line.StartsWith("NATIVE_")||line.StartsWith("ATTEMPT_BEGIN")||line.StartsWith("HASH ")||line.StartsWith("IMPORT ")||line.StartsWith("PROTECT ")||line.StartsWith("UNWIND ")||line.StartsWith("DEPENDENCY ")||line.StartsWith("EXECUTE "))phases.Add(line);
             }
             string summary="CLIENT FAILURE SUMMARY — package "+ClientDiagnostics.Version()+"\n";
-            if(important.Count>0)summary+=important[important.Count-1];
+            var gameFailure=DiagnosticSanitizer.GameFailureText(ClientDiagnostics.GameOutcomes());
+            if(gameFailure!=null)summary+=gameFailure;
+            else if(important.Count>0)summary+=important[important.Count-1];
             else{
                 summary+=loadBusy?"The latest client attempt is still in progress.":"The latest attempt has not recorded a named failure.";
                 var previous=new System.Collections.Generic.List<string>();
