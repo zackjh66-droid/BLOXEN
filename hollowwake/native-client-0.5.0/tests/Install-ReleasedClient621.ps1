@@ -3,14 +3,15 @@
 param([Parameter(Mandatory=$true)][string]$OutputDirectory)
 $ErrorActionPreference='Stop';$origin='https://hollowwake.jihnjohn10.chatgpt.site'
 $root=Join-Path $env:RUNNER_TEMP 'HollowwakeReleased621';New-Item -ItemType Directory -Force $root,$OutputDirectory|Out-Null
+Import-Module Microsoft.PowerShell.Utility
 $session=[Microsoft.PowerShell.Commands.WebRequestSession]::new();$signedIn=$false
 try{
  $name='hw_install_'+[Guid]::NewGuid().ToString('N').Substring(0,10)
  $body=@{email=$name+'@hollowwake.test';username=$name;name=$name;password=([Guid]::NewGuid().ToString('N')+'!A9'+[Guid]::NewGuid().ToString('N'))}|ConvertTo-Json
  $null=Invoke-RestMethod -Method Post -Uri ($origin+'/api/auth/sign-up/email') -WebSession $session -Headers @{Origin=$origin} -ContentType 'application/json' -Body $body -TimeoutSec 30;$signedIn=$true;$body=$null
  $package=Join-Path $root 'Hollowwake_0.6.26.0_x64.msix';$support=Join-Path $root 'support.zip'
- Invoke-WebRequest -Uri ($origin+'/api/downloads/native-626') -WebSession $session -OutFile $package -TimeoutSec 180
- Invoke-WebRequest -Uri ($origin+'/api/downloads/support-626') -OutFile $support -TimeoutSec 180
+ Invoke-WebRequest -Uri ($origin+'/api/downloads/native-626') -WebSession $session -UseBasicParsing -OutFile $package -TimeoutSec 180
+ Invoke-WebRequest -Uri ($origin+'/api/downloads/support-626') -UseBasicParsing -OutFile $support -TimeoutSec 180
  $packagePin='b3937b934eef0ce29677ea4d9a12a9e16523ec5a339e92f0bbd73d0cc1a0e370';$supportPin='5fb8ed532e03ad72219302d6a4dd33724a27d80bab251d8383d2ee43b1df01e1'
  if((Get-FileHash $package -Algorithm SHA256).Hash.ToLowerInvariant()-ne $packagePin-or (Get-FileHash $support -Algorithm SHA256).Hash.ToLowerInvariant()-ne $supportPin){throw 'Released MSIX/dependencies differ from exact tested626 pins'}
  Add-Type -AssemblyName System.IO.Compression.FileSystem
