@@ -1,0 +1,37 @@
+{
+  "result": "PASS final signed metadata, catalog membership and payload hashes",
+  "codeImagesChecked": 56,
+  "catalogMembers": 112,
+  "payloadFilesChecked": 76,
+  "payloadBlocksChecked": 3870,
+  "signedFootprints": {
+    "[Content_Types].xml": "608b265b21a88ab47a62e1b5973f1bda1013b4342ad3f896899910cc21fa1cc1",
+    "AppxBlockMap.xml": "f540663a505e6294cad4bfdf3d51d3d2fe6eafd0318a4813446fbcbd3eb8eec1",
+    "AppxMetadata/CodeIntegrity.cat": "70109ded1695fe801573a38284e937f59bcf3dfd420844817dbf784edcad52a5"
+  },
+  "xboxDeploymentVerified": false,
+  "chainTrust": "Separate Windows SignTool /pa verification is required",
+  "packageVersion": "0.6.29.0",
+  "deliveredMsixSha256": "df019b6cb22f3979b0eb072f3e24d86eb29db4759595b3da0fa4bd1c8ba56b5d",
+  "consoleObservation": {
+    "packageStatusFlags": 0,
+    "verifyIsOK": true,
+    "verifyContentIntegrityAsync": false,
+    "payloadFiles": 76,
+    "payloadFailures": 0,
+    "redirectedBindings": 843,
+    "redirectedFailures": 0,
+    "platformBindings": 838,
+    "platformFailures": 22,
+    "platformLoadTimeRequiredFailures": 0,
+    "additionalPlatformBindings": 1,
+    "additionalPlatformFailures": 0,
+    "dynamicBindings": 5,
+    "dynamicFailures": 0,
+    "providerFailures": 0,
+    "fortniteEntryReached": false
+  },
+  "unresolvedOperation": "OS content-integrity call returns false on Xbox; no changed payload file was identified. Installed signing-footprint bytes and console deployment verification details are not available remotely.",
+  "checksBypassed": false,
+  "newGamePackageReleased": false
+}

@@ -84,8 +84,8 @@ HMODULE WINAPI LoadW(LPCWSTR name,HANDLE file,DWORD flags){std::lock_guard<std::
 HMODULE WINAPI LoadA(LPCSTR name,HANDLE file,DWORD flags){auto text=Wide(name);if(text.empty()){SetLastError(ERROR_MOD_NOT_FOUND);return nullptr;}return LoadW(text.c_str(),file,flags);}
 HMODULE WINAPI LoadSimpleW(LPCWSTR name){return LoadW(name,nullptr,0);}HMODULE WINAPI LoadSimpleA(LPCSTR name){return LoadA(name,nullptr,0);}
 FARPROC WINAPI Proc(HMODULE h,LPCSTR name){std::lock_guard<std::recursive_mutex> lock(gate);if(!name){SetLastError(ERROR_INVALID_PARAMETER);return nullptr;}auto value=reinterpret_cast<ULONG_PTR>(name);std::string ordinal;if(value<=65535){ordinal="#"+std::to_string(value);name=ordinal.c_str();}
- if(auto module=Virtual(h)){auto p=HWResolvePackagedImport(module->name.c_str(),name);if(!p){MissingExport(module->name,name,ERROR_PROC_NOT_FOUND);SetLastError(ERROR_PROC_NOT_FOUND);}return reinterpret_cast<FARPROC>(p);}
- if(auto module=CoreModuleName(h)){auto p=HWResolvePackagedImport(module,name);if(!p){MissingExport(module,name,ERROR_PROC_NOT_FOUND);SetLastError(ERROR_PROC_NOT_FOUND);}return reinterpret_cast<FARPROC>(p);}
+ if(auto module=Virtual(h)){auto p=Hollowwake::QueryPackagedImport(module->name.c_str(),name);if(!p){MissingExport(module->name,name,ERROR_PROC_NOT_FOUND);SetLastError(ERROR_PROC_NOT_FOUND);}return reinterpret_cast<FARPROC>(p);}
+ if(auto module=CoreModuleName(h)){auto p=Hollowwake::QueryPackagedImport(module,name);if(!p){MissingExport(module,name,ERROR_PROC_NOT_FOUND);SetLastError(ERROR_PROC_NOT_FOUND);}return reinterpret_cast<FARPROC>(p);}
  if(Known(h)){
   auto p=::GetProcAddress(h,value<=65535?reinterpret_cast<LPCSTR>(value):name);auto error=GetLastError();
   // The generated proxy exports the static inventory. This original-client
@@ -93,7 +93,7 @@ FARPROC WINAPI Proc(HMODULE h,LPCSTR name){std::lock_guard<std::recursive_mutex>
   // API through its registered USER32 source, never an arbitrary host module.
   if(!p&&value>65535&&!strcmp(name,"SetProcessDPIAware"))for(auto& source:proxySources){
    if(source.first=="user32.dll"&&NativeModule(source.second)==h){
-    p=reinterpret_cast<FARPROC>(Hollowwake::QueryConfiguredPackagedImport(source.first.c_str(),name));
+    p=reinterpret_cast<FARPROC>(Hollowwake::QueryPackagedImport(source.first.c_str(),name));
     error=p?GetLastError():ERROR_PROC_NOT_FOUND;break;
    }
   }

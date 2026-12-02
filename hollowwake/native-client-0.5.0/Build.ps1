@@ -200,6 +200,14 @@ $appx=Get-ChildItem -Recurse $OutputDirectory -File|Where-Object {$_.Name-like '
 Import-Certificate -FilePath (Join-Path $OutputDirectory 'HollowwakeExperiment.cer') -CertStoreLocation 'Cert:\LocalMachine\Root'|Out-Null
 $sdk=Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin\10.0.19041.0\x64'
 & (Join-Path $sdk 'signtool.exe') verify /pa /v $appx.FullName 2>&1|Tee-Object (Join-Path $OutputDirectory 'signature.log');if($LASTEXITCODE){throw 'APPX signature verification failed'}
+# Audit the final signature-bound footprint files and catalog membership too;
+# payload block hashes alone cannot detect stale or altered signing metadata.
+python -m pip install --disable-pip-version-check -r (Join-Path $source 'tests\package-audit-requirements.txt')
+if($LASTEXITCODE){throw 'Pinned final-package metadata verifier unavailable'}
+python (Join-Path $source 'tests\Verify-PackageMetadata.py') $appx.FullName (Join-Path $OutputDirectory 'HollowwakeExperiment.cer') (Join-Path $OutputDirectory 'package-metadata-audit.json')
+if($LASTEXITCODE){throw 'Final signed package metadata/catalog/payload verification failed'}
+python (Join-Path $source 'tests\PackageMetadataMutationTest.py') $appx.FullName (Join-Path $OutputDirectory 'HollowwakeExperiment.cer')
+if($LASTEXITCODE){throw 'Final-package verifier accepted changed signature, metadata or payload'}
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $package=[IO.Compression.ZipFile]::OpenRead($appx.FullName)
 try {

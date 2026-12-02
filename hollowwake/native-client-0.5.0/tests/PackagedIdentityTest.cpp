@@ -12,7 +12,8 @@
 #include <iostream>
 static std::string missingExport;
 static HMODULE nativeUser32=nullptr;
-static unsigned dynamicLookups=0;
+static unsigned dynamicLookups=0,requiredMissing=0;
+static void CaptureRequiredMissing(const char*,const char*){++requiredMissing;}
 static void* DynamicWindowRoute(const char* dll,const char* name){
  if(_stricmp(dll,"user32.dll")||strcmp(name,"SetProcessDPIAware"))return nullptr;
  ++dynamicLookups;return reinterpret_cast<void*>(::GetProcAddress(nativeUser32,name));
@@ -98,7 +99,7 @@ int wmain(int argc,wchar_t** argv){
  // The owned proxy deliberately has no DPI export. The corrected lookup must
  // recover the real native function, not invent an export or return success.
  assert(!::GetProcAddress(proxy,"SetProcessDPIAware"));
- Hollowwake::ConfigurePackagedProxyResolver(DynamicWindowRoute,nullptr);
+ Hollowwake::ConfigurePackagedProxyResolver(DynamicWindowRoute,CaptureRequiredMissing);
  assert(proc(module(L"user32.dll"),"SetProcessDPIAware")==nativeDpi);
  assert(proc(module(L"HWOwnedIdentity.dll"),"SetProcessDPIAware")==nativeDpi);
  assert(dynamicLookups==2);
@@ -111,6 +112,13 @@ int wmain(int argc,wchar_t** argv){
   auto expected=::GetProcAddress(actualCore,name);SetLastError(0);auto observed=proc(core,name);
   assert(observed==expected);if(!observed)assert(GetLastError()==ERROR_PROC_NOT_FOUND);
  }
+ // Optional absence remains null and logged dynamically; an actual required
+ // binding still reaches the mandatory-failure callback.
+ assert(requiredMissing==0);
+ assert(!Hollowwake::QueryPackagedImport("kernel32.dll","HWDefinitelyMissingOptionalImport"));
+ assert(requiredMissing==0);
+ assert(Hollowwake::QueryPackagedImport("kernel32.dll","LoadLibraryW")==Hollowwake::ResolvePackagedNamespaceImport("kernel32.dll","LoadLibraryW"));
+ assert(!HWResolvePackagedImport("kernel32.dll","HWDefinitelyMissingRequiredImport")&&requiredMissing==1);
  // Exercise the actual dedicated-provider precedence against a different
  // generated proxy. This owned DLL exports only OwnedIdentity, no game APIs.
  auto audioPath=root+L"\\HWAUD.dll";assert(CopyFileW(full,audioPath.c_str(),TRUE));
