@@ -12,6 +12,10 @@ bool LoaderOperation(const char* name){const char* blocked[]={"LoadPackagedLibra
 }
 namespace Hollowwake {
 void ConfigurePackagedProxyResolver(Query route,Missing missing){explicitRoute.store(route);reportMissing.store(missing);}
+void* QueryConfiguredPackagedImport(const char* dll,const char* symbol){
+ if(!dll||!symbol)return nullptr;
+ auto route=explicitRoute.load();return route?route(dll,symbol):nullptr;
+}
 }
 extern "C" __declspec(dllexport) void* __cdecl HWResolvePackagedImport(const char* dll,const char* name){
  if(!dll||!name)return nullptr;

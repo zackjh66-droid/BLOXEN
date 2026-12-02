@@ -1,5 +1,6 @@
 #include "../Native/ClientLaunchIdentity.h"
 #include "../Native/PackagedNamespace.h"
+#include "../../runtime-native-route/NativeProxyDispatch.h"
 #include <windows.h>
 #define PSAPI_VERSION 2
 #include <psapi.h>
@@ -10,6 +11,12 @@
 #include <string>
 #include <iostream>
 static std::string missingExport;
+static HMODULE nativeUser32=nullptr;
+static unsigned dynamicLookups=0;
+static void* DynamicWindowRoute(const char* dll,const char* name){
+ if(_stricmp(dll,"user32.dll")||strcmp(name,"SetProcessDPIAware"))return nullptr;
+ ++dynamicLookups;return reinterpret_cast<void*>(::GetProcAddress(nativeUser32,name));
+}
 static void CaptureMissing(const std::string& text){missingExport=text;SetLastError(621);}
 template<class T>T api(const char* name){auto p=Hollowwake::ResolvePackagedNamespaceImport("kernel32.dll",name);assert(p);return reinterpret_cast<T>(p);}
 int wmain(int argc,wchar_t** argv){
@@ -86,6 +93,24 @@ int wmain(int argc,wchar_t** argv){
  assert(Hollowwake::RegisterPackagedProxySource(L"USER32.dll",L"HWOwnedIdentity.dll"));
  assert(module(L"user32.dll")==proxy&&module(L"HWOwnedIdentity.dll")==proxy);
  assert(::GetModuleHandleW(L"user32.dll")!=proxy);
+ nativeUser32=::LoadLibraryExW(L"user32.dll",nullptr,0x800);assert(nativeUser32);
+ auto nativeDpi=::GetProcAddress(nativeUser32,"SetProcessDPIAware");assert(nativeDpi);
+ // The owned proxy deliberately has no DPI export. The corrected lookup must
+ // recover the real native function, not invent an export or return success.
+ assert(!::GetProcAddress(proxy,"SetProcessDPIAware"));
+ Hollowwake::ConfigurePackagedProxyResolver(DynamicWindowRoute,nullptr);
+ assert(proc(module(L"user32.dll"),"SetProcessDPIAware")==nativeDpi);
+ assert(proc(module(L"HWOwnedIdentity.dll"),"SetProcessDPIAware")==nativeDpi);
+ assert(dynamicLookups==2);
+ SetLastError(0);assert(!proc(owned,"SetProcessDPIAware")&&GetLastError()==ERROR_PROC_NOT_FOUND);
+ assert(dynamicLookups==2);
+ SetLastError(0);assert(!proc(proxy,"NotARealDpiApi")&&GetLastError()==ERROR_PROC_NOT_FOUND);
+ assert(dynamicLookups==2);
+ auto core=module(L"kernel32.dll");auto actualCore=::GetModuleHandleW(L"kernel32.dll");assert(core&&actualCore);
+ for(auto name:{"GetFileInformationByHandleExW","SetFileInformationByHandleW","GetEnabledExtendedFeatures"}){
+  auto expected=::GetProcAddress(actualCore,name);SetLastError(0);auto observed=proc(core,name);
+  assert(observed==expected);if(!observed)assert(GetLastError()==ERROR_PROC_NOT_FOUND);
+ }
  // Exercise the actual dedicated-provider precedence against a different
  // generated proxy. This owned DLL exports only OwnedIdentity, no game APIs.
  auto audioPath=root+L"\\HWAUD.dll";assert(CopyFileW(full,audioPath.c_str(),TRUE));
@@ -93,6 +118,7 @@ int wmain(int argc,wchar_t** argv){
  assert(Hollowwake::RegisterPackagedProxySource(L"DSOUND.dll",L"HWOwnedIdentity.dll"));
  assert(Hollowwake::RegisterPackagedDependency(L"dsound.dll",L"HWAUD.dll",L"6.21/FortniteGame/Binaries/Win64/dsound.dll"));
  assert(module(L"DSOUND.dll")==audio&&module(L"DSOUND.dll")!=proxy);
+ assert(proc(proxy,"SetProcessDPIAware")==nativeDpi&&dynamicLookups==3);
  auto audioIdentity=reinterpret_cast<int(__cdecl*)()>(proc(audio,"OwnedIdentity"));assert(audioIdentity&&audioIdentity()==621);
  assert(::FreeLibrary(audio)&&DeleteFileW(audioPath.c_str()));
  assert(!module(L"../../../../outside/OwnedPhysics.dll"));
@@ -102,5 +128,5 @@ int wmain(int argc,wchar_t** argv){
  // Guest aliasing must not change the host OS identity or the DLL's real bytes.
  assert(GetModuleFileNameW(owned,result,32768));assert(!_wcsicmp(result,physical.c_str()));assert(entry()==621);
  std::cout<<"PASS original logical EXE identity, real OS DLL ownership, W/A lengths and truncation, path aliases and invalid handles; desktop owned fixture only\n";
- FreeLibrary(owned);return 0;
+ FreeLibrary(nativeUser32);FreeLibrary(owned);return 0;
 }

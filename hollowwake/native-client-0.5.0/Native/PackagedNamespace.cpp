@@ -19,6 +19,7 @@ void MissingExport(const std::string& module,LPCSTR name,DWORD error){
 std::wstring mainName,originalMainPath;std::string originalMainBase;std::wstring command;std::string commandA;
 struct Facade {std::string name;};std::map<std::string,Facade> facades;
 std::map<std::string,std::wstring> packaged;
+std::map<std::string,std::string> proxySources;
 std::wstring packageRoot,packageRootDisplay;std::map<std::wstring,std::string> pathAliases;
 bool Normalize(LPCWSTR value,std::string& name){
  if(!value)return false;
@@ -85,7 +86,20 @@ HMODULE WINAPI LoadSimpleW(LPCWSTR name){return LoadW(name,nullptr,0);}HMODULE W
 FARPROC WINAPI Proc(HMODULE h,LPCSTR name){std::lock_guard<std::recursive_mutex> lock(gate);if(!name){SetLastError(ERROR_INVALID_PARAMETER);return nullptr;}auto value=reinterpret_cast<ULONG_PTR>(name);std::string ordinal;if(value<=65535){ordinal="#"+std::to_string(value);name=ordinal.c_str();}
  if(auto module=Virtual(h)){auto p=HWResolvePackagedImport(module->name.c_str(),name);if(!p){MissingExport(module->name,name,ERROR_PROC_NOT_FOUND);SetLastError(ERROR_PROC_NOT_FOUND);}return reinterpret_cast<FARPROC>(p);}
  if(auto module=CoreModuleName(h)){auto p=HWResolvePackagedImport(module,name);if(!p){MissingExport(module,name,ERROR_PROC_NOT_FOUND);SetLastError(ERROR_PROC_NOT_FOUND);}return reinterpret_cast<FARPROC>(p);}
- if(Known(h)){auto p=::GetProcAddress(h,value<=65535?reinterpret_cast<LPCSTR>(value):name);auto error=GetLastError();if(!p){std::string module="main.exe";for(auto& item:packaged)if(h==NativeModule(item.first)){module=item.first;break;}MissingExport(module,name,error);}SetLastError(error);return p;}
+ if(Known(h)){
+  auto p=::GetProcAddress(h,value<=65535?reinterpret_cast<LPCSTR>(value):name);auto error=GetLastError();
+  // The generated proxy exports the static inventory. This original-client
+  // dynamic request is additional to it. Resolve only the reviewed native DPI
+  // API through its registered USER32 source, never an arbitrary host module.
+  if(!p&&value>65535&&!strcmp(name,"SetProcessDPIAware"))for(auto& source:proxySources){
+   if(source.first=="user32.dll"&&NativeModule(source.second)==h){
+    p=reinterpret_cast<FARPROC>(Hollowwake::QueryConfiguredPackagedImport(source.first.c_str(),name));
+    error=p?GetLastError():ERROR_PROC_NOT_FOUND;break;
+   }
+  }
+  if(!p){std::string module="main.exe";for(auto& item:packaged)if(h==NativeModule(item.first)){module=item.first;break;}MissingExport(module,name,error);}
+  SetLastError(error);return p;
+ }
  SetLastError(ERROR_INVALID_HANDLE);return nullptr;
 }
 BOOL WINAPI Release(HMODULE h){std::lock_guard<std::recursive_mutex> lock(gate);if(Virtual(h))return TRUE;
@@ -127,7 +141,8 @@ bool RegisterPackagedProxySource(const wchar_t* source,const wchar_t* proxy){
  // loads use the existing complete licensed audio provider, never that proxy.
  auto target=key=="dsound.dll"?std::wstring(L"HWAUD.dll"):packaged.at(physical);
  auto logical=std::wstring(L"6.21/FortniteGame/Binaries/Win64/")+std::wstring(source);
- return RegisterPackagedDependency(source,target.c_str(),logical.c_str());
+ if(!RegisterPackagedDependency(source,target.c_str(),logical.c_str()))return false;
+ proxySources[key]=physical;return true;
 }
 bool RegisterPackagedMainIdentity(const wchar_t* original){
  std::lock_guard<std::recursive_mutex> lock(gate);if(!original||wcsnlen_s(original,512)==512||packageRoot.empty()||mainName.empty())return false;
