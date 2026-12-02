@@ -353,9 +353,9 @@ namespace Hollowwake
             if(!contentReady){StatusText.Text="Native Xbox game data has not finished downloading and verification.";return;}
             if(solo){StatusText.Text="Solo map travel is not implemented for the native Xbox client. Matchmaking remains disabled.";return;}
             loadBusy=true;
-            try{await ManagedLog("NATIVE622_ACTIVATION_REQUESTED actual packaged Xbox executable; entry is not yet established");var progress=new Progress<string>(text=>StatusText.Text=text);await Xbox622Launch.Launch(api,sessionToken,progress,operation.Token);StatusText.Text="Native Xbox activation accepted. This does not confirm its entry point, loading screen, login or lobby.";}
+            try{await ManagedLog("NATIVE622_ACTIVATION_REQUESTED actual packaged Xbox executable; entry is not yet established");var progress=new Progress<string>(text=>StatusText.Text=text);await Xbox622Launch.Launch(api,sessionToken,progress,operation.Token);await ClientDiagnostics.SubmitAsync(api,sessionToken,"launch_return");StatusText.Text="Native Xbox activation accepted. This does not confirm its entry point, loading screen, login or lobby.";}
             catch(OperationCanceledException){StatusText.Text="Native Xbox launch cancelled. Installed files are retained.";}
-            catch(Exception error){await ManagedLog("NATIVE622_ACTIVATION_FAILED HRESULT="+error.HResult.ToString("X8"));StatusText.Text=error is IOException?error.Message:"Native Xbox activation failed (0x"+error.HResult.ToString("X8")+"). Check managed-launch.log and NativeXbox622 logs.";}
+            catch(Exception error){await ManagedLog("NATIVE622_ACTIVATION_FAILED HRESULT="+error.HResult.ToString("X8"));Directory.CreateDirectory(Xbox622ContentDownload.Root);File.AppendAllText(Path.Combine(Xbox622ContentDownload.Root,"native-activation.log"),"NATIVE622_ACTIVATION_FAILED HRESULT="+error.HResult.ToString("X8")+"\n");await ClientDiagnostics.SubmitAsync(api,sessionToken,"launch_return");StatusText.Text=error is IOException?error.Message:"Native Xbox activation failed (0x"+error.HResult.ToString("X8")+"). Check managed-launch.log and NativeXbox622 logs.";}
             finally{loadBusy=false;}
         }
         private static async Task<string> StorageLocationReport(){
@@ -374,6 +374,7 @@ namespace Hollowwake
             return report;
         }
         private async void Log_Click(object sender,RoutedEventArgs e){
+            if(Xbox622Launch.IsInstalled){var nativeReport=new TextBlock{Text=Xbox622Diagnostics.Summary(),FontSize=18,TextWrapping=TextWrapping.Wrap};await new ContentDialog{Title="Hollowwake native Xbox 6.22",Content=nativeReport,CloseButtonText="Close"}.ShowAsync();return;}
             string storage=await StorageLocationReport();
             string native="",policy="",managed="";
             foreach(var name in new[]{"native-launch.log","runtime-policy.txt","managed-launch.log","native-imports-unresolved.txt","native-platform-imports.json","content-data-audit.txt","content-code-audit.txt","content-space-audit.txt","content-location.txt"}){

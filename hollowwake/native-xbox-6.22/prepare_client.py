@@ -1,4 +1,4 @@
-"""Privately patch one exact Xbox image's file-provider import, preserving startup.
+"""Privately patch exact Xbox file imports and pinned game-service defaults.
 
 This does not change entry/TLS/text or emulate native graphics/title memory.
 No service identity, signature verification, launcher check or login is bypassed.
@@ -42,6 +42,23 @@ def prepare(source, destination, definition, report):
         raise ValueError('Exact same-size import-name edit required')
     modified = bytearray(original)
     modified[offset:offset+len(old)] = new
+    host_plan=json.loads((Path(__file__).parent/'service-hosts.json').read_text())
+    if host_plan['sourceClientSha256']!=ORIGINAL_SHA or host_plan['build']!=BUILD or host_plan['target']!='hollowwake.jihnjohn10.chatgpt.site':
+        raise ValueError('Pinned native service routing plan differs')
+    host_edits=[]
+    for host,count in host_plan['hosts'].items():
+        encoded=host.encode('utf-16-le')+b'\0\0'
+        target=host_plan['target'].encode('utf-16-le')+b'\0\0'
+        if len(target)>len(encoded) or original.count(encoded)!=count:
+            raise ValueError('Exact native service literal inventory differs: '+host)
+        search=0
+        for _ in range(count):
+            at=original.index(encoded,search);search=at+len(encoded)
+            section=image.get_section_by_rva(image.get_rva_from_offset(at))
+            if section is None or section.Characteristics&0x20000000 or not section.Characteristics&0x40000000 or section.Characteristics&0x80000000:
+                raise ValueError('Native service edit is not confined to read-only data')
+            modified[at:at+len(encoded)]=target+b'\0'*(len(encoded)-len(target))
+            host_edits.append(dict(offset=at,before=host,after=host_plan['target'],bytes=len(encoded)))
     checked = pefile.PE(data=modified, fast_load=True)
     checked.parse_data_directories(directories=[1])
     before = [(d.dll.decode(), [i.name.decode() if i.name else '#'+str(i.ordinal) for i in d.imports]) for d in image.DIRECTORY_ENTRY_IMPORT]
@@ -74,7 +91,9 @@ def prepare(source, destination, definition, report):
         redirectedBindings=len(symbols), protectedFileOperations=sorted(FILE_CALLS),
         genuineKernelForwarders=len(symbols)-len(FILE_CALLS),
         untouchedProviders=[dll for dll, _ in before if dll.lower() != 'kernelx.dll'],
-        edits=[dict(offset=offset, before=old[:-1].decode(), after=new[:-1].decode())],
+        edits=[dict(offset=offset, before=old[:-1].decode(), after=new[:-1].decode())]+host_edits,
+        gameServiceLiteralsRouted=len(host_edits),
+        platformIdentityOrTlsValidationChanged=False,
         nativeProviderAvailabilityMeasured=False, gameExecuted=False, xboxTested=False)
     report.write_text(json.dumps(result, indent=2)+'\n')
     return result

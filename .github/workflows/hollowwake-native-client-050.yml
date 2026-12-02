@@ -303,7 +303,7 @@ jobs:
   native_xbox622_assessment:
     if: ${{ github.event_name == 'workflow_dispatch' && contains(inputs.build_mode, '[native-xbox622]') }}
     runs-on: windows-2022
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -339,6 +339,25 @@ jobs:
         shell: pwsh
         run: |
           ./hollowwake/native-xbox-6.22/Test-NativeManifest.ps1 -PrivateDirectory "$env:RUNNER_TEMP/HollowwakeNative622Assessment" -ReportDirectory "$env:GITHUB_WORKSPACE/artifacts/native-xbox622-assessment"
+      - name: Build separate signed integrated native Xbox candidate privately
+        if: ${{ contains(inputs.build_mode, '[private-integrated]') }}
+        shell: pwsh
+        run: |
+          ./hollowwake/native-xbox-6.22/Build-Candidate.ps1 -RepositoryRoot "$env:GITHUB_WORKSPACE" -PrivateDirectory "$env:RUNNER_TEMP/HollowwakeNative622Assessment" -ReportDirectory "$env:GITHUB_WORKSPACE/artifacts/native-xbox622-assessment" -OutputDirectory "$env:RUNNER_TEMP/HollowwakeNative622Candidate"
+      - name: Encrypt verified native Xbox candidate and dependencies for the recipient
+        id: native622_encrypt
+        if: ${{ contains(inputs.build_mode, '[private-integrated]') }}
+        shell: pwsh
+        run: |
+          ./hollowwake/native-xbox-6.22/Export-Candidate.ps1 -InputDirectory "$env:RUNNER_TEMP/HollowwakeNative622Candidate" -OutputDirectory "$env:RUNNER_TEMP/HollowwakeNative622Encrypted" -RecipientPublicKey './hollowwake/native-client-0.5.0/private-package/delivery-recipient-public.pem'
+      - name: Retain only recipient-encrypted native Xbox delivery
+        if: ${{ steps.native622_encrypt.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hollowwake-native622-recipient-encrypted
+          path: ${{ runner.temp }}/HollowwakeNative622Encrypted/
+          if-no-files-found: error
+          retention-days: 3
       - name: Retain only SDK results and dependency metadata, never native game files
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

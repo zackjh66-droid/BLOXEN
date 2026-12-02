@@ -1,0 +1,52 @@
+HOLLOWWAKE NATIVE XBOX 6.22 — EXPERIMENTAL HARDWARE TEST
+
+This package contains the actual Xbox 6.22-CL-4538154 executable, GameChat2,
+Microsoft.Xbox.Services and Hollowwake's protected file bridge. The native
+entry point and executable sections are preserved. It uses Xbox's genuine
+graphics/title-memory providers, whose availability in Dev Mode is unverified.
+This is not proof of a loading screen, account login, lobby or controller play.
+Matchmaking remains disabled. Original Epic title/service identity is not used
+as Hollowwake's identity. No embedded Xbox OS binaries are included.
+
+Install through Xbox Device Portal > Apps > Add using the MSIX and supplied
+Dependencies/x64 packages. Use the existing development certificate/trust
+procedure; the CER is public and contains no private signing key. Set App type
+to Game in Dev Home. Keep the working companion and rollback download.
+
+After linking the Hollowwake account, the launcher downloads 73 original Xbox
+data files, 13,602,202,730 installed bytes, into this package's LocalState:
+NativeXbox622/GameClean/6.22/FortniteGame/Content/
+Allow at least 14.7 GB free for a fresh installation. Existing 6.21 data is kept.
+The pinned source is the Archive.org Fortnite Xbox One dump:
+https://archive.org/download/fortnite-xbox-one-dumps/Fortnite_1.0.453.8154_neutral__d5xxtpggmzx6p.zip
+Whole archive SHA-256:
+bd4876e0fc28b724d8c1aea049711ac39ea4a840faf83a46f535ccfc91827825
+
+The signed package supplies hashes and exact ZIP ranges. Downloads are streamed,
+decompressed and hashed without keeping the full ZIP. A final SHA-256 pass and
+independent Windows storage read must finish before launch. The asset host
+receives no Hollowwake session or cookies. Pause/retry preserves verified files.
+
+Choose Launch after verification. This activates the packaged original native
+application, not the Windows DLL loader or another installed game. An accepted
+activation request alone does not mean Fortnite's entry point executed.
+Only a fresh five-minute one-use game exchange code reaches the client.
+Do not enter an Epic account password. Native consumption of the account grant
+and original login/lobby still require hardware evidence.
+
+Report the first result only: did the launcher remain open, was activation
+rejected with an error, did Fortnite produce a loading screen, or did it exit?
+Do not repeat a crash loop. Reopen the launcher once to retrieve logs.
+Device Portal > File explorer > this app > LocalState:
+- managed-launch.log: activation request/error, no account credentials.
+- NativeXbox622/native-activation.log: accepted activation, not entry proof.
+- NativeXbox622/native-file-bridge.log: actual native file-bridge use/failure.
+- NativeXbox622/content-data-audit.txt: received/verified/on-disk counts.
+- NativeXbox622/content-location.txt: actual storage path and independent check.
+- NativeXbox622/GameClean/6.22/FortniteGame/Saved/Logs/: original game logs.
+Original game logs may contain the short-lived one-use AUTH_PASSWORD command line;
+send them privately, never post raw logs publicly. Do not send the separate
+UE4CommandLine.txt handoff file or any launcher session credentials.
+
+Native solo map travel, lobby rendering, Xbox Live bootstrap and controller
+behavior have not been demonstrated by the build/signature checks.

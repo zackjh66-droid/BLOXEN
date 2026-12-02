@@ -45,7 +45,7 @@ namespace Hollowwake.Services {
   public static async Task<string> SubmitAsync(ApiClient api,string token,string trigger){
    if(api==null||String.IsNullOrEmpty(token)||!api.Origin.StartsWith("https://",StringComparison.OrdinalIgnoreCase))return null;
    try{
-    var report=Snapshot(trigger);var text=report.Stringify();if(Encoding.UTF8.GetByteCount(text)>262144)return null;string hash;using(var sha=SHA256.Create())hash=BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(text))).Replace("-","").ToLowerInvariant();
+    var report=Xbox622Launch.IsInstalled?Xbox622Diagnostics.Snapshot(trigger):Snapshot(trigger);var text=report.Stringify();if(Encoding.UTF8.GetByteCount(text)>262144)return null;string hash;using(var sha=SHA256.Create())hash=BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(text))).Replace("-","").ToLowerInvariant();
     if((ApplicationData.Current.LocalSettings.Values["DiagnosticLastHash"] as string)==api.Origin+"|"+hash)return null;
     Directory.CreateDirectory(Pending);var destination=Path.Combine(Pending,hash+".json");if(!File.Exists(destination)){var temporary=destination+"."+Guid.NewGuid().ToString("N")+".tmp";File.WriteAllText(temporary,text);try{File.Move(temporary,destination);}catch(IOException){if(File.Exists(temporary))File.Delete(temporary);}}
     if(trigger=="next_start")CompleteAttempt();return await FlushAsync(api,token);

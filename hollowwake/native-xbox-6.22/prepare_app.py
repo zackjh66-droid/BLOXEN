@@ -1,0 +1,79 @@
+"""Stage verified native code into Hollowwake's existing launcher privately.
+
+The original native entry class is activated as an application in the same signed
+package, not manually mapped/called inside the managed launcher's CoreWindow.
+Original Epic publisher/title/service identity is never copied into Hollowwake.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import xml.etree.ElementTree as ET
+from prepare_client import BUILD
+from verify_prepared_client import verify
+
+FOUNDATION='http://schemas.microsoft.com/appx/manifest/foundation/windows10'
+UAP='http://schemas.microsoft.com/appx/manifest/uap/windows10'
+ET.register_namespace('',FOUNDATION)
+ET.register_namespace('uap',UAP)
+ET.register_namespace('mp','http://schemas.microsoft.com/appx/2014/phone/manifest')
+
+def stage(repository, private, prepared, proxy, proof, app):
+    repository,private,prepared,proxy,proof,app=map(Path,(repository,private,prepared,proxy,proof,app))
+    if (app/'native622-package.json').exists():raise ValueError('Fresh candidate staging required')
+    plan=json.loads((repository/'hollowwake/native-xbox-6.22/inspection-inputs.json').read_text())
+    for item in plan['files']:
+        source=private/item['name'][len('Mount/'):]
+        if source.stat().st_size!=item['bytes'] or hashlib.sha256(source.read_bytes()).hexdigest()!=item['sha256']:
+            raise ValueError('Original private native input changed')
+    graph=verify(prepared,proxy,proof,app.parent/'native622-staged-graph.json')
+    if graph['mainBindingsBefore']!=586 or graph['mainBindingsAfter']!=586:
+        raise ValueError('Native import graph differs')
+    image='6.22/FortniteGame/Binaries/XboxOne/FortniteClient-XboxOne-Shipping.exe'
+    for source,relative in ((prepared,image),(proxy,'HWKX622.dll'),(private/'GameChat2.dll','GameChat2.dll'),(private/'Microsoft.Xbox.Services.dll','Microsoft.Xbox.Services.dll')):
+        destination=app/relative
+        if destination.exists():raise ValueError('Native code would overwrite an existing staged file')
+        destination.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,destination)
+    # Preserve actual native resource data under its target root. Its localized
+    # resource keys are also indexed into the managed package's PRI; never
+    # replace the launcher's generated resources.pri with the old title's PRI.
+    for source in (private/'Resources').rglob('*'):
+        if not source.is_file():continue
+        relative=source.relative_to(private/'Resources')
+        if source.suffix.lower()=='.resw':
+            destination=app/'Strings'/relative
+        else:destination=app/'6.22/Resources'/relative
+        destination.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,destination)
+    shutil.copyfile(private/'resources.pri',app/'6.22/resources.pri')
+    for name in ('ContentPlan622.json','ContentIndex622.json'):
+        shutil.copyfile(repository/'hollowwake/native-xbox-6.22'/name,app/name)
+    native=json.loads(Path(proof).read_text())
+    files=[]
+    for relative in (image,'HWKX622.dll','GameChat2.dll','Microsoft.Xbox.Services.dll'):
+        data=(app/relative).read_bytes();files.append(dict(path=relative,bytes=len(data),sha256=hashlib.sha256(data).hexdigest()))
+    (app/'native622-package.json').write_text(json.dumps(dict(schema=1,build=BUILD,activationId='Native622',image=image,files=files,originalImageSha256=native['originalSha256'],preparedImageSha256=native['preparedSha256'],runtimeProviderAvailabilityMeasured=False),indent=2)+'\n')
+    manifest=ET.parse(app/'Package.appxmanifest');root=manifest.getroot();tag=lambda n:'{'+FOUNDATION+'}'+n
+    identity=root.find(tag('Identity'))
+    if identity.get('Name')!='Hollowwake.NativeClientExperiment' or identity.get('Publisher')!='CN=HollowwakeDevelopment':raise ValueError('Own Hollowwake package identity required')
+    identity.set('Version','0.6.32.0')
+    apps=root.find(tag('Applications'))
+    if any(a.get('Id')=='Native622' for a in apps):raise ValueError('Native application already declared')
+    native_app=ET.SubElement(apps,tag('Application'),dict(Id='Native622',Executable=image.replace('/','\\'),EntryPoint='Fortnite.app'))
+    ET.SubElement(native_app,'{'+UAP+'}VisualElements',dict(DisplayName='Hollowwake — native Season 6.22',Description='Experimental original Xbox client. Xbox startup, login and lobby remain unverified.',BackgroundColor='#08090C',Square150x150Logo='Assets\\Square150x150Logo.png',Square44x44Logo='Assets\\Square44x44Logo.png'))
+    extensions=root.find(tag('Extensions'))
+    if extensions is None:extensions=ET.SubElement(root,tag('Extensions'))
+    extension=ET.SubElement(extensions,tag('Extension'),dict(Category='windows.activatableClass.inProcessServer'))
+    server=ET.SubElement(extension,tag('InProcessServer'));ET.SubElement(server,tag('Path')).text='Microsoft.Xbox.Services.dll'
+    original=ET.parse(private/'AppxManifest.xml').getroot()
+    classes=[e for e in original.iter() if e.tag.rsplit('}',1)[-1]=='ActivatableClass']
+    if len(classes)!=9:raise ValueError('Original native service class inventory differs')
+    for entry in classes:ET.SubElement(server,tag('ActivatableClass'),dict(entry.attrib))
+    # No original Xbox Live title ID/SCID, retail identity, networking privilege
+    # or extended-resource entitlement is represented as Hollowwake-owned.
+    manifest.write(app/'Package.appxmanifest',encoding='utf-8',xml_declaration=True)
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser()
+    for n in ('repository','private','prepared','proxy','proof','app'):p.add_argument(n)
+    a=p.parse_args();stage(a.repository,a.private,a.prepared,a.proxy,a.proof,a.app)

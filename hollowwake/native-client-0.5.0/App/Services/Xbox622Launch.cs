@@ -13,6 +13,8 @@ namespace Hollowwake.Services {
   const string Image="6.22/FortniteGame/Binaries/XboxOne/FortniteClient-XboxOne-Shipping.exe";
   public static bool IsInstalled {get{return File.Exists(Path.Combine(Package.Current.InstalledLocation.Path,"native622-package.json"));}}
   public static async Task AuditCode(IProgress<string> progress,CancellationToken token){
+   var package=Package.Current;var id=package.Id;
+   if(id.Name!="Hollowwake.NativeClientExperiment"||id.Publisher!="CN=HollowwakeDevelopment"||id.FamilyName!="Hollowwake.NativeClientExperiment_hhk4xxjdv8gbt"||id.Architecture!=Windows.System.ProcessorArchitecture.X64||!package.Status.VerifyIsOK()||(package.SignatureKind!=PackageSignatureKind.Developer&&package.SignatureKind!=PackageSignatureKind.Enterprise&&package.SignatureKind!=PackageSignatureKind.Store))throw new IOException("Registered signed native Xbox package status/identity is invalid.");
    string installed=Package.Current.InstalledLocation.Path;
    var doc=JsonObject.Parse(File.ReadAllText(Path.Combine(installed,"native622-package.json")));
    if(doc.GetNamedNumber("schema")!=1||doc.GetNamedString("build")!=Xbox622ContentDownload.Build||doc.GetNamedString("activationId")!="Native622"||doc.GetNamedString("image")!=Image)throw new IOException("Native Xbox installed code profile differs.");
@@ -38,6 +40,10 @@ namespace Hollowwake.Services {
    File.WriteAllText(ini,text.TrimEnd() +"\n"+managed.ToString()+end,new UTF8Encoding(false));
   }
   public static async Task<bool> Launch(ApiClient api,string sessionToken,IProgress<string> progress,CancellationToken token){
+   ApplicationData.Current.LocalSettings.Values["Native622AttemptId"]=Guid.NewGuid().ToString("N");
+   ApplicationData.Current.LocalSettings.Values["Native622AttemptStartedMs"]=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+   Directory.CreateDirectory(Xbox622ContentDownload.Root);
+   foreach(var name in new[]{"native-activation.log","native-file-bridge.log"}){var path=Path.Combine(Xbox622ContentDownload.Root,name);if(File.Exists(path))File.Copy(path,path+".previous",true);File.WriteAllText(path,"");}
    await api.SendAsync("/api/device/profile",null,sessionToken,token);await AuditCode(progress,token);
    var grant=await api.SendAsync("/api/client-adapter/exchange",new JsonObject{{"build",JsonValue.CreateStringValue(Xbox622ContentDownload.Build)}},sessionToken,token);
    string code=grant.GetNamedString("exchange_code",""),account=grant.GetNamedString("account_id","");double lifetime=grant.GetNamedNumber("expires_in",0);
@@ -49,12 +55,14 @@ namespace Hollowwake.Services {
    File.WriteAllText(command,"../../../FortniteGame/FortniteGame.uproject -AUTH_LOGIN=unused -AUTH_TYPE=exchangecode -AUTH_PASSWORD="+code,new UTF8Encoding(false));code=null;grant=null;
    try{
     token.ThrowIfCancellationRequested();
+    File.WriteAllText(Path.Combine(Xbox622ContentDownload.Root,"activation.pending"),"Native application activation requested; no completion or entry proof recorded.");
+    await ClientDiagnostics.SubmitAsync(api,sessionToken,"before_entry");
     foreach(var app in await Package.Current.GetAppListEntriesAsync())if(app.AppUserModelId==Package.Current.Id.FamilyName+"!Native622"){
      bool accepted=await app.LaunchAsync();if(!accepted)throw new IOException("Xbox rejected native client application activation.");
      File.AppendAllText(Path.Combine(Xbox622ContentDownload.Root,"native-activation.log"),DateTimeOffset.UtcNow.ToString("o")+" NATIVE622_ACTIVATION_ACCEPTED; native entry, graphics, account login and lobby are not established by this event.\n");return true;
     }
     throw new IOException("Native Xbox client application is not registered in this package.");
-   }catch{if(File.Exists(command))File.Delete(command);throw;}
+   }catch{if(File.Exists(command))File.Delete(command);var pending=Path.Combine(Xbox622ContentDownload.Root,"activation.pending");if(File.Exists(pending))File.Delete(pending);throw;}
   }
  }
 }
