@@ -331,6 +331,7 @@ jobs:
         run: |
           ./hollowwake/native-xbox-6.22/Test-PreparedClient.ps1 -RepositoryRoot "$env:GITHUB_WORKSPACE" -PrivateDirectory "$env:RUNNER_TEMP/HollowwakeNative622Assessment" -ReportDirectory "$env:GITHUB_WORKSPACE/artifacts/native-xbox622-assessment"
       - name: Compile actual managed launcher and native content coordinator
+        if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           ./hollowwake/native-xbox-6.22/Test-ManagedCompile.ps1 -RepositoryRoot "$env:GITHUB_WORKSPACE" -ReportDirectory "$env:GITHUB_WORKSPACE/artifacts/native-xbox622-assessment"

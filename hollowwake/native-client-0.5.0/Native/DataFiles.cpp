@@ -32,6 +32,10 @@ std::wstring Map(const wchar_t* name,bool writing){std::lock_guard<std::recursiv
   auto title=std::wstring(L"t:\\")+leaf;
   if(Under(logical,title)){logical=data+clientRoot+L"\\fortnitegame\\saved\\"+leaf+logical.substr(title.size());break;}
  }
+ if(clientPlatform==L"xboxone"&&(logical==package+clientRoot+L"\\ue4commandline.txt"||logical==package+clientRoot+L"\\fortnitegame\\binaries\\xboxone\\ue4commandline.txt")){
+  if(writing){SetLastError(ERROR_ACCESS_DENIED);return {};}
+  return data+clientRoot+L"\\ue4commandline.txt";
+ }
  if(Under(logical,userSpeechGraphics))logical=data+clientRoot+L"\\fortnitegame\\saved\\speech graphics"+logical.substr(userSpeechGraphics.size());
  if(Under(logical,userGame))logical=data+clientRoot+L"\\fortnitegame"+logical.substr(userGame.size());
  if(!writing&&bundledContent&&(Under(logical,data+clientRoot+L"\\fortnitegame\\content")||Under(logical,data+clientRoot+L"\\engine\\binaries\\thirdparty\\cef3\\win64")))logical=package+logical.substr(data.size());

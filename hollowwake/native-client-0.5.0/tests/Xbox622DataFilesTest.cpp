@@ -49,6 +49,13 @@ int wmain(int count,wchar_t** args){try{
  Check(API(CreateFileW)((userLocal/L"FortniteGame/Content/Paks/owned.pak").c_str(),GENERIC_WRITE,0,nullptr,OPEN_EXISTING,0,nullptr)==INVALID_HANDLE_VALUE&&GetLastError()==ERROR_ACCESS_DENIED,"Known-folder alias allowed content mutation");
  Check(API(CreateFileW)((userLocal/L"FortniteGame/Saved/outside.dll").c_str(),GENERIC_WRITE,0,nullptr,CREATE_ALWAYS,0,nullptr)==INVALID_HANDLE_VALUE&&GetLastError()==ERROR_ACCESS_DENIED,"Known-folder alias allowed executable writes");
  Check(API(CreateFileW)((userLocal/L"FortniteGame/../unrelated.txt").c_str(),GENERIC_WRITE,0,nullptr,CREATE_ALWAYS,0,nullptr)==INVALID_HANDLE_VALUE&&GetLastError()==ERROR_ACCESS_DENIED,"Known-folder alias escaped its exact game subtree");
+ // A launcher-owned command file supplies the bounded game exchange ticket;
+ // original game code cannot replace it or read unrelated launcher secrets.
+ {std::ofstream ownedCommand(data/L"6.22/UE4CommandLine.txt");ownedCommand<<"owned-command-fixture";}
+ for(const auto& name:{L"UE4CommandLine.txt",L"../../../UE4CommandLine.txt"}){
+  handle=API(CreateFile2)(name,GENERIC_READ,FILE_SHARE_READ,OPEN_EXISTING,nullptr);Check(handle!=INVALID_HANDLE_VALUE,"Native command-file alias did not open the real launcher-owned file");read=0;Check(ReadFile(handle,bytes,sizeof(bytes),&read,nullptr)&&std::string(bytes,read)=="owned-command-fixture","Native command-file alias read different bytes");CloseHandle(handle);
+  Check(API(CreateFile2)(name,GENERIC_WRITE,0,CREATE_ALWAYS,nullptr)==INVALID_HANDLE_VALUE&&GetLastError()==ERROR_ACCESS_DENIED,"Native game could overwrite launcher-owned command file");
+ }
  // Native-image literal T:\\Logs/Config/Settings aliases, scoped to Saved only.
  for(const auto& leaf:{L"Logs",L"Config",L"Settings"}){
   std::filesystem::create_directories(data/savedRelative/leaf);auto title=std::wstring(L"T:\\")+leaf+L"\\owned.txt";
