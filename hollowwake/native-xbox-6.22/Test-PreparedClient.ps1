@@ -12,7 +12,16 @@ if($LASTEXITCODE){throw 'Exact native client preparation failed'}
 $vswhere=Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
 $vs=& $vswhere -latest -products '*' -property installationPath
 $msbuild=Join-Path $vs 'MSBuild/Current/Bin/MSBuild.exe'
-& $msbuild (Join-Path $source 'NativeFileBridge.vcxproj') /t:Rebuild /p:Configuration=Release /p:Platform=x64 /p:GenerateAppxPackageOnBuild=false "/p:Native622ExportDefinition=$definition" /nologo 2>&1|Tee-Object (Join-Path $ReportDirectory 'native-file-proxy-build.log')
+$lib=Get-ChildItem (Join-Path $vs 'VC/Tools/MSVC/*/bin/Hostx64/x64/lib.exe')|Sort-Object FullName -Descending|Select-Object -First 1
+if(!$lib){throw 'MSVC export-directory librarian unavailable'}
+# LINK's mixed alias/forwarder .def handling demands local definitions for some
+# forwarders (LNK2001). LIB emits the actual export object without that bug.
+# No stub, missing-symbol suppression or forged native API is introduced.
+& $lib.FullName /nologo /machine:x64 "/def:$definition" "/out:$prepared/HWKX622.lib" 2>&1|Tee-Object (Join-Path $ReportDirectory 'native-file-proxy-exports.log')
+if($LASTEXITCODE){throw 'Native forwarding export-directory generation failed'}
+$exportObject=Join-Path $prepared 'HWKX622.exp'
+if(!(Test-Path $exportObject)){throw 'Native forwarding export object missing'}
+& $msbuild (Join-Path $source 'NativeFileBridge.vcxproj') /t:Rebuild /p:Configuration=Release /p:Platform=x64 /p:GenerateAppxPackageOnBuild=false "/p:Native622ExportObject=$exportObject" /nologo 2>&1|Tee-Object (Join-Path $ReportDirectory 'native-file-proxy-build.log')
 if($LASTEXITCODE){throw 'Native protected file proxy compilation failed'}
 $proxy=Join-Path $source 'bin/x64/Release/HWKX622.dll'
 python (Join-Path $source 'verify_prepared_client.py') $exe $proxy (Join-Path $ReportDirectory 'native-client-preparation.json') (Join-Path $ReportDirectory 'native-proxy-graph.json')
