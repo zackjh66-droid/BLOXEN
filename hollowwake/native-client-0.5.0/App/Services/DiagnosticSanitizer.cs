@@ -3,7 +3,7 @@
 using System;using System.Collections.Generic;using System.Text.RegularExpressions;
 namespace Hollowwake.Services {
  public static class DiagnosticSanitizer {
-  public static readonly HashSet<string> Kinds=new HashSet<string>(("ATTEMPT_BEGIN NATIVE_PREFLIGHT NATIVE_DYNAMIC_PREFLIGHT NATIVE_ADDITIONAL_PLATFORM_PREFLIGHT NATIVE_CLIENT_EXCEPTION NATIVE_DATA_SAVED_BRIDGE NATIVE_DATA_PAK_DISCOVERY NATIVE_PLATFORM_PREFLIGHT NATIVE_PROVIDER_PREFLIGHT NATIVE_CAPABILITY_UNAVAILABLE NATIVE_PLATFORM_LOAD_TIME_REQUIRED NATIVE_PROXY_BLOCKED NATIVE_LOAD_BLOCKED NATIVE_LOAD_FAILED NATIVE_LOAD_EXCEPTION NATIVE_STARTUP_FAILED NATIVE_STARTUP_BOUND NATIVE_THREAD_FAILED NATIVE_ENTRY NATIVE_CRASH NATIVE_CRASH_STACK_CANDIDATE NATIVE_DYNAMIC_IMPORT_MISSING NATIVE_LOAD NATIVE_STARTUP NATIVE_ROUTE NATIVE_ENGINE_OUTCOME NATIVE_MEMORY NATIVE_PRESENTATION NATIVE_WINDOW_UNAVAILABLE NATIVE_DIAGNOSTIC DEPENDENCY IMPORT UNWIND PROTECT HASH MAP RELOC STOP CALLED_UNSUPPORTED CRASH EXECUTE CLIENT_NOT_READY USER_REQUESTED CONTENT_READY CONTENT_FAILED CONTENT_INVENTORY CONTENT_TRANSFER CONTENT_DATA_READY CONTENT_DATA_PENDING CONTENT_CODE CONTENT_SPACE_BEFORE CONTENT_SPACE_AFTER OTHER_NATIVE_FAILURE").Split(' '));
+  public static readonly HashSet<string> Kinds=new HashSet<string>(("ATTEMPT_BEGIN NATIVE_PREFLIGHT NATIVE_DYNAMIC_PREFLIGHT NATIVE_ADDITIONAL_PLATFORM_PREFLIGHT NATIVE_CLIENT_EXCEPTION NATIVE_DATA_SAVED_BRIDGE NATIVE_DATA_PAK_DISCOVERY NATIVE_PLATFORM_PREFLIGHT NATIVE_PROVIDER_PREFLIGHT NATIVE_CAPABILITY_UNAVAILABLE NATIVE_PLATFORM_LOAD_TIME_REQUIRED NATIVE_PROXY_BLOCKED NATIVE_LOAD_BLOCKED NATIVE_LOAD_FAILED NATIVE_LOAD_EXCEPTION NATIVE_STARTUP_FAILED NATIVE_STARTUP_BOUND NATIVE_THREAD_FAILED NATIVE_ENTRY NATIVE_CRASH NATIVE_CRASH_STACK_CANDIDATE NATIVE_DYNAMIC_IMPORT_MISSING NATIVE_LOAD NATIVE_STARTUP NATIVE_ROUTE NATIVE_ENGINE_OUTCOME NATIVE_MEMORY NATIVE_PRESENTATION NATIVE_WINDOW_UNAVAILABLE NATIVE_DIAGNOSTIC NATIVE_PACKAGE_METADATA DEPENDENCY IMPORT UNWIND PROTECT HASH MAP RELOC STOP CALLED_UNSUPPORTED CRASH EXECUTE CLIENT_NOT_READY USER_REQUESTED CONTENT_READY CONTENT_FAILED CONTENT_INVENTORY CONTENT_TRANSFER CONTENT_DATA_READY CONTENT_DATA_PENDING CONTENT_CODE CONTENT_SPACE_BEFORE CONTENT_SPACE_AFTER OTHER_NATIVE_FAILURE").Split(' '));
   static readonly Regex binding=new Regex(@"^[A-Za-z0-9_.-]{1,96}![A-Za-z0-9_?@$#.:~+<>\-]{1,220}$");
   static readonly Regex searchBinding=new Regex(@"[A-Za-z0-9_.-]{1,96}![A-Za-z0-9_?@$#.:~+<>\-]{1,220}");
   static readonly Regex numbers=new Regex(@"\b(code|error|HRESULT|Win32|RVA|address|target|bytes|unresolved|total|registered|missing|windowBind|controllerCount|stack_index|thread|nativeThreadExitCode|stackReserve|width|height|format|buffers|samples|quality|flags|windowed)=(-?(?:0x)?[0-9a-fA-F]{1,20})(?=\s|;|,|$)");
@@ -48,6 +48,17 @@ namespace Hollowwake.Services {
    var result=new List<Dictionary<string,object>>();
    foreach(var line in (text??"").Split(new[]{'\n'},StringSplitOptions.RemoveEmptyEntries)){
     string kind=null;foreach(Match word in Regex.Matches(line,@"\b[A-Z][A-Z0-9_]{1,60}\b"))if(Kinds.Contains(word.Value)){kind=word.Value;break;}if(kind==null)continue;
+    if(kind=="NATIVE_PACKAGE_METADATA"){
+     // This kind has its own complete grammar. A malformed digest, extra text,
+     // URL, arbitrary filename or embedded credential cannot become metadata.
+     var metadata=Regex.Match(line,@"\ANATIVE_PACKAGE_METADATA code=([123]) (?:(?:bytes=([1-9][0-9]{0,6}) sha256=([a-f0-9]{64}))|(?:Win32=([1-9][0-9]{0,9}))|(?:HRESULT=(-[0-9]{1,10})))\r?\z");
+     if(!metadata.Success)continue;
+     var fields=new Dictionary<string,object>{{"code",metadata.Groups[1].Value}};
+     if(metadata.Groups[3].Success){int size;if(!Int32.TryParse(metadata.Groups[2].Value,out size)||size>4194304)continue;fields["bytes"]=size.ToString();fields["sha256"]=metadata.Groups[3].Value;}
+     else if(metadata.Groups[4].Success){uint error;if(!UInt32.TryParse(metadata.Groups[4].Value,out error))continue;fields["Win32"]=error.ToString();}
+     else{int status;if(!Int32.TryParse(metadata.Groups[5].Value,out status)||status>=0)continue;fields["HRESULT"]=status.ToString();}
+     result.Add(new Dictionary<string,object>{{"kind",kind},{"values",fields}});continue;
+    }
     var values=new Dictionary<string,object>();foreach(Match m in numbers.Matches(line))values[m.Groups[1].Value]=m.Groups[2].Value;
     if(kind=="NATIVE_PRESENTATION"){var stages=new[]{"request","native-create","composition-attach","native-hwnd-request","native-hwnd-create","unsupported-request","unsupported-format"};for(int i=0;i<stages.Length;i++)if(line.Contains("stage="+stages[i]+" ")){values["code"]=(i+1).ToString();break;}}
     if(kind=="NATIVE_CRASH"){

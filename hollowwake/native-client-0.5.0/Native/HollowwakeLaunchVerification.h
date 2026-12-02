@@ -7,6 +7,7 @@
 #include <thread>
 #include <chrono>
 #include "InstalledPackageAudit.h"
+#include "PackageMetadataEvidence.h"
 namespace Hollowwake {
 using LaunchVerificationLog=void(*)(const std::string&);
 inline HRESULT VerifySignedHollowwakePackage(LaunchVerificationLog log){
@@ -25,6 +26,10 @@ inline HRESULT VerifySignedHollowwakePackage(LaunchVerificationLog log){
   std::this_thread::sleep_for(std::chrono::milliseconds(250));
  }
  if(!healthy){if(log)log("NATIVE_LOAD_BLOCKED OS package status is unusable flags="+std::to_string(statusFlags));if(log)AuditInstalledPackage(log);return HRESULT_FROM_WIN32(ERROR_INVALID_STATE);}
+ if(log){
+  log("NATIVE_DIAGNOSTIC code=915 flags="+std::to_string(package->IsDevelopmentMode?1u:0u)+" registered="+std::to_string(static_cast<unsigned>(signature)));
+  CollectPackageMetadata(std::wstring(package->InstalledLocation->Path->Data()),log);
+ }
  if(log)log("NATIVE_DIAGNOSTIC code=903");
  bool integrity=false;
  try{integrity=concurrency::create_task(package->VerifyContentIntegrityAsync()).get();}

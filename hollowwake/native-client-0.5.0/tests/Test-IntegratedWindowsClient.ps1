@@ -410,6 +410,10 @@ public class HwIntegratedActivation{public static uint Launch(string id){var m=(
   $result.failure='Original engine survived, but an authenticated original lobby has not been established. Review actual game logs and captures before any release claim.'
   $result.goalRequiresEvidenceReview=$true
  }
+ if($data-and $package-and $result.launchButtonInvoked){
+  try{& (Join-Path $PSScriptRoot 'Test-InstalledMetadataEvidence.ps1') -InstalledRoot $package.InstallLocation -NativeLog (Join-Path $data 'native-launch.log') -OutputPath (Join-Path $OutputDirectory 'installed-metadata-evidence.json');$result.packageMetadataCollected=$true}
+  catch{$result.packageMetadataCollected=$false;$result.metadataEvidenceFailure='Installed signing-metadata evidence did not match independent Windows reads';if(!$result.failure){$result.failure=$result.metadataEvidenceFailure}}
+ }
  # Revoke only this temporary account's linked sessions, never another user's.
  if($browser-and $result.testAccount){try{$devices=Invoke-RestMethod -Uri ($origin+'/api/devices') -WebSession $browser -TimeoutSec 30;foreach($device in $devices.devices){$null=Post '/api/devices/revoke' @{id=$device.id}};$null=Post '/api/auth/sign-out' @{}}catch{Write-Host 'Temporary test-session cleanup could not complete; no credential was exported'}}
  if($applicationPid){Stop-Process -Id $applicationPid -Force -ErrorAction SilentlyContinue}
