@@ -14,7 +14,7 @@
 namespace {
 std::atomic<DataFilesFailureLogger> failureLogger{nullptr};
 std::atomic<DataFilesLogger> dataLogger{nullptr};std::atomic<unsigned> pakFindLogs{0};
-std::recursive_mutex gate;std::wstring package,data,cwd,userGame,userSpeechGraphics;bool bundledContent=false;std::map<std::wstring,std::wstring> code;
+std::recursive_mutex gate;std::wstring package,data,cwd,userGame,userSpeechGraphics;std::wstring clientRoot=L"\\6.21";std::wstring clientPlatform=L"win64";bool bundledContent=false;std::map<std::wstring,std::wstring> code;
 std::wstring Fold(std::wstring value){for(auto& c:value){if(c==L'/')c=L'\\';if(c>=L'A'&&c<=L'Z')c+=32;}if(value.compare(0,4,L"\\\\?\\")==0)value=value.substr(4);return value;}
 bool Under(const std::wstring& path,const std::wstring& root){return !root.empty()&&(path==root||path.compare(0,root.size()+1,root+L"\\")==0);}
 std::wstring Absolute(const wchar_t* value,bool preserveCase=false){if(!value||wcsnlen_s(value,32768)==32768){SetLastError(ERROR_INVALID_PARAMETER);return {};}
@@ -26,13 +26,13 @@ std::wstring Absolute(const wchar_t* value,bool preserveCase=false){if(!value||w
 }
 bool Executable(const std::wstring& name){auto position=name.find_last_of(L'.');auto ext=position==std::wstring::npos?L"":name.substr(position);for(auto bad:{L".exe",L".dll",L".sys",L".com",L".bat",L".cmd",L".ps1",L".vbs",L".msi",L".appx",L".msix"})if(ext==bad)return true;return false;}
 std::wstring Map(const wchar_t* name,bool writing){std::lock_guard<std::recursive_mutex> lock(gate);auto logical=Absolute(name);if(logical.empty())return {};
- if(Under(logical,userSpeechGraphics))logical=data+L"\\6.21\\fortnitegame\\saved\\speech graphics"+logical.substr(userSpeechGraphics.size());
- if(Under(logical,userGame))logical=data+L"\\6.21\\fortnitegame"+logical.substr(userGame.size());
- if(!writing&&bundledContent&&(Under(logical,data+L"\\6.21\\fortnitegame\\content")||Under(logical,data+L"\\6.21\\engine\\binaries\\thirdparty\\cef3\\win64")))logical=package+logical.substr(data.size());
+ if(Under(logical,userSpeechGraphics))logical=data+clientRoot+L"\\fortnitegame\\saved\\speech graphics"+logical.substr(userSpeechGraphics.size());
+ if(Under(logical,userGame))logical=data+clientRoot+L"\\fortnitegame"+logical.substr(userGame.size());
+ if(!writing&&bundledContent&&(Under(logical,data+clientRoot+L"\\fortnitegame\\content")||Under(logical,data+clientRoot+L"\\engine\\binaries\\thirdparty\\cef3\\win64")))logical=package+logical.substr(data.size());
  auto exact=code.find(logical);if(exact!=code.end()){if(writing){SetLastError(ERROR_ACCESS_DENIED);return {};}return exact->second;}
  if(Executable(logical)){SetLastError(ERROR_ACCESS_DENIED);return {};}
- auto root=package+L"\\6.21";if(!writing&&bundledContent&&(Under(logical,root+L"\\fortnitegame\\content")||Under(logical,root+L"\\engine\\binaries\\thirdparty\\cef3\\win64")))return logical;if(writing&&(Under(logical,root+L"\\fortnitegame\\content")||Under(logical,data+L"\\6.21\\fortnitegame\\content")||Under(logical,root+L"\\engine\\binaries\\thirdparty\\cef3\\win64")||Under(logical,data+L"\\6.21\\engine\\binaries\\thirdparty\\cef3\\win64"))){SetLastError(ERROR_ACCESS_DENIED);return {};}if(Under(logical,root)){auto target=data+L"\\6.21"+logical.substr(root.size());if(!writing){WIN32_FILE_ATTRIBUTE_DATA attrs={};if(!GetFileAttributesExFromAppW(target.c_str(),GetFileExInfoStandard,&attrs)&&GetFileAttributesExFromAppW(logical.c_str(),GetFileExInfoStandard,&attrs))return logical;}return target;}
- if(Under(logical,data+L"\\6.21"))return logical;
+ auto root=package+clientRoot;if(!writing&&bundledContent&&(Under(logical,root+L"\\fortnitegame\\content")||Under(logical,root+L"\\engine\\binaries\\thirdparty\\cef3\\win64")))return logical;if(writing&&(Under(logical,root+L"\\fortnitegame\\content")||Under(logical,data+clientRoot+L"\\fortnitegame\\content")||Under(logical,root+L"\\engine\\binaries\\thirdparty\\cef3\\win64")||Under(logical,data+clientRoot+L"\\engine\\binaries\\thirdparty\\cef3\\win64"))){SetLastError(ERROR_ACCESS_DENIED);return {};}if(Under(logical,root)){auto target=data+clientRoot+logical.substr(root.size());if(!writing){WIN32_FILE_ATTRIBUTE_DATA attrs={};if(!GetFileAttributesExFromAppW(target.c_str(),GetFileExInfoStandard,&attrs)&&GetFileAttributesExFromAppW(logical.c_str(),GetFileExInfoStandard,&attrs))return logical;}return target;}
+ if(Under(logical,data+clientRoot))return logical;
  SetLastError(ERROR_ACCESS_DENIED);return {};
 }
 DWORD WINAPI FullPathW(LPCWSTR name,DWORD capacity,LPWSTR output,LPWSTR* filePart){
@@ -66,7 +66,7 @@ BOOL WINAPI AttributesEx(LPCWSTR name,GET_FILEEX_INFO_LEVELS level,LPVOID output
 DWORD WINAPI Attributes(LPCWSTR name){WIN32_FILE_ATTRIBUTE_DATA result={};return AttributesEx(name,GetFileExInfoStandard,&result)?result.dwFileAttributes:INVALID_FILE_ATTRIBUTES;}
 HANDLE FindMapped(LPCWSTR name,FINDEX_INFO_LEVELS level,LPVOID output,FINDEX_SEARCH_OPS operation,LPVOID filter,DWORD flags,const char* api){auto path=Map(name,false);if(path.empty())return INVALID_HANDLE_VALUE;
  auto result=FindFirstFileExFromAppW(path.c_str(),level,output,operation,filter,flags);auto error=GetLastError();
- if((Under(path,data+L"\\6.21\\fortnitegame\\content\\paks")||Under(path,package+L"\\6.21\\fortnitegame\\content\\paks"))&&pakFindLogs.fetch_add(1)<16)if(auto logger=dataLogger.load())logger(std::string("NATIVE_DATA_PAK_DISCOVERY api=")+api+" route="+(Under(path,data)?"downloaded-data":"installed-package")+" found="+(result!=INVALID_HANDLE_VALUE?"true":"false")+" error="+std::to_string(result!=INVALID_HANDLE_VALUE?0:error));
+ if((Under(path,data+clientRoot+L"\\fortnitegame\\content\\paks")||Under(path,package+clientRoot+L"\\fortnitegame\\content\\paks"))&&pakFindLogs.fetch_add(1)<16)if(auto logger=dataLogger.load())logger(std::string("NATIVE_DATA_PAK_DISCOVERY api=")+api+" route="+(Under(path,data)?"downloaded-data":"installed-package")+" found="+(result!=INVALID_HANDLE_VALUE?"true":"false")+" error="+std::to_string(result!=INVALID_HANDLE_VALUE?0:error));
  SetLastError(error);return result;
 }
 HANDLE WINAPI Find(LPCWSTR name,FINDEX_INFO_LEVELS level,LPVOID output,FINDEX_SEARCH_OPS operation,LPVOID filter,DWORD flags){return FindMapped(name,level,output,operation,filter,flags,"FindFirstFileExW");}
@@ -75,7 +75,7 @@ BOOL WINAPI Directory(LPCWSTR name,LPSECURITY_ATTRIBUTES security){auto path=Map
 BOOL WINAPI Delete(LPCWSTR name){auto path=Map(name,true);return !path.empty()&&DeleteFileFromAppW(path.c_str());}
 BOOL WINAPI RemoveDataDirectory(LPCWSTR name){auto path=Map(name,true);return !path.empty()&&RemoveDirectoryFromAppW(path.c_str());}
 DWORD WINAPI Current(DWORD capacity,LPWSTR output){std::lock_guard<std::recursive_mutex> lock(gate);if(cwd.empty()){SetLastError(ERROR_PATH_NOT_FOUND);return 0;}DWORD needed=(DWORD)cwd.size()+1;if(capacity<needed)return needed;if(!output){SetLastError(ERROR_INVALID_PARAMETER);return 0;}std::wmemcpy(output,cwd.c_str(),needed);return needed-1;}
-BOOL WINAPI SetCurrent(LPCWSTR name){std::lock_guard<std::recursive_mutex> lock(gate);auto logical=Absolute(name);if(!Under(logical,package+L"\\6.21")&&!Under(logical,data+L"\\6.21")&&!Under(logical,userGame)){SetLastError(ERROR_ACCESS_DENIED);return FALSE;}auto attr=Attributes(logical.c_str());if(attr==INVALID_FILE_ATTRIBUTES||!(attr&FILE_ATTRIBUTE_DIRECTORY)){SetLastError(ERROR_PATH_NOT_FOUND);return FALSE;}cwd=logical;return TRUE;}
+BOOL WINAPI SetCurrent(LPCWSTR name){std::lock_guard<std::recursive_mutex> lock(gate);auto logical=Absolute(name);if(!Under(logical,package+clientRoot)&&!Under(logical,data+clientRoot)&&!Under(logical,userGame)){SetLastError(ERROR_ACCESS_DENIED);return FALSE;}auto attr=Attributes(logical.c_str());if(attr==INVALID_FILE_ATTRIBUTES||!(attr&FILE_ATTRIBUTE_DIRECTORY)){SetLastError(ERROR_PATH_NOT_FOUND);return FALSE;}cwd=logical;return TRUE;}
 }
 std::wstring MapReadOnlyImageFile(const wchar_t* name){
  std::lock_guard<std::recursive_mutex> lock(gate);auto logical=Absolute(name);if(logical.empty())return {};
@@ -86,7 +86,9 @@ std::wstring MapReadOnlyImageFile(const wchar_t* name){
 }
 void ConfigureDataFilesLogger(DataFilesLogger logger){dataLogger.store(logger);}
 void ConfigureDataFilesFailureLogger(DataFilesFailureLogger logger){failureLogger.store(logger);}
-bool ConfigureDataFiles(const wchar_t* packageRoot,const wchar_t* localRoot){std::lock_guard<std::recursive_mutex> lock(gate);if(!packageRoot||!localRoot)return false;auto p=Fold(packageRoot),d=Fold(localRoot);while(!p.empty()&&p.back()==L'\\')p.pop_back();while(!d.empty()&&d.back()==L'\\')d.pop_back();if(p.empty()||d.empty()||p==d)return false;if(!package.empty())return package==p&&data==d;package=p;data=d;WIN32_FILE_ATTRIBUTE_DATA marker={};bundledContent=GetFileAttributesExFromAppW((package+L"\\bundled-content.json").c_str(),GetFileExInfoStandard,&marker)&&!(marker.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY);cwd=package+L"\\6.21\\fortnitegame\\binaries\\win64";return true;}
+static bool ConfigureProfileDataFiles(const wchar_t* packageRoot,const wchar_t* localRoot,bool xbox622){std::lock_guard<std::recursive_mutex> lock(gate);if(!packageRoot||!localRoot)return false;auto p=Fold(packageRoot),d=Fold(localRoot);while(!p.empty()&&p.back()==L'\\')p.pop_back();while(!d.empty()&&d.back()==L'\\')d.pop_back();if(p.empty()||d.empty()||p==d)return false;auto root=xbox622?L"\\6.22":L"\\6.21";auto platform=xbox622?L"xboxone":L"win64";if(!package.empty())return package==p&&data==d&&clientRoot==root&&clientPlatform==platform;package=p;data=d;clientRoot=root;clientPlatform=platform;WIN32_FILE_ATTRIBUTE_DATA marker={};bundledContent=GetFileAttributesExFromAppW((package+L"\\bundled-content.json").c_str(),GetFileExInfoStandard,&marker)&&!(marker.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY);cwd=package+clientRoot+L"\\fortnitegame\\binaries\\"+clientPlatform;return true;}
+bool ConfigureDataFiles(const wchar_t* packageRoot,const wchar_t* localRoot){return ConfigureProfileDataFiles(packageRoot,localRoot,false);}
+bool ConfigureXbox622DataFiles(const wchar_t* packageRoot,const wchar_t* localRoot){return ConfigureProfileDataFiles(packageRoot,localRoot,true);}
 bool ConfigureDataFilesUserLocal(const wchar_t* actual){std::lock_guard<std::recursive_mutex> lock(gate);if(!actual||!actual[0]||wcsnlen_s(actual,32768)==32768||data.empty())return false;auto path=Fold(actual);while(!path.empty()&&path.back()==L'\\')path.pop_back();if(path.size()<3||path[1]!=L':'||path[2]!=L'\\'||path.find(L"..")!=std::wstring::npos||Under(path,package)||Under(path,data))return false;auto alias=path+L"\\fortnitegame";if(!userGame.empty())return userGame==alias;userGame=alias;return true;}
 bool ConfigureDataFilesSpeechGraphics(const wchar_t* actual){
  std::lock_guard<std::recursive_mutex> lock(gate);
@@ -97,14 +99,14 @@ bool ConfigureDataFilesSpeechGraphics(const wchar_t* actual){
  // This parent was created by normal Saved/config startup handling. Create and
  // validate the real scoped SDK root so Boost's recursive directory creation
  // terminates here instead of inspecting/writing the unrelated user folder.
- auto target=data+L"\\6.21\\fortnitegame\\saved\\speech graphics";
+ auto target=data+clientRoot+L"\\fortnitegame\\saved\\speech graphics";
  if(!CreateDirectoryFromAppW(target.c_str(),nullptr)&&GetLastError()!=ERROR_ALREADY_EXISTS)return false;
  WIN32_FILE_ATTRIBUTE_DATA attributes={};if(!GetFileAttributesExFromAppW(target.c_str(),GetFileExInfoStandard,&attributes))return false;
  if(!(attributes.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY)||(attributes.dwFileAttributes&FILE_ATTRIBUTE_REPARSE_POINT)){SetLastError(ERROR_ACCESS_DENIED);return false;}
  userSpeechGraphics=alias;return true;
 }
 bool RegisterCodeFileAlias(const wchar_t* original,const wchar_t* physical){std::lock_guard<std::recursive_mutex> lock(gate);if(!original||!physical||package.empty())return false;auto o=Fold(original),p=Fold(physical);for(auto path:{o,p})if(path.empty()||path[0]==L'\\'||path.find(L':')!=std::wstring::npos||path.find(L"..")!=std::wstring::npos)return false;if(!Executable(o)||!Executable(p))return false;auto key=package+L"\\"+o,value=package+L"\\"+p;auto old=code.find(key);if(old!=code.end())return old->second==value;code[key]=value;code[value]=value;return true;}
-void* ResolveDataFileImport(const char* dll,const char* name){if(!dll||!name||(_stricmp(dll,"kernel32.dll")&&_stricmp(dll,"kernelbase.dll")&&_strnicmp(dll,"api-ms-win-core-file",20)&&_strnicmp(dll,"api-ms-win-core-processenvironment-",33)))return nullptr;
+void* ResolveDataFileImport(const char* dll,const char* name){if(!dll||!name||(_stricmp(dll,"kernel32.dll")&&_stricmp(dll,"kernelbase.dll")&&_stricmp(dll,"kernelx.dll")&&_strnicmp(dll,"api-ms-win-core-file",20)&&_strnicmp(dll,"api-ms-win-core-processenvironment-",33)))return nullptr;
 #define API(n,f) if(!strcmp(name,n))return reinterpret_cast<void*>(&f)
  API("GetFullPathNameW",FullPathW);API("GetFullPathNameA",FullPathA);API("CreateFileW",Open);API("CreateFileA",OpenA);API("GetFileAttributesW",Attributes);API("GetFileAttributesExW",AttributesEx);API("FindFirstFileExW",Find);API("FindFirstFileW",First);API("CreateDirectoryW",Directory);API("DeleteFileW",Delete);API("RemoveDirectoryW",RemoveDataDirectory);API("GetCurrentDirectoryW",Current);API("SetCurrentDirectoryW",SetCurrent);
 #undef API

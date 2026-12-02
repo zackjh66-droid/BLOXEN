@@ -8,6 +8,9 @@ void ConfigureDataFilesLogger(DataFilesLogger);
 using DataFilesFailureLogger=void(*)(const wchar_t*,DWORD);
 void ConfigureDataFilesFailureLogger(DataFilesFailureLogger);
 bool ConfigureDataFiles(const wchar_t* packageRoot,const wchar_t* localDataRoot);
+// Separate immutable profile for the selected native Xbox 6.22 candidate.
+// Does not implement or substitute Xbox graphics/title-memory operations.
+bool ConfigureXbox622DataFiles(const wchar_t* packageRoot,const wchar_t* localDataRoot);
 // Exact own-user known-folder alias; all I/O still lands in this app's scoped
 // game data, with immutable content and executable restrictions retained.
 bool ConfigureDataFilesUserLocal(const wchar_t* actualLocalAppData);
