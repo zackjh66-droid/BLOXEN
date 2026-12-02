@@ -1,0 +1,273 @@
+{
+  "build": "6.22-CL-4538154",
+  "archiveOrigin": "https://archive.org/download/fortnite-xbox-one-dumps/Fortnite_1.0.453.8154_neutral__d5xxtpggmzx6p.zip",
+  "archiveBytes": 13418486878,
+  "archiveSha256": "bd4876e0fc28b724d8c1aea049711ac39ea4a840faf83a46f535ccfc91827825",
+  "archiveSha1": "bc03109b8ac8172a02941cdbeff63cb5b429bc38",
+  "fullArchiveVerifiedByOperator": true,
+  "payloadBytes": 13754595494,
+  "payloadFileCount": 105,
+  "selectedPurpose": "Native code and original manifest/resources for strict SDK compatibility assessment only; full game assets are not staged by this plan",
+  "files": [
+    {
+      "name": "Mount/AppxManifest.xml",
+      "bytes": 6195,
+      "compressedBytes": 1569,
+      "offset": 31868174,
+      "method": 8,
+      "crc32": 919099012,
+      "flags": 0,
+      "sha256": "101c1c9eec4b672e199a552727133e931cabe36a17ac3cf6ece587120d0318ab"
+    },
+    {
+      "name": "Mount/FortniteGame/Binaries/XboxOne/FortniteClient-XboxOne-Shipping.exe",
+      "bytes": 112698368,
+      "compressedBytes": 39532808,
+      "offset": 32512152,
+      "method": 8,
+      "crc32": 4013025936,
+      "flags": 0,
+      "sha256": "5f1e458509f3eda496c5d8caa9b963702423e8a86418ca1776f7ee4e84472a80"
+    },
+    {
+      "name": "Mount/GameChat2.dll",
+      "bytes": 643584,
+      "compressedBytes": 322781,
+      "offset": 13401673195,
+      "method": 8,
+      "crc32": 1536720540,
+      "flags": 0,
+      "sha256": "9d2c7f4adf178a2d2d38c446d827a44a41fbd7b92f0481c4144120873b8694b6"
+    },
+    {
+      "name": "Mount/Microsoft.Xbox.Services.dll",
+      "bytes": 28378112,
+      "compressedBytes": 7203093,
+      "offset": 13401997610,
+      "method": 8,
+      "crc32": 1113763671,
+      "flags": 0,
+      "sha256": "2cc753e4fdfcde309de81edd87e4bd24a4b49f74ac6d38fb42d51adfb4a91bd9"
+    },
+    {
+      "name": "Mount/Resources/ar/resources.resw",
+      "bytes": 522,
+      "compressedBytes": 224,
+      "offset": 13409200861,
+      "method": 8,
+      "crc32": 3211445027,
+      "flags": 0,
+      "sha256": "3e539a62b23f55eee9dbc57ccabeeda4ffbb4136feca78910bc53bbb9dfee1be"
+    },
+    {
+      "name": "Mount/Resources/de-DE/resources.resw",
+      "bytes": 522,
+      "compressedBytes": 224,
+      "offset": 13409201200,
+      "method": 8,
+      "crc32": 3211445027,
+      "flags": 0,
+      "sha256": "3e539a62b23f55eee9dbc57ccabeeda4ffbb4136feca78910bc53bbb9dfee1be"
+    },
+    {
+      "name": "Mount/Resources/en-US/resources.resw",
+      "bytes": 522,
+      "compressedBytes": 224,
+      "offset": 13409201542,
+      "method": 8,
+      "crc32": 3211445027,
+      "flags": 0,
+      "sha256": "3e539a62b23f55eee9dbc57ccabeeda4ffbb4136feca78910bc53bbb9dfee1be"
+    },
+    {
+      "name": "Mount/Resources/es-ES/resources.resw",
+      "bytes": 522,
+      "compressedBytes": 224,
+      "offset": 13409201884,
+      "method": 8,
+      "crc32": 3211445027,
+      "flags": 0,
+      "sha256": "3e539a62b23f55eee9dbc57ccabeeda4ffbb4136feca78910bc53bbb9dfee1be"
+    },
+    {
+      "name": "Mount/Resources/es-MX/resources.resw",
+      "bytes": 522,
+      "compressedBytes": 224,
+      "offset": 13409202226,
+      "method": 8,
+      "crc32": 3211445027,
+      "flags": 0,
+      "sha256": "3e539a62b23f55eee9dbc57ccabeeda4ffbb4136feca78910bc53bbb9dfee1be"
+    },
+    {
+      "name": "Mount/Resources/fr-FR/resources.resw",
+      "bytes": 522,
+      "compressedBytes": 224,
+      "offset": 13409202568,
+      "method": 8,
+      "crc32": 3211445027,
+      "flags": 0,
+      "sha256": "3e539a62b23f55eee9dbc57ccabeeda4ffbb4136feca78910bc53bbb9dfee1be"
+    },
+    {
+      "name": "Mount/Resources/it-IT/resources.resw",
+      "bytes": 522,
+      "compressedBytes": 224,
+      "offset": 13409202910,
+      "method": 8,
+      "crc32": 3211445027,
+      "flags": 0,
+      "sha256": "3e539a62b23f55eee9dbc57ccabeeda4ffbb4136feca78910bc53bbb9dfee1be"
+    },
+    {
+      "name": "Mount/Resources/ja/resources.resw",
+      "bytes": 522,
+      "compressedBytes": 224,
+      "offset": 13409203249,
+      "method": 8,
+      "crc32": 3211445027,
+      "flags": 0,
+      "sha256": "3e539a62b23f55eee9dbc57ccabeeda4ffbb4136feca78910bc53bbb9dfee1be"
+    },
+    {
+      "name": "Mount/Resources/ko-KR/resources.resw",
+      "bytes": 522,
+      "compressedBytes": 224,
+      "offset": 13409203588,
+      "method": 8,
+      "crc32": 3211445027,
+      "flags": 0,
+      "sha256": "3e539a62b23f55eee9dbc57ccabeeda4ffbb4136feca78910bc53bbb9dfee1be"
+    },
+    {
+      "name": "Mount/Resources/Logo.png",
+      "bytes": 89524,
+      "compressedBytes": 89320,
+      "offset": 13409203878,
+      "method": 8,
+      "crc32": 1630670614,
+      "flags": 0,
+      "sha256": "9fda4c0ddc84a41b88338c66ef6e1bdcee0acc9f0f22482fc57d873008d5fbc4"
+    },
+    {
+      "name": "Mount/Resources/PackageLogo.png",
+      "bytes": 89524,
+      "compressedBytes": 89320,
+      "offset": 13409293252,
+      "method": 8,
+      "crc32": 1630670614,
+      "flags": 0,
+      "sha256": "9fda4c0ddc84a41b88338c66ef6e1bdcee0acc9f0f22482fc57d873008d5fbc4"
+    },
+    {
+      "name": "Mount/Resources/pl-PL/resources.resw",
+      "bytes": 522,
+      "compressedBytes": 224,
+      "offset": 13409382685,
+      "method": 8,
+      "crc32": 3211445027,
+      "flags": 0,
+      "sha256": "3e539a62b23f55eee9dbc57ccabeeda4ffbb4136feca78910bc53bbb9dfee1be"
+    },
+    {
+      "name": "Mount/Resources/pt-BR/resources.resw",
+      "bytes": 522,
+      "compressedBytes": 224,
+      "offset": 13409383027,
+      "method": 8,
+      "crc32": 3211445027,
+      "flags": 0,
+      "sha256": "3e539a62b23f55eee9dbc57ccabeeda4ffbb4136feca78910bc53bbb9dfee1be"
+    },
+    {
+      "name": "Mount/Resources/resources.resw",
+      "bytes": 1039,
+      "compressedBytes": 333,
+      "offset": 13409383317,
+      "method": 8,
+      "crc32": 3778903173,
+      "flags": 0,
+      "sha256": "e7f5d0e98a3e49978d37a2659ff0c5ccb3857a19ecf7c6c6c9091d6daf813810"
+    },
+    {
+      "name": "Mount/Resources/ru-RU/resources.resw",
+      "bytes": 522,
+      "compressedBytes": 224,
+      "offset": 13409383762,
+      "method": 8,
+      "crc32": 3211445027,
+      "flags": 0,
+      "sha256": "3e539a62b23f55eee9dbc57ccabeeda4ffbb4136feca78910bc53bbb9dfee1be"
+    },
+    {
+      "name": "Mount/Resources/SmallLogo.png",
+      "bytes": 123149,
+      "compressedBytes": 46055,
+      "offset": 13409384052,
+      "method": 8,
+      "crc32": 3690163243,
+      "flags": 0,
+      "sha256": "2823f1ce9626429002f759638335eb08debf3798e89a02eba8c666bbe9d5d43f"
+    },
+    {
+      "name": "Mount/Resources/SplashScreen.png",
+      "bytes": 3220653,
+      "compressedBytes": 2917586,
+      "offset": 13409430166,
+      "method": 8,
+      "crc32": 3912549721,
+      "flags": 0,
+      "sha256": "e0ef6ceab13600d88bdb1e80677de975470411681d5244942d1f215fa47edfca"
+    },
+    {
+      "name": "Mount/Resources/tr-TR/resources.resw",
+      "bytes": 522,
+      "compressedBytes": 224,
+      "offset": 13412347866,
+      "method": 8,
+      "crc32": 3211445027,
+      "flags": 0,
+      "sha256": "3e539a62b23f55eee9dbc57ccabeeda4ffbb4136feca78910bc53bbb9dfee1be"
+    },
+    {
+      "name": "Mount/Resources/WideLogo.png",
+      "bytes": 362158,
+      "compressedBytes": 362066,
+      "offset": 13412348156,
+      "method": 8,
+      "crc32": 1749874567,
+      "flags": 0,
+      "sha256": "c591cb7a18e2a557e74c05fe10ce3bbd7036db5be39fc30bb0807c18a551eed8"
+    },
+    {
+      "name": "Mount/Resources/zh-CN/resources.resw",
+      "bytes": 522,
+      "compressedBytes": 224,
+      "offset": 13412710332,
+      "method": 8,
+      "crc32": 3211445027,
+      "flags": 0,
+      "sha256": "3e539a62b23f55eee9dbc57ccabeeda4ffbb4136feca78910bc53bbb9dfee1be"
+    },
+    {
+      "name": "Mount/Resources/zh-HK/resources.resw",
+      "bytes": 522,
+      "compressedBytes": 224,
+      "offset": 13412710674,
+      "method": 8,
+      "crc32": 3211445027,
+      "flags": 0,
+      "sha256": "3e539a62b23f55eee9dbc57ccabeeda4ffbb4136feca78910bc53bbb9dfee1be"
+    },
+    {
+      "name": "Mount/resources.pri",
+      "bytes": 3736,
+      "compressedBytes": 1037,
+      "offset": 13412710964,
+      "method": 8,
+      "crc32": 1796756904,
+      "flags": 0,
+      "sha256": "5af1f30ae753e4d3aa78eefc68e19cb15855d81caa4db747f317e0630aeedbc7"
+    }
+  ]
+}

@@ -13,6 +13,7 @@ on:
         options:
           - '[no-private-inputs]'
           - '[integrated-windows] [reuse-providers]'
+          - '[native-xbox622] [no-private-inputs]'
 permissions:
   contents: read
   actions: read
@@ -21,7 +22,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    if: ${{ !contains((github.event.head_commit.message || inputs.build_mode), '[startup-workbench]') }}
+    if: ${{ !contains((github.event.head_commit.message || inputs.build_mode), '[startup-workbench]') && !contains((github.event.head_commit.message || inputs.build_mode), '[native-xbox622]') }}
     runs-on: windows-2022
     timeout-minutes: 120
     steps:
@@ -298,3 +299,31 @@ jobs:
         if: ${{ always() && contains((github.event.head_commit.message || inputs.build_mode), '[integrated-windows]') && (steps.private_source.outcome != 'success' || steps.integrated_windows.outcome != 'success') }}
         shell: powershell
         run: throw 'Actual integrated client test did not pass. Artifacts were retained; build success does not establish game startup or a lobby.'
+
+  native_xbox622_assessment:
+    if: ${{ github.event_name == 'workflow_dispatch' && contains(inputs.build_mode, '[native-xbox622]') }}
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify actual native Xbox code and original manifest privately
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check pefile==2024.8.26
+          if($LASTEXITCODE){throw 'PE parser installation failed'}
+          python hollowwake/native-xbox-6.22/inspect_inputs.py hollowwake/native-xbox-6.22/inspection-inputs.json "$env:RUNNER_TEMP/HollowwakeNative622Assessment" "$env:GITHUB_WORKSPACE/artifacts/native-xbox622-assessment"
+          if($LASTEXITCODE){throw 'Private native input verification failed'}
+      - name: Check original native manifest using strict SDK validation
+        shell: pwsh
+        run: |
+          ./hollowwake/native-xbox-6.22/Test-NativeManifest.ps1 -PrivateDirectory "$env:RUNNER_TEMP/HollowwakeNative622Assessment" -ReportDirectory "$env:GITHUB_WORKSPACE/artifacts/native-xbox622-assessment"
+      - name: Retain only SDK results and dependency metadata, never native game files
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hollowwake-native-xbox622-assessment
+          path: artifacts/native-xbox622-assessment/
+          if-no-files-found: warn
+          retention-days: 14
