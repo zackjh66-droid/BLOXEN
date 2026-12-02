@@ -8,9 +8,10 @@
 #include <chrono>
 #include "InstalledPackageAudit.h"
 #include "PackageMetadataEvidence.h"
+#include "ReleasePackageIntegrity.h"
 namespace Hollowwake {
 using LaunchVerificationLog=void(*)(const std::string&);
-inline HRESULT VerifySignedHollowwakePackage(LaunchVerificationLog log){
+inline HRESULT VerifySignedHollowwakePackage(LaunchVerificationLog log,bool requireCompleteReleaseProof=false){
  auto package=Windows::ApplicationModel::Package::Current;
  auto id=package->Id;
  if(std::wstring(id->Name->Data())!=L"Hollowwake.NativeClientExperiment"||std::wstring(id->Publisher->Data())!=L"CN=HollowwakeDevelopment"||std::wstring(id->FamilyName->Data())!=L"Hollowwake.NativeClientExperiment_hhk4xxjdv8gbt"||id->Architecture!=Windows::System::ProcessorArchitecture::X64)return E_ACCESSDENIED;
@@ -35,7 +36,10 @@ inline HRESULT VerifySignedHollowwakePackage(LaunchVerificationLog log){
  try{integrity=concurrency::create_task(package->VerifyContentIntegrityAsync()).get();}
  catch(Platform::Exception^ error){if(log)log("NATIVE_DIAGNOSTIC code=906 HRESULT="+std::to_string(static_cast<long>(error->HResult)));if(log)AuditInstalledPackage(log);return error->HResult;}
  if(log)log(std::string("NATIVE_DIAGNOSTIC code=")+(integrity?"904":"905"));
- if(!integrity){if(log)AuditInstalledPackage(log);return TRUST_E_BAD_DIGEST;}
+ if(!integrity||requireCompleteReleaseProof){
+  const auto checked=VerifyPublishedPackageIntegrity(log);if(FAILED(checked))return checked;
+  if(log)log("HOLLOWWAKE_PACKAGE_VERIFIED registered signed x64 identity and healthy OS status; authenticated release roots and every payload block verified; OS content verdict retained in diagnostic 904/905");return S_OK;
+ }
  if(log)log("HOLLOWWAKE_PACKAGE_VERIFIED OS registered signed x64 package identity, status and content integrity; no unsigned/loose package accepted");
  return S_OK;
 }

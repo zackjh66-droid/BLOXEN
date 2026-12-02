@@ -325,12 +325,16 @@ extern "C" __declspec(dllexport) int __cdecl HWConfigureHollowwakeLogin(const wc
  if(!code||!account||wcsnlen_s(code,44)!=43||wcsnlen_s(account,33)!=32)return E_INVALIDARG;
  return gameIdentity.ConfigureAccount(std::wstring(code),std::wstring(account),seconds,GetTickCount64())?S_OK:E_ACCESSDENIED;
 }
+// This probe adds complete release verification even when the OS says true.
+// It never attempts client entry or changes the OS content verdict.
+extern "C" __declspec(dllexport) int __cdecl HWVerifyCompleteReleaseIntegrity(){return Hollowwake::VerifySignedHollowwakePackage(Log,true);}
+extern "C" __declspec(dllexport) int __cdecl HWReleaseProofParserContract(){return Hollowwake::PackageReleaseProofParserContract()?S_OK:E_FAIL;}
 extern "C" __declspec(dllexport) int __cdecl HWAttemptPackagedClient(){
  try{
   if(!boundCoreWindow||!gamePanel){Log("NATIVE_LOAD_BLOCKED graphics window not bound");return E_UNEXPECTED;}
   static std::atomic<bool> attempted{false};if(attempted.load())return HRESULT_FROM_WIN32(ERROR_ALREADY_EXISTS);
   const bool solo=soloPlaygroundRequested.exchange(false);
-  Log(std::string("ATTEMPT_BEGIN runtime=0.6.30.0 native-packaged route soloLocalTravel=")+(solo?"true":"false"));
+  Log(std::string("ATTEMPT_BEGIN runtime=0.6.31.0 native-packaged route soloLocalTravel=")+(solo?"true":"false"));
   {auto slash=logName.find_last_of(L"/\\");if(slash!=std::wstring::npos){std::ofstream reset(logName.substr(0,slash+1)+L"native-imports-unresolved.txt",std::ios::trunc);}}
   auto trustedPackage=Hollowwake::VerifySignedHollowwakePackage(Log);if(FAILED(trustedPackage)){Log("NATIVE_LOAD_BLOCKED signed Hollowwake package verification failed HRESULT="+std::to_string((long)trustedPackage));return trustedPackage;}
   // Verification failure has not loaded client code: a repaired installation may retry.

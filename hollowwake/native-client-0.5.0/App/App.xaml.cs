@@ -7,6 +7,7 @@ namespace Hollowwake
     sealed partial class App : Application
     {
         internal static bool PreviousLauncherBootInterrupted;
+        internal static bool ReleaseIntegrityProbe;
         internal static string ExecutionStage="launcher";
         internal static bool UnsupportedSelfTest;
         internal static bool NativePreflight;
@@ -24,6 +25,7 @@ namespace Hollowwake
         protected override void OnLaunched(LaunchActivatedEventArgs e)
         {
             StartupStage("app-activation");
+            ReleaseIntegrityProbe=e.Arguments=="--verify-release-integrity";
             NativePreflight=e.Arguments=="--native-preflight";
             AudioPreflight=e.Arguments=="--audio-preflight";
             WglPreflight=e.Arguments=="--wgl-preflight";

@@ -38,6 +38,11 @@ inline PackageMetadataDigest ReadPackageMetadataDigest(const std::wstring& path)
  if(status<0){result.cryptoStatus=status;return result;}
  result.bytes=static_cast<unsigned long long>(size.QuadPart);return result;
 }
+template<class Read>bool MatchPackageReleaseFiles(const std::array<PackageMetadataDigest,3>& expected,Read read){
+ for(unsigned i=0;i<3;++i){const auto& want=expected[i];if(!want.bytes||want.bytes>4*1024*1024||want.error||want.cryptoStatus<0)return false;
+  const auto actual=read(i);if(actual.error||actual.cryptoStatus<0||actual.bytes!=want.bytes||actual.hash!=want.hash)return false;
+ }return true;
+}
 template<class Log>void CollectPackageMetadata(const std::wstring& root,Log log){
  const wchar_t* files[]={L"AppxBlockMap.xml",L"AppxSignature.p7x",L"AppxMetadata\\CodeIntegrity.cat"};
  for(unsigned i=0;i<3;++i){

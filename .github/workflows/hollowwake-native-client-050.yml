@@ -208,9 +208,28 @@ jobs:
           set "HW_MESA_ARGUMENT="
           if exist "%GITHUB_WORKSPACE%\artifacts\native-client-050\mesa\mesa-build.json" set HW_MESA_ARGUMENT=-PrivateMesaDirectory "%GITHUB_WORKSPACE%\artifacts\native-client-050\mesa"
           powershell -NoProfile -File hollowwake\native-client-0.5.0\Build.ps1 %HW_MESA_ARGUMENT% -OutputDirectory "%RUNNER_TEMP%\HollowwakePrivatePackage" -PrivatePreparedDirectory "%RUNNER_TEMP%\HollowwakePrivatePrepared" -PrivateAudioDirectory "%GITHUB_WORKSPACE%\artifacts\native-client-050\audio"
+      - name: Export only verified signed release roots
+        id: release_roots
+        if: ${{ steps.private_source.outcome == 'success' && steps.input_lease.outcome == 'success' }}
+        shell: powershell
+        run: ./hollowwake/native-client-0.5.0/tests/Export-PackageTrustRoots.ps1 -PackageDirectory "$env:RUNNER_TEMP/HollowwakePrivatePackage" -OutputDirectory "$env:RUNNER_TEMP/HollowwakePackageRoots"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ steps.release_roots.outcome == 'success' }}
+        with:
+          name: hollowwake-package-trust-roots
+          path: ${{ runner.temp }}/HollowwakePackageRoots/release-roots.json
+          retention-days: 3
+      - name: Wait for exact release roots and exercise complete integrity in actual AppContainer
+        id: complete_release_integrity
+        if: ${{ steps.release_roots.outcome == 'success' }}
+        timeout-minutes: 23
+        shell: powershell
+        run: |
+          ./hollowwake/native-client-0.5.0/tests/Wait-PackageTrustRoots.ps1 -RootsPath "$env:RUNNER_TEMP/HollowwakePackageRoots/release-roots.json"
+          ./hollowwake/native-client-0.5.0/tests/Test-CompleteReleaseIntegrity.ps1 -OutputDirectory artifacts/native-client-050/CompleteReleaseIntegrity
       - name: Attempt actual signed Fortnite client with complete verified data and real account link
         id: integrated_windows
-        if: ${{ !cancelled() && steps.input_lease.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.input_lease.outcome == 'success' && steps.complete_release_integrity.outcome == 'success' }}
         timeout-minutes: 65
         continue-on-error: true
         shell: powershell

@@ -17,10 +17,12 @@ int wmain(int argc,wchar_t** argv){
  const std::string digest="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
  for(unsigned i=0;i<3;++i)assert(logs[i]=="NATIVE_PACKAGE_METADATA code="+std::to_string(i+1)+" bytes=3 sha256="+digest);
  // The bytes are actually read on each collection; no expected hash is emitted.
- const auto original=Hollowwake::ReadPackageMetadataDigest(block);Write(block,"abd");const auto changed=Hollowwake::ReadPackageMetadataDigest(block);assert(original.bytes==3&&changed.bytes==3&&original.hash!=changed.hash);
+ std::array<Hollowwake::PackageMetadataDigest,3> expected;for(auto& e:expected)e=Hollowwake::ReadPackageMetadataDigest(block);
+ auto read=[&](unsigned i){return Hollowwake::ReadPackageMetadataDigest(i==0?block:i==1?signature:catalog);};assert(Hollowwake::MatchPackageReleaseFiles(expected,read));
+ const auto original=Hollowwake::ReadPackageMetadataDigest(block);Write(block,"abd");const auto changed=Hollowwake::ReadPackageMetadataDigest(block);assert(original.bytes==3&&changed.bytes==3&&original.hash!=changed.hash);assert(!Hollowwake::MatchPackageReleaseFiles(expected,read));Write(block,"abc");assert(Hollowwake::MatchPackageReleaseFiles(expected,read));auto badExpected=expected;badExpected[1].hash[0]^=1;assert(!Hollowwake::MatchPackageReleaseFiles(badExpected,read));
  Write(block,"");auto result=Hollowwake::ReadPackageMetadataDigest(block);assert(result.error==ERROR_INVALID_DATA&&result.bytes==0);
  assert(Hollowwake::ReadPackageMetadataDigest(directory).error==ERROR_INVALID_DATA);
- assert(DeleteFileW(signature.c_str()));assert(Hollowwake::ReadPackageMetadataDigest(signature).error==ERROR_FILE_NOT_FOUND);
+ assert(DeleteFileW(signature.c_str()));assert(Hollowwake::ReadPackageMetadataDigest(signature).error==ERROR_FILE_NOT_FOUND);assert(!Hollowwake::MatchPackageReleaseFiles(expected,read));
  CREATEFILE2_EXTENDED_PARAMETERS extra={};extra.dwSize=sizeof(extra);extra.dwFileAttributes=FILE_ATTRIBUTE_NORMAL;
  auto file=CreateFile2(catalog.c_str(),GENERIC_READ|GENERIC_WRITE,0,OPEN_EXISTING,&extra);assert(file!=INVALID_HANDLE_VALUE);
  assert(Hollowwake::ReadPackageMetadataDigest(catalog).error==ERROR_SHARING_VIOLATION);
