@@ -4,6 +4,15 @@ on:
     branches: ['hollowwake/native-system-route']
     paths: ['hollowwake/native-client-0.5.0/**', 'hollowwake/client-runtime/graphics/**', 'hollowwake/runtime-native-route/**', 'hollowwake/startup-investigation/compiler_imports.py', 'hollowwake/startup-investigation/prepare_initialized_image.py', '.github/workflows/hollowwake-native-client-050.yml']
   workflow_dispatch:
+    inputs:
+      build_mode:
+        description: Explicit validation mode for manual recovery of a missing push event
+        required: true
+        type: choice
+        default: '[no-private-inputs]'
+        options:
+          - '[no-private-inputs]'
+          - '[integrated-windows] [reuse-providers]'
 permissions:
   contents: read
   actions: read
@@ -12,7 +21,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    if: ${{ !contains(github.event.head_commit.message, '[startup-workbench]') }}
+    if: ${{ !contains((github.event.head_commit.message || inputs.build_mode), '[startup-workbench]') }}
     runs-on: windows-2022
     timeout-minutes: 120
     steps:
@@ -21,7 +30,7 @@ jobs:
           persist-credentials: false
       - name: Build separate native-route package and focused production checks
         id: public_build
-        if: ${{ !(contains(github.event.head_commit.message, '[audio-only]') || contains(github.event.head_commit.message, '[providers-only]')) }}
+        if: ${{ !(contains((github.event.head_commit.message || inputs.build_mode), '[audio-only]') || contains((github.event.head_commit.message || inputs.build_mode), '[providers-only]')) }}
         shell: cmd
         run: |
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath`) do call "%%i\Common7\Tools\VsDevCmd.bat" -arch=x64
@@ -38,14 +47,14 @@ jobs:
             artifacts/native-client-050/**/*.json
           retention-days: 3
       - name: Compile runtime only for focused audio iteration
-        if: ${{ contains(github.event.head_commit.message, '[audio-only]') || contains(github.event.head_commit.message, '[providers-only]') }}
+        if: ${{ contains((github.event.head_commit.message || inputs.build_mode), '[audio-only]') || contains((github.event.head_commit.message || inputs.build_mode), '[providers-only]') }}
         shell: cmd
         run: |
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath`) do call "%%i\Common7\Tools\VsDevCmd.bat" -arch=x64
           msbuild hollowwake\native-client-0.5.0\Native\Native.vcxproj /t:Build /p:Configuration=Release /p:Platform=x64 /p:GenerateAppxPackageOnBuild=false /nologo
       - name: Create one-run private input delivery key
         id: input_key
-        if: ${{ contains(github.event.head_commit.message, '[integrated-windows]') && steps.public_build.outcome == 'success' }}
+        if: ${{ contains((github.event.head_commit.message || inputs.build_mode), '[integrated-windows]') && steps.public_build.outcome == 'success' }}
         shell: pwsh
         run: ./hollowwake/native-client-0.5.0/tests/WindowsInputKey.ps1 -Directory "$env:RUNNER_TEMP/HollowwakeInputPublicKey"
       - name: Publish only the one-run public input key
@@ -63,7 +72,7 @@ jobs:
         run: ./hollowwake/native-client-0.5.0/tests/Receive-WindowsInputLease.ps1 -OutputPath "$env:RUNNER_TEMP/hw-private-input-lease.json"
       - name: Reuse exact previously tested licensed providers
         id: reuse_providers
-        if: ${{ contains(github.event.head_commit.message, '[reuse-providers]') && steps.input_lease.outcome == 'success' }}
+        if: ${{ contains((github.event.head_commit.message || inputs.build_mode), '[reuse-providers]') && steps.input_lease.outcome == 'success' }}
         shell: powershell
         run: python hollowwake/native-client-0.5.0/tests/RestoreLicensedProviders.py "$env:RUNNER_TEMP/hw-private-input-lease.json" artifacts/native-client-050
       - name: Retrieve original provider behavior receipts
@@ -92,7 +101,7 @@ jobs:
           @{sourceCommit='d17120872a3e3ef03445fa2e12f603e195b7acd0';run=39454362155;providerArchiveSha256='233ed20ffcf8d87230c126453e6a99d36060dddb5f32ac994ec9ba6619f200dd';originalProviderArtifact=12280182348;originalReceiptArtifact=12279788622;recompiled=$false;gameExecuted=$false;xboxTested=$false}|ConvertTo-Json|Set-Content artifacts/native-client-050/reused-provider-provenance.json
       - name: Compile reviewed Mesa UWP WGL candidate
         id: mesa_candidate
-        if: ${{ always() && contains(github.event.head_commit.message, '[mesa-uwp]') }}
+        if: ${{ always() && contains((github.event.head_commit.message || inputs.build_mode), '[mesa-uwp]') }}
         continue-on-error: true
         shell: cmd
         run: |
@@ -107,7 +116,7 @@ jobs:
         run: ./hollowwake/native-client-0.5.0/mesa/Test-WglPackage.ps1 -ProviderDirectory artifacts/native-client-050/mesa -OutputDirectory artifacts/native-client-050
       - name: Compile reviewed DirectSound and UWP OpenAL candidate
         id: audio_candidate
-        if: ${{ contains(github.event.head_commit.message, '[audio-uwp]') && (!contains(github.event.head_commit.message, '[mesa-uwp]') || steps.mesa_behavior.outcome == 'success') }}
+        if: ${{ contains((github.event.head_commit.message || inputs.build_mode), '[audio-uwp]') && (!contains((github.event.head_commit.message || inputs.build_mode), '[mesa-uwp]') || steps.mesa_behavior.outcome == 'success') }}
         continue-on-error: true
         shell: cmd
         run: |
@@ -146,7 +155,7 @@ jobs:
           ./hollowwake/native-client-0.5.0/tests/Test-NeoDependency.ps1 -OutputDirectory artifacts/native-client-050
       - name: Build full private integrated client and bundled content
         id: full_content
-        if: ${{ contains(github.event.head_commit.message, '[full-content]') }}
+        if: ${{ contains((github.event.head_commit.message || inputs.build_mode), '[full-content]') }}
         shell: cmd
         run: |
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath`) do call "%%i\Common7\Tools\VsDevCmd.bat" -arch=x64
@@ -180,7 +189,7 @@ jobs:
           retention-days: 1
       - name: Private game-input packaging check; never upload its files
         id: private_source
-        if: ${{ !contains(github.event.head_commit.message, '[ui-only]') && !contains(github.event.head_commit.message, '[no-private-inputs]') && steps.public_build.outcome == 'success' && (steps.reuse_verified.outcome == 'success' || (steps.audio_behavior.outcome == 'success' && (!contains(github.event.head_commit.message, '[mesa-uwp]') || steps.mesa_behavior.outcome == 'success'))) }}
+        if: ${{ !contains((github.event.head_commit.message || inputs.build_mode), '[ui-only]') && !contains((github.event.head_commit.message || inputs.build_mode), '[no-private-inputs]') && steps.public_build.outcome == 'success' && (steps.reuse_verified.outcome == 'success' || (steps.audio_behavior.outcome == 'success' && (!contains((github.event.head_commit.message || inputs.build_mode), '[mesa-uwp]') || steps.mesa_behavior.outcome == 'success'))) }}
         timeout-minutes: 18
         continue-on-error: true
         shell: cmd
@@ -239,9 +248,9 @@ jobs:
           if(!(Test-Path $audit)-or !(Test-Path $results)){throw 'No fully hash-audited and signature-verified private candidate exists; client execution is blocked'}
           $a=Get-Content $audit -Raw|ConvertFrom-Json;$r=Get-Content $results -Raw|ConvertFrom-Json
           if($a.result-ne 'PASS private signed APPX contents match prepared hashes'-or $r.result-ne 'PASS compiled and development signature verified'-or !$r.gamePayloadIncluded){throw 'Private candidate verification did not pass; client execution is blocked'}
-          $traceRequested='${{ contains(github.event.head_commit.message, '[native-trace]') }}' -eq 'true'
-          $launcherDownload='${{ contains(github.event.head_commit.message, '[launcher-download]') }}' -eq 'true'
-          ./hollowwake/native-client-0.5.0/tests/Test-IntegratedWindowsClient.ps1 -OutputDirectory artifacts/native-client-050/IntegratedWindows -PrivateInputLeasePath "$env:RUNNER_TEMP/hw-private-input-lease.json" -AttachNativeTrace:$traceRequested -UseLauncherDownload:$launcherDownload -ProbeSoloPlayground:$('${{ contains(github.event.head_commit.message, '[solo-playground]') }}' -eq 'true')
+          $traceRequested='${{ contains((github.event.head_commit.message || inputs.build_mode), '[native-trace]') }}' -eq 'true'
+          $launcherDownload='${{ contains((github.event.head_commit.message || inputs.build_mode), '[launcher-download]') }}' -eq 'true'
+          ./hollowwake/native-client-0.5.0/tests/Test-IntegratedWindowsClient.ps1 -OutputDirectory artifacts/native-client-050/IntegratedWindows -PrivateInputLeasePath "$env:RUNNER_TEMP/hw-private-input-lease.json" -AttachNativeTrace:$traceRequested -UseLauncherDownload:$launcherDownload -ProbeSoloPlayground:$('${{ contains((github.event.head_commit.message || inputs.build_mode), '[solo-playground]') }}' -eq 'true')
       - name: Preserve recipient-encrypted signed candidate for private analysis
         id: private_encrypt
         if: ${{ always() && steps.public_build.outcome == 'success' }}
@@ -282,10 +291,10 @@ jobs:
             artifacts/native-client-050/IntegratedWindows/*.png
           retention-days: 3
       - name: Reject requested provider compilation failures
-        if: ${{ always() && ((contains(github.event.head_commit.message, '[audio-uwp]') && steps.audio_candidate.outcome != 'success') || (contains(github.event.head_commit.message, '[mesa-uwp]') && steps.mesa_candidate.outcome != 'success') || steps.audio_behavior.outcome == 'failure' || steps.mesa_behavior.outcome == 'failure') }}
+        if: ${{ always() && ((contains((github.event.head_commit.message || inputs.build_mode), '[audio-uwp]') && steps.audio_candidate.outcome != 'success') || (contains((github.event.head_commit.message || inputs.build_mode), '[mesa-uwp]') && steps.mesa_candidate.outcome != 'success') || steps.audio_behavior.outcome == 'failure' || steps.mesa_behavior.outcome == 'failure') }}
         shell: powershell
         run: throw 'Requested provider candidate did not compile. Inspect per-provider outcome and logs; no compatibility success is claimed.'
       - name: Keep requested actual-client failure distinct from successful compilation
-        if: ${{ always() && contains(github.event.head_commit.message, '[integrated-windows]') && (steps.private_source.outcome != 'success' || steps.integrated_windows.outcome != 'success') }}
+        if: ${{ always() && contains((github.event.head_commit.message || inputs.build_mode), '[integrated-windows]') && (steps.private_source.outcome != 'success' || steps.integrated_windows.outcome != 'success') }}
         shell: powershell
         run: throw 'Actual integrated client test did not pass. Artifacts were retained; build success does not establish game startup or a lobby.'
