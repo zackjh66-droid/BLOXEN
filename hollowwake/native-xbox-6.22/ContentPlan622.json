@@ -1,0 +1,376 @@
+{
+  "schema": 1,
+  "build": "6.22-CL-4538154",
+  "archive": {
+    "url": "https://archive.org/download/fortnite-xbox-one-dumps/Fortnite_1.0.453.8154_neutral__d5xxtpggmzx6p.zip",
+    "sha256": "bd4876e0fc28b724d8c1aea049711ac39ea4a840faf83a46f535ccfc91827825",
+    "bytes": 13418486878
+  },
+  "files": [
+    {
+      "path": "6.22/FortniteGame/Content/DefaultReplays/BR_FortBench.replay",
+      "bytes": 348342,
+      "sha256": "43c21dbeb076cd4544c65b97900ba3d977067de6ae157706927f2c65a6825534"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/DefaultReplays/BR_ProfileGo.replay",
+      "bytes": 1523252,
+      "sha256": "ca10d997bfa348e1f18d758f41afc91528436fd85b4a0769ac75e66129d9471b"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Legal/FortniteThirdPartySoftware.txt",
+      "bytes": 36935,
+      "sha256": "93be364985f5be64f4f6295cd34d12f49bb6c22e71b5acef70745548c5c3149e"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/AirStrike.mp4",
+      "bytes": 2067777,
+      "sha256": "9f2ea46eea8892eb2821a3b765d17ce1d9a5bdafe68ef04f4bc3b0ce7e0011ce"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/CGUpgrade.mp4",
+      "bytes": 2005846,
+      "sha256": "0c6b48fbde83b53e4b6896601c6dadc1d6d544940a9b327e5d866d967483a7ca"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/CPUpgrade.mp4",
+      "bytes": 1596423,
+      "sha256": "1fbb9dc05fc1c888bc9092c0dc7739f78596d52b8a80841d8be1daa275ab7efa"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/Events/Blockbuster_2018.mp4",
+      "bytes": 12561443,
+      "sha256": "5ae104c96602475ac721316f56d91a90dc14b2411d0269a11896466b41c6a58e"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/Events/HE2017.mp4",
+      "bytes": 53254626,
+      "sha256": "9eff621ac5cfd9a61afe211753522ddac6be542a94d157a16ac1929db1f8a112"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/Events/Into_The_Storm_2018.mp4",
+      "bytes": 15765104,
+      "sha256": "9d77a9e7605d0dca828c316e5cb063a270d29b6f7ce856f251463522c7aae8fa"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/Events/Spring2018.mp4",
+      "bytes": 12856063,
+      "sha256": "c6dac5db2416a8ed7e7f81361bd161e5c502b6fe026af47865cca6a7bd26da5f"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/Events/Winter2017.mp4",
+      "bytes": 48540885,
+      "sha256": "758675da8f7c035d0c988d2ca9f9b93cbbeb2df17f9627f1a20c3d10d5c2f3d0"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/FireMode_3DTouch.mp4",
+      "bytes": 4447022,
+      "sha256": "98b93ef9d31b3d190f79fb8167613fedd29550fc0bf7385e241fdd31b8d1de76"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/FireMode_AutoFire.mp4",
+      "bytes": 1466712,
+      "sha256": "5783176813766eeb5342c7bfedc836b611bb74fcbf5da14e82d170fd2776e84d"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/FireMode_DedicatedButton.mp4",
+      "bytes": 1043807,
+      "sha256": "b058821331fe849501f6ea625fe03420c6e1a51682b31bc8320fd8c572b27ef8"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/FireMode_TapToFire.mp4",
+      "bytes": 1050344,
+      "sha256": "3973c3674d717d48704a77e191570e3e916ca3e81c8d47929ccc31d7fb06c138"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/FNBR_Season4_CineScreen_V1.mp4",
+      "bytes": 17736995,
+      "sha256": "470ad4b79570d1522f2a3c3dec31ceaf1b28abb04cf0b7d023bd6f3362b07cbf"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/Fortnite_ConstructorPreview.mp4",
+      "bytes": 13970315,
+      "sha256": "1e642f0f7f79471d79c84225b531dbdd091a9b59fdae690007a5cef5913f91af"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/HarvestTool1.mp4",
+      "bytes": 2233764,
+      "sha256": "70d4ef51df6cd282adaf6285334090b4209ba425f319c1ce6f6ae515a66a2ca1"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/HarvestTool2.mp4",
+      "bytes": 3124202,
+      "sha256": "1c3b584e81def80ee5449f6f271a48d8537df93efd678c8842195dfc9ff24411"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/HarvestTool3.mp4",
+      "bytes": 2188139,
+      "sha256": "146fa5eeafb767e954e940f936dc7fa28c1a0395bd5edb2b1ec86848dd6d91e2"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/HarvestTool4.mp4",
+      "bytes": 2380268,
+      "sha256": "dc1563765560fbe1ef9b0258cba1dfcdb636ad52cb1ab6e3df6b68b3a08a6abf"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/HarvestTool5.mp4",
+      "bytes": 2038430,
+      "sha256": "0304073fe187b528a9807feabfdffd6516b303e61691e21437ef92c05ceab3cb"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/HarvestTool6.mp4",
+      "bytes": 3864610,
+      "sha256": "9e6cb30e8d4ed10e44bbd55b289df30d1bfb3f1adb6916f7eef809b30110110e"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/HombaseReturn_OutpostIntro.mp4",
+      "bytes": 129156098,
+      "sha256": "97ed19c52326679e7aa8d8e7bb8735a9a7fa3f92f384b29176969f4fd4997ddd"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/HombaseReturn_OutpostIntro_en.mp4",
+      "bytes": 4532714,
+      "sha256": "cae741b87523ca8a7daf6a5a5c55012b695df2bea8ea627ad2f6f51762e0dd16"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/HoverTurret.mp4",
+      "bytes": 1653833,
+      "sha256": "94c80a3341fbe30c2aa808faceaa3e64d1bde8414cc4e1dba6c993ccdbbe03d1"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/Movie_Axe_RightAttack.mp4",
+      "bytes": 1434682,
+      "sha256": "8a52f3e3a849df032e4b19de7f673e0e325f312a9ea7a75ab8fc0cc3e80ded46"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/Movie_Hammer_RightAttack.mp4",
+      "bytes": 1097896,
+      "sha256": "1107b49791aec14fc09fa85bd52333270b667ea61e6352a7f8741b0310bf6e95"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/Movie_Sword_RightAttack.mp4",
+      "bytes": 1183673,
+      "sha256": "d452986580358dde36e86a743488595c7c2d6fb508d9a2fdfeb64d127ecf8f4f"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/Movie_Wall_Upgrade.mp4",
+      "bytes": 1940952,
+      "sha256": "1f3084285d8973b038a097c46eee360974c3efd226fbc78232e43151ff5487b8"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/Movie_Weak_Spot.mp4",
+      "bytes": 1942584,
+      "sha256": "abbacfcea240ed89aba35e1932d6039d0f57b187be8fbbbcea2eba353b7771a9"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/OnBoarding/Tutorial_Build.mp4",
+      "bytes": 20124104,
+      "sha256": "957d04c1a99b6af36ca95ee79f0a42406c62e9fb08add93792ba17f8abf58801"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/OnBoarding/Tutorial_BuildForts.mp4",
+      "bytes": 21492626,
+      "sha256": "efd6d7a8e83feb1ea456bac42ebc774b2c2e82f2fa0a29b626f6573b56a22be9"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/OnBoarding/Tutorial_Crafting.mp4",
+      "bytes": 24417438,
+      "sha256": "e8994bb4ede3a5edb9ab932479ce84cdab3ff10b774c5bed3c794d99027973e6"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/OnBoarding/Tutorial_Editing.mp4",
+      "bytes": 14607742,
+      "sha256": "d40e1c44d52e821da34d3067be37e08c846a5002e2112fd9229b52bee65ee074"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/OnBoarding/Tutorial_Harvesting.mp4",
+      "bytes": 20404109,
+      "sha256": "5c5644beead247ee9701b88b7ade51e80b86766105035d00234bf41997de9aa6"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/Onboarding_Appended_Intro.mp4",
+      "bytes": 248571156,
+      "sha256": "a0c2cbca8a36bb8aeadba8ba5b91824fd5b528b94f301395fe1fe53104be9b24"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/Onboarding_Appended_Intro_VO.mp4",
+      "bytes": 8515853,
+      "sha256": "6258f3a437b8f78b8d59b22a48c73e5c6452474acda5052a415e94c457828e02"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/Onboarding_Flow_Appended_Intro_Movie_01_Loc.srt",
+      "bytes": 2743,
+      "sha256": "171368396fcb0ce7b1e9037b7250ccfb812240124c6bf1752621d709cc8e80f0"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/PMine.mp4",
+      "bytes": 3038904,
+      "sha256": "839ddc38de9bbafee2d3a62da6d789ebff6c6f2aa20f929bd3475e6f232a2b24"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/Preview_Gadget_AdrenalineRush.mp4",
+      "bytes": 10268933,
+      "sha256": "9d80c0662bacfa2bf6c99be1ebcdf485f489b773fb809f280ce3fa571ea2a9f8"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/Preview_Gadget_Banner.mp4",
+      "bytes": 8928567,
+      "sha256": "e4d829c66b02ce337741e8630c9df65cedb7179bab78213e0f480974b50c6f0e"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/Preview_Hero_Ninja.mp4",
+      "bytes": 43724688,
+      "sha256": "7395376b5331c9a19e97afcd80796a59e5cb9a363c8687486bf0ee0b4c7b6d7e"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/Preview_Hero_Outlander.mp4",
+      "bytes": 7982444,
+      "sha256": "31aedf013f0cfbeb03bf9d302951b0b5adfdd5b1a9ed0ee5a46595c6e619bcfd"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/Preview_Wall_Upgrade_2.mp4",
+      "bytes": 4091361,
+      "sha256": "97b7ce9a70b4360dc3c378e8298a55e3fff427b13a2a44b394a1a151c7520ab7"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/RPCollection.mp4",
+      "bytes": 1767774,
+      "sha256": "2a0d1145e8738729957544b430ce97f6ead60e8602e8541333d8dd9ae40d0ae5"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/SatelliteConnection.mp4",
+      "bytes": 47505173,
+      "sha256": "f0ac0ddcc62a516344aa8b3dd17813e57ac4cb3bf82803fa3e100f2f9b6959a9"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/SatelliteConnection_en.mp4",
+      "bytes": 1601970,
+      "sha256": "2228a40324ba39545c09dd570b5bd9a87af76e8bd075652b6a5063cb2fbc56bb"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/Season5/RiskyReelsContestWinner_Final.mp4",
+      "bytes": 73079472,
+      "sha256": "359176a8b839018745f36dcc5bbbe28f722560928c699e7a9705b722ca497a8b"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/Season6/FNBR_DeimosTrailer_Console.mp4",
+      "bytes": 44756147,
+      "sha256": "6b80ff992557a5353669284c000721b908516a0fef8de8a23f696c0959ea5145"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/Season6/FNBR_DeimosTrailer_Phone.mp4",
+      "bytes": 14278130,
+      "sha256": "62a587de93b2d0ca391fda78e5866eddf7d509c3dfb17bb60fd8f1a62c2152f2"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/SlowField.mp4",
+      "bytes": 2144413,
+      "sha256": "d7f21b82ca7576b1e8e4892ef5a3c28cb28cb8ceef4b313d88c6769395f40685"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/Soldier.mp4",
+      "bytes": 4911461,
+      "sha256": "2fe05ad03844a06603db78fc474c0aa0b2d4e0000ee2b3f546d93369ca05125b"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/SRT/FNBR_IntoTheStorm_SRT.en.srt",
+      "bytes": 127,
+      "sha256": "e998edb2aca65260265c6df21498864eeb88c352ce832d286dfe82a5a4b2ae26"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/SupplyDrop.mp4",
+      "bytes": 2313587,
+      "sha256": "3405a88274bce92707b6c9abfd2a765b0e5a271a85f1bcd8357811a8d9f2d9cc"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/Teleport.mp4",
+      "bytes": 3251977,
+      "sha256": "b9df605ef591fcb2954c8f2ca944904b78e3c22720fa5ba122a16ad295fefd43"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/VictoryMovies/DeliverGoods_v1.mp4",
+      "bytes": 1888461,
+      "sha256": "bca09ae1b0c4f2b1fd744947fadf1858e0b1cbee5273c08ef2e02bdaf7a73993"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/VictoryMovies/LaunchBalloon.mp4",
+      "bytes": 10518428,
+      "sha256": "5f2c82daf757de53628a1fd8d1d451d508f19874fc0bb54ed9e6ae3b54469126"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/VictoryMovies/LaunchRocket_v1.mp4",
+      "bytes": 16640632,
+      "sha256": "e2d7d6dec2c5a0d7905112cb1d0606a1da3e512a4280d673370a5b94354e76bd"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/VictoryMovies/LaunchRocket_v2.mp4",
+      "bytes": 27475975,
+      "sha256": "71652184f143107bb5d074772200ef4e724f29d8226a5fdbce3ef7ce097da137"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/VictoryMovies/mission_failure_generic.mp4",
+      "bytes": 4450133,
+      "sha256": "c5d305d7e0a1b5740a846bfb22c6ffb227fcec8df7041a9b7557e4b02b6b9e90"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/VictoryMovies/mission_success_generic.mp4",
+      "bytes": 6778500,
+      "sha256": "84fe8c1239f9fe6f0ca1970b51ade5105560b3ca7b37bfd1019cf19a66085d4a"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/VictoryMovies/OutpostVictory.mp4",
+      "bytes": 8547386,
+      "sha256": "3803d0ed51201d6460620f73208b4c52409395d9cf16e1ac202dfeb5c21e98c1"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/VictoryMovies/PowerReactor_v1.mp4",
+      "bytes": 1888461,
+      "sha256": "bca09ae1b0c4f2b1fd744947fadf1858e0b1cbee5273c08ef2e02bdaf7a73993"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/VictoryMovies/RetrieveData_v1.mp4",
+      "bytes": 8152144,
+      "sha256": "e6d38dd207f7eabc2d1325d852cb5cd4719ab6cd9e5dbd7d81de0413eafa4ede"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Movies/VictoryMovies/SeverTether_v1.mp4",
+      "bytes": 10458397,
+      "sha256": "3b26cc211ba553185c534f4dd702b17ce1cc905cb87989e80e245785ae3eb5b7"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Paks/pakchunk0-XboxOne.pak",
+      "bytes": 9172359343,
+      "sha256": "83396874096e942e78de13b06b531e04e6cc214e06b08103f4b8f394a5c53231"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Paks/pakchunk1-XboxOne.pak",
+      "bytes": 2428943424,
+      "sha256": "850bab690abbb21a5fcc195ac7659905f1f2623bbc54e09b5e0d238383440741"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Paks/pakchunk2-XboxOne.pak",
+      "bytes": 208546835,
+      "sha256": "e8e8a0e8f1c60bb2666dcdbb021bd5e6e723188862f1f0268da916e6c8d94da5"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Paks/pakchunk5-XboxOne.pak",
+      "bytes": 207922475,
+      "sha256": "e7aac67d899c7fef3fac75d670ec770bf3e8b8b38f9da0b70dadbc3e76a4b191"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Paks/pakchunk7-XboxOne.pak",
+      "bytes": 212775000,
+      "sha256": "4976e34da64cda920cf5b23a5fc56ecd134de4f3957379b9fa4f45a09988ee5b"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Paks/pakchunk8-XboxOne.pak",
+      "bytes": 212465296,
+      "sha256": "203f7585ee016b5b54c06380a6c7db4f4940fc7df09f08c76e52893171127c2f"
+    },
+    {
+      "path": "6.22/FortniteGame/Content/Paks/pakchunk9-XboxOne.pak",
+      "bytes": 81567205,
+      "sha256": "7a317d811929cf921d1c38015694af410c4b69b5128db32eb4c8b63cbbf978f5"
+    }
+  ]
+}

@@ -19,14 +19,20 @@ namespace Hollowwake.Services {
  public sealed class ContentPlan {
   public string Build,Id,ArchiveUrl,ArchiveSha256;public long ArchiveBytes,ExpiresAt;public readonly List<ContentFile> Files=new List<ContentFile>();
   public long Validate(){
-   if(Build!="6.21-CL-4526925"||!Hash(Id)||Files.Count==0||Files.Count>10000||ArchiveBytes!=12528679454L||ArchiveSha256!="bae66d8b0ff7e8ebea4361e835579c180bc2a2e618d04808f72b40214ababee5"||ArchiveUrl!="https://public-build-archives-bucket.erafn.dev/6.21.zip")throw new IOException("Invalid content build or archive pin.");
+   bool nativeXbox=Build=="6.22-CL-4538154";
+   bool windows=Build=="6.21-CL-4526925";
+   long pinnedBytes=nativeXbox?13418486878L:12528679454L;
+   string pinnedHash=nativeXbox?"bd4876e0fc28b724d8c1aea049711ac39ea4a840faf83a46f535ccfc91827825":"bae66d8b0ff7e8ebea4361e835579c180bc2a2e618d04808f72b40214ababee5";
+   string pinnedUrl=nativeXbox?"https://archive.org/download/fortnite-xbox-one-dumps/Fortnite_1.0.453.8154_neutral__d5xxtpggmzx6p.zip":"https://public-build-archives-bucket.erafn.dev/6.21.zip";
+   if((!windows&&!nativeXbox)||!Hash(Id)||Files.Count==0||Files.Count>10000||ArchiveBytes!=pinnedBytes||ArchiveSha256!=pinnedHash||ArchiveUrl!=pinnedUrl)throw new IOException("Invalid content build or archive pin.");
+   string requiredPrefix=nativeXbox?"6.22/":"6.21/";
    long total=0;var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-   foreach(var f in Files){if(!Safe(f.Path)||!seen.Add(f.Path)||f.Bytes<0||f.Bytes>12L*1024*1024*1024||!Hash(f.Sha256))throw new IOException("Unsafe content manifest entry.");total=checked(total+f.Bytes);}
+   foreach(var f in Files){if(!Safe(f.Path)||!f.Path.StartsWith(requiredPrefix,StringComparison.Ordinal)||!seen.Add(f.Path)||f.Bytes<0||f.Bytes>12L*1024*1024*1024||!Hash(f.Sha256))throw new IOException("Unsafe content manifest entry.");total=checked(total+f.Bytes);}
    if(total>64L*1024*1024*1024)throw new IOException("Content expansion exceeds limit.");return total;
   }
   public static bool Hash(string s){return s!=null&&Regex.IsMatch(s,"^[0-9a-f]{64}$");}
   public static bool Safe(string p){
-   if(String.IsNullOrEmpty(p)||p.Length>=512||!(p.StartsWith("6.21/FortniteGame/Content/",StringComparison.Ordinal)||p.StartsWith("6.21/Engine/Binaries/ThirdParty/CEF3/Win64/",StringComparison.Ordinal))||!Regex.IsMatch(p,@"\.(pak|sig|mp4|srt|png|jpg|bmp|txt|bin|dat)$",RegexOptions.IgnoreCase)||Regex.IsMatch(p,@"[\\:\x00-\x1f%]"))return false;
+   if(String.IsNullOrEmpty(p)||p.Length>=512||!(p.StartsWith("6.21/FortniteGame/Content/",StringComparison.Ordinal)||p.StartsWith("6.22/FortniteGame/Content/",StringComparison.Ordinal)||p.StartsWith("6.21/Engine/Binaries/ThirdParty/CEF3/Win64/",StringComparison.Ordinal))||!(Regex.IsMatch(p,@"\.(pak|sig|mp4|srt|png|jpg|bmp|txt|bin|dat)$",RegexOptions.IgnoreCase)||(p.StartsWith("6.22/FortniteGame/Content/",StringComparison.Ordinal)&&p.EndsWith(".replay",StringComparison.OrdinalIgnoreCase)))||Regex.IsMatch(p,@"[\\:\x00-\x1f%]"))return false;
    foreach(var part in p.Split('/'))if(part.Length==0||part=="."||part==".."||part.EndsWith(".")||part.EndsWith(" ")||Regex.IsMatch(part,@"^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)",RegexOptions.IgnoreCase))return false;return true;
   }
  }

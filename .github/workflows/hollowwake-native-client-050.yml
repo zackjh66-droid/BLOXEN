@@ -322,6 +322,10 @@ jobs:
           if errorlevel 1 exit /b 1
           powershell -NoProfile -File hollowwake\native-xbox-6.22\Test-FileBridge.ps1 -RepositoryRoot "%GITHUB_WORKSPACE%" -OutputDirectory "%GITHUB_WORKSPACE%\artifacts\native-xbox622-assessment"
           exit /b %errorlevel%
+      - name: Check native622 and preserved legacy content download behavior
+        shell: pwsh
+        run: |
+          ./hollowwake/native-xbox-6.22/Test-ContentTransfer.ps1 -RepositoryRoot "$env:GITHUB_WORKSPACE" -OutputDirectory "$env:GITHUB_WORKSPACE/artifacts/native-xbox622-assessment"
       - name: Check original native manifest using strict SDK validation
         shell: pwsh
         run: |
