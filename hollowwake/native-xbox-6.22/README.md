@@ -72,3 +72,40 @@ the file-access bridge for separately installed Xbox assets, Hollowwake
 account routing and the original loading/lobby must be integrated and tested.
 No 6.22 executable has been run, no Xbox lobby is demonstrated and no new
 signed game release is claimed by this work.
+
+## Integrated candidate implementation
+
+The candidate now uses a separate `Native622` application entry in Hollowwake's
+own signed package. Its Launch button selects the actual Xbox executable instead
+of the 6.21 manual DLL loader. Native activation acceptance is logged separately
+from actual engine/entry/loading/lobby evidence; it never sets an entry-success flag.
+
+`prepare_client.py` pins the original native image, redirects its 133 `kernelx`
+bindings to `HWKX622.dll`, and changes 34 standalone HTTP service-default literals
+to Hollowwake's host. The ten real file operations use the protected bridge;
+123 remaining exports forward to the genuine Xbox provider. Executable sections,
+native TLS and the original entry point remain unchanged. Embedded replay/metrics
+URLs and Microsoft platform identity are not rewritten. TLS validation is retained.
+
+The bridge supports the selected `6.22/XboxOne` layout, exact title-content aliases,
+the native image's `T:\Logs`, `T:\Config`, `T:\Settings` paths and read-only metadata
+for its four installed code images. `CreateFile2`, attributes and rename operations
+use real filesystem behavior with asset/code mutation protections retained.
+
+The launcher supports the pinned 73-file, 13,602,202,730-byte Xbox data inventory,
+bounded authenticated downloads, controlled Archive.org shard redirects, real
+transfer progress, per-file hashes, a final hash pass and independent WinRT file
+reads. Data is isolated in `LocalState/NativeXbox622/GameClean`; existing 6.21 data
+is retained. Game EXE/DLL code stays in the signed package.
+
+Only a five-minute one-use linked-account game exchange code reaches the native
+command file. Long-lived project sessions stay in the launcher. The 6.22 service
+profile and structured report runtime are distinct from 6.21. Native consumption
+of that command/configuration, Xbox Live bootstrap, platform dependencies and
+the original lobby remain unverified.
+
+`Build-Candidate.ps1` stages verified private inputs, builds/signs a separate x64
+candidate and audits the final package. `Export-Candidate.ps1` encrypts the package
+and dependencies to the existing recipient before any Actions artifact upload.
+Use the explicit `[native-xbox622] [private-integrated] [no-private-inputs]` workflow
+mode. Public output contains only hashes, inventories and build results.

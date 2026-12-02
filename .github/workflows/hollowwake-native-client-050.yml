@@ -14,6 +14,7 @@ on:
           - '[no-private-inputs]'
           - '[integrated-windows] [reuse-providers]'
           - '[native-xbox622] [no-private-inputs]'
+          - '[native-xbox622] [private-integrated] [no-private-inputs]'
 permissions:
   contents: read
   actions: read

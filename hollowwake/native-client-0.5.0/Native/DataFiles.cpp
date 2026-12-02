@@ -26,6 +26,15 @@ std::wstring Absolute(const wchar_t* value,bool preserveCase=false){if(!value||w
 }
 bool Executable(const std::wstring& name){auto position=name.find_last_of(L'.');auto ext=position==std::wstring::npos?L"":name.substr(position);for(auto bad:{L".exe",L".dll",L".sys",L".com",L".bat",L".cmd",L".ps1",L".vbs",L".msi",L".appx",L".msix"})if(ext==bad)return true;return false;}
 std::wstring Map(const wchar_t* name,bool writing){std::lock_guard<std::recursive_mutex> lock(gate);auto logical=Absolute(name);if(logical.empty())return {};
+ // Xbox title-content drive aliases are restricted to this selected game's
+ // two content trees and exact installed-code/command names. Nothing grants
+ // access to another title, arbitrary G: files or a writable executable.
+ if(clientPlatform==L"xboxone"){
+  if(Under(logical,L"g:\\6.22"))logical=package+clientRoot+logical.substr(7);
+  else for(const auto& leaf:{L"fortnitegame",L"engine"}){auto title=std::wstring(L"g:\\")+leaf;if(Under(logical,title)){logical=package+clientRoot+L"\\"+leaf+logical.substr(title.size());break;}}
+  if(logical==L"g:\\ue4commandline.txt")logical=package+clientRoot+L"\\ue4commandline.txt";
+  for(const auto& image:{L"gamechat2.dll",L"microsoft.xbox.services.dll",L"hwkx622.dll"})if(logical==std::wstring(L"g:\\")+image){logical=package+L"\\"+image;break;}
+ }
  // The selected native image contains these literal Xbox title-write roots.
  // Map only those observed subtrees, never an unrestricted T: drive alias.
  if(clientPlatform==L"xboxone")for(const auto& leaf:{L"settings",L"config",L"logs"}){
