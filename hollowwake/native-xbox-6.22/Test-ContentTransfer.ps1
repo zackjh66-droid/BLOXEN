@@ -11,6 +11,12 @@ foreach($test in @('ContentTransferTest','IndexedContentTransferTest','Xbox622In
  & $exe 2>&1|Tee-Object (Join-Path $OutputDirectory ($test+'.log'))
  if($LASTEXITCODE){throw "Actual content-transfer behavior failed: $test"}
 }
+$archiveTest=Join-Path $env:RUNNER_TEMP 'Xbox622ArchiveSourceTest.exe'
+& $csc /nologo /langversion:7.3 /r:System.Net.Http.dll /out:$archiveTest (Join-Path $source 'App/Services/Xbox622ArchiveSource.cs') (Join-Path $source 'tests/Xbox622ArchiveSourceTest.cs') 2>&1 |
+ Tee-Object (Join-Path $OutputDirectory 'Xbox622ArchiveSourceTest-build.log')
+if($LASTEXITCODE){throw 'Native archive-source compilation failed'}
+& $archiveTest 2>&1|Tee-Object (Join-Path $OutputDirectory 'Xbox622ArchiveSourceTest.log')
+if($LASTEXITCODE){throw 'Native archive-source redirect/security behavior failed'}
 @{result='PASS native622 and preserved legacy transfers, real fixture HTTP, integrity failures, revocation/cancellation, profile isolation and no credentials sent to the asset host';
  fullNativeGameInstalled=$false;gameExecuted=$false;xboxTested=$false} |
  ConvertTo-Json|Set-Content -Encoding UTF8 (Join-Path $OutputDirectory 'native-content-transfer-result.json')

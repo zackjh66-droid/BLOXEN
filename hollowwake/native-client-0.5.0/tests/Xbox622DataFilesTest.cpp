@@ -49,6 +49,28 @@ int wmain(int count,wchar_t** args){try{
  Check(API(CreateFileW)((userLocal/L"FortniteGame/Content/Paks/owned.pak").c_str(),GENERIC_WRITE,0,nullptr,OPEN_EXISTING,0,nullptr)==INVALID_HANDLE_VALUE&&GetLastError()==ERROR_ACCESS_DENIED,"Known-folder alias allowed content mutation");
  Check(API(CreateFileW)((userLocal/L"FortniteGame/Saved/outside.dll").c_str(),GENERIC_WRITE,0,nullptr,CREATE_ALWAYS,0,nullptr)==INVALID_HANDLE_VALUE&&GetLastError()==ERROR_ACCESS_DENIED,"Known-folder alias allowed executable writes");
  Check(API(CreateFileW)((userLocal/L"FortniteGame/../unrelated.txt").c_str(),GENERIC_WRITE,0,nullptr,CREATE_ALWAYS,0,nullptr)==INVALID_HANDLE_VALUE&&GetLastError()==ERROR_ACCESS_DENIED,"Known-folder alias escaped its exact game subtree");
+ // Native-image literal T:\\Logs/Config/Settings aliases, scoped to Saved only.
+ for(const auto& leaf:{L"Logs",L"Config",L"Settings"}){
+  std::filesystem::create_directories(data/savedRelative/leaf);auto title=std::wstring(L"T:\\")+leaf+L"\\owned.txt";
+  handle=API(CreateFileW)(title.c_str(),GENERIC_WRITE,0,nullptr,CREATE_ALWAYS,0,nullptr);Check(handle!=INVALID_HANDLE_VALUE,"Observed native title-write subtree did not map to Saved");Check(WriteFile(handle,"title-save",10,&wrote,nullptr)&&wrote==10,"Native title-write bytes failed");CloseHandle(handle);
+  std::ifstream actualTitle(data/savedRelative/leaf/L"owned.txt");std::string actualText;actualTitle>>actualText;Check(actualText=="title-save","Native title-write data did not persist in scoped Saved directory");
+ }
+ Check(API(CreateFileW)(L"T:\\Unrelated\\outside.txt",GENERIC_WRITE,0,nullptr,CREATE_ALWAYS,0,nullptr)==INVALID_HANDLE_VALUE&&GetLastError()==ERROR_ACCESS_DENIED,"Native title alias became unrestricted");
+ Check(API(CreateFileW)(L"T:\\Logs\\..\\..\\outside.txt",GENERIC_WRITE,0,nullptr,CREATE_ALWAYS,0,nullptr)==INVALID_HANDLE_VALUE&&GetLastError()==ERROR_ACCESS_DENIED,"Native title alias traversal escaped Saved");
+ // Native Xbox main-image CreateFile2, SetFileAttributesW and MoveFileExW.
+ CREATEFILE2_EXTENDED_PARAMETERS extra={};extra.dwSize=sizeof(extra);extra.dwFileAttributes=FILE_ATTRIBUTE_NORMAL;
+ handle=API(CreateFile2)(logical.c_str(),GENERIC_READ,FILE_SHARE_READ,OPEN_EXISTING,&extra);Check(handle!=INVALID_HANDLE_VALUE,"Native CreateFile2 did not open verified content");read=0;Check(ReadFile(handle,bytes,sizeof(bytes),&read,nullptr)&&std::string(bytes,read)=="owned-data-fixture","Native CreateFile2 read different bytes");CloseHandle(handle);
+ extra.dwFileFlags=FILE_FLAG_DELETE_ON_CLOSE;
+ Check(API(CreateFile2)(logical.c_str(),GENERIC_READ,FILE_SHARE_READ,OPEN_EXISTING,&extra)==INVALID_HANDLE_VALUE&&GetLastError()==ERROR_ACCESS_DENIED,"Native CreateFile2 admitted content delete-on-close");
+ Check(API(CreateFileW)(logical.c_str(),GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_FLAG_DELETE_ON_CLOSE,nullptr)==INVALID_HANDLE_VALUE&&GetLastError()==ERROR_ACCESS_DENIED,"CreateFileW admitted content delete-on-close");
+ extra.dwFileFlags=0;auto nativeSaved=package/savedRelative/L"native-save.txt";handle=API(CreateFile2)(nativeSaved.c_str(),GENERIC_WRITE,0,CREATE_ALWAYS,&extra);Check(handle!=INVALID_HANDLE_VALUE,"Native CreateFile2 could not create Saved data");Check(WriteFile(handle,"native-saved",12,&wrote,nullptr)&&wrote==12,"Native save bytes failed");CloseHandle(handle);
+ Check(API(SetFileAttributesW)(nativeSaved.c_str(),FILE_ATTRIBUTE_HIDDEN),"Native Saved attributes operation failed");WIN32_FILE_ATTRIBUTE_DATA nativeAttrs={};Check(GetFileAttributesExW((data/savedRelative/L"native-save.txt").c_str(),GetFileExInfoStandard,&nativeAttrs)&&(nativeAttrs.dwFileAttributes&FILE_ATTRIBUTE_HIDDEN),"Native Saved attributes did not persist");
+ auto renamed=package/savedRelative/L"renamed.txt";Check(API(MoveFileExW)(nativeSaved.c_str(),renamed.c_str(),0),"Native Saved rename failed");Check(!std::filesystem::exists(data/savedRelative/L"native-save.txt")&&std::filesystem::exists(data/savedRelative/L"renamed.txt"),"Native Saved rename did not move real file");
+ std::ifstream nativeRead(data/savedRelative/L"renamed.txt");std::string nativeText;nativeRead>>nativeText;Check(nativeText=="native-saved","Native rename changed Saved bytes");nativeRead.close();
+ Check(!API(MoveFileExW)(logical.c_str(),renamed.c_str(),MOVEFILE_REPLACE_EXISTING)&&GetLastError()==ERROR_ACCESS_DENIED,"Native rename removed verified content");
+ Check(!API(MoveFileExW)(renamed.c_str(),logical.c_str(),MOVEFILE_REPLACE_EXISTING)&&GetLastError()==ERROR_ACCESS_DENIED,"Native rename replaced verified content");
+ Check(!API(SetFileAttributesW)(logical.c_str(),FILE_ATTRIBUTE_NORMAL)&&GetLastError()==ERROR_ACCESS_DENIED,"Native attributes altered verified content");
+ std::cout<<"PASS native main-image CreateFile2/read/write, Saved attributes and rename preserve actual bytes; content mutation/delete-on-close denied.\n";
  // Reproduce the SDK's actual known-folder/Speech Graphics/Carnival route.
  // The fixture uses real files and directories, never manufactured status.
  auto sdk=userLocal/L"Speech Graphics";auto carnival=sdk/L"Carnival";

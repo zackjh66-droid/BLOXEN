@@ -26,6 +26,12 @@ std::wstring Absolute(const wchar_t* value,bool preserveCase=false){if(!value||w
 }
 bool Executable(const std::wstring& name){auto position=name.find_last_of(L'.');auto ext=position==std::wstring::npos?L"":name.substr(position);for(auto bad:{L".exe",L".dll",L".sys",L".com",L".bat",L".cmd",L".ps1",L".vbs",L".msi",L".appx",L".msix"})if(ext==bad)return true;return false;}
 std::wstring Map(const wchar_t* name,bool writing){std::lock_guard<std::recursive_mutex> lock(gate);auto logical=Absolute(name);if(logical.empty())return {};
+ // The selected native image contains these literal Xbox title-write roots.
+ // Map only those observed subtrees, never an unrestricted T: drive alias.
+ if(clientPlatform==L"xboxone")for(const auto& leaf:{L"settings",L"config",L"logs"}){
+  auto title=std::wstring(L"t:\\")+leaf;
+  if(Under(logical,title)){logical=data+clientRoot+L"\\fortnitegame\\saved\\"+leaf+logical.substr(title.size());break;}
+ }
  if(Under(logical,userSpeechGraphics))logical=data+clientRoot+L"\\fortnitegame\\saved\\speech graphics"+logical.substr(userSpeechGraphics.size());
  if(Under(logical,userGame))logical=data+clientRoot+L"\\fortnitegame"+logical.substr(userGame.size());
  if(!writing&&bundledContent&&(Under(logical,data+clientRoot+L"\\fortnitegame\\content")||Under(logical,data+clientRoot+L"\\engine\\binaries\\thirdparty\\cef3\\win64")))logical=package+logical.substr(data.size());
@@ -46,9 +52,23 @@ DWORD WINAPI FullPathA(LPCSTR name,DWORD capacity,LPSTR output,LPSTR* filePart){
  std::lock_guard<std::recursive_mutex> lock(gate);auto full=Absolute(wide.data(),true);if(full.empty())return 0;int needed=WideCharToMultiByte(page,0,full.c_str(),-1,nullptr,0,nullptr,nullptr);if(!needed)return 0;if(capacity<(DWORD)needed)return needed;if(!output){SetLastError(ERROR_INVALID_PARAMETER);return 0;}
  if(!WideCharToMultiByte(page,0,full.c_str(),-1,output,capacity,nullptr,nullptr))return 0;auto last=full.find_last_of(L"\\");if(filePart&&last!=std::wstring::npos&&last+1<full.size()){auto prefix=WideCharToMultiByte(page,0,full.data(),(int)last+1,nullptr,0,nullptr,nullptr);if(!prefix)return 0;*filePart=output+prefix;}return needed-1;
 }
-HANDLE WINAPI Open(LPCWSTR name,DWORD access,DWORD share,LPSECURITY_ATTRIBUTES security,DWORD creation,DWORD attributes,HANDLE templateFile){bool writing=(access&(GENERIC_WRITE|GENERIC_ALL|DELETE|WRITE_DAC|WRITE_OWNER|FILE_WRITE_DATA|FILE_APPEND_DATA))||creation!=OPEN_EXISTING;auto path=Map(name,writing);if(path.empty())return INVALID_HANDLE_VALUE;
+HANDLE WINAPI Open(LPCWSTR name,DWORD access,DWORD share,LPSECURITY_ATTRIBUTES security,DWORD creation,DWORD attributes,HANDLE templateFile){bool writing=(access&(GENERIC_WRITE|GENERIC_ALL|DELETE|WRITE_DAC|WRITE_OWNER|FILE_WRITE_DATA|FILE_APPEND_DATA))||creation!=OPEN_EXISTING||(attributes&FILE_FLAG_DELETE_ON_CLOSE);auto path=Map(name,writing);if(path.empty())return INVALID_HANDLE_VALUE;
  CREATEFILE2_EXTENDED_PARAMETERS extra={};extra.dwSize=sizeof(extra);extra.dwFileAttributes=attributes&0xffff;extra.dwFileFlags=attributes&0xffe00000;extra.dwSecurityQosFlags=attributes&0x001f0000;extra.lpSecurityAttributes=security;extra.hTemplateFile=templateFile;
  return CreateFile2(path.c_str(),access,share,creation,&extra);
+}
+HANDLE WINAPI Open2(LPCWSTR name,DWORD access,DWORD share,DWORD creation,LPCREATEFILE2_EXTENDED_PARAMETERS extra){
+ if(extra&&extra->dwSize!=sizeof(CREATEFILE2_EXTENDED_PARAMETERS)){SetLastError(ERROR_INVALID_PARAMETER);return INVALID_HANDLE_VALUE;}
+ bool writing=(access&(GENERIC_WRITE|GENERIC_ALL|DELETE|WRITE_DAC|WRITE_OWNER|FILE_WRITE_DATA|FILE_APPEND_DATA))||creation!=OPEN_EXISTING||(extra&&(extra->dwFileFlags&FILE_FLAG_DELETE_ON_CLOSE));
+ auto path=Map(name,writing);if(path.empty())return INVALID_HANDLE_VALUE;
+ return CreateFile2(path.c_str(),access,share,creation,extra);
+}
+BOOL WINAPI SetAttributes(LPCWSTR name,DWORD attributes){auto path=Map(name,true);return !path.empty()&&SetFileAttributesFromAppW(path.c_str(),attributes);}
+BOOL WINAPI MoveData(LPCWSTR source,LPCWSTR destination,DWORD flags){
+ // Renames can remove their source, so both paths require write permission.
+ // Preserve MoveFileEx's actual flags/errors through the genuine OS operation.
+ auto from=Map(source,true);if(from.empty())return FALSE;auto to=Map(destination,true);if(to.empty())return FALSE;
+ using Move=BOOL(WINAPI*)(LPCWSTR,LPCWSTR,DWORD);auto move=reinterpret_cast<Move>(Hollowwake::ResolveNativeSystemImport("kernel32.dll","MoveFileExW"));
+ if(!move){SetLastError(ERROR_PROC_NOT_FOUND);return FALSE;}return move(from.c_str(),to.c_str(),flags);
 }
 bool FileNameWide(LPCSTR name,std::wstring& wide){
  if(!name||strnlen_s(name,32768)==32768){SetLastError(ERROR_INVALID_PARAMETER);return false;}
@@ -108,7 +128,7 @@ bool ConfigureDataFilesSpeechGraphics(const wchar_t* actual){
 bool RegisterCodeFileAlias(const wchar_t* original,const wchar_t* physical){std::lock_guard<std::recursive_mutex> lock(gate);if(!original||!physical||package.empty())return false;auto o=Fold(original),p=Fold(physical);for(auto path:{o,p})if(path.empty()||path[0]==L'\\'||path.find(L':')!=std::wstring::npos||path.find(L"..")!=std::wstring::npos)return false;if(!Executable(o)||!Executable(p))return false;auto key=package+L"\\"+o,value=package+L"\\"+p;auto old=code.find(key);if(old!=code.end())return old->second==value;code[key]=value;code[value]=value;return true;}
 void* ResolveDataFileImport(const char* dll,const char* name){if(!dll||!name||(_stricmp(dll,"kernel32.dll")&&_stricmp(dll,"kernelbase.dll")&&_stricmp(dll,"kernelx.dll")&&_strnicmp(dll,"api-ms-win-core-file",20)&&_strnicmp(dll,"api-ms-win-core-processenvironment-",33)))return nullptr;
 #define API(n,f) if(!strcmp(name,n))return reinterpret_cast<void*>(&f)
- API("GetFullPathNameW",FullPathW);API("GetFullPathNameA",FullPathA);API("CreateFileW",Open);API("CreateFileA",OpenA);API("GetFileAttributesW",Attributes);API("GetFileAttributesExW",AttributesEx);API("FindFirstFileExW",Find);API("FindFirstFileW",First);API("CreateDirectoryW",Directory);API("DeleteFileW",Delete);API("RemoveDirectoryW",RemoveDataDirectory);API("GetCurrentDirectoryW",Current);API("SetCurrentDirectoryW",SetCurrent);
+ API("GetFullPathNameW",FullPathW);API("GetFullPathNameA",FullPathA);API("CreateFileW",Open);API("CreateFileA",OpenA);API("CreateFile2",Open2);API("SetFileAttributesW",SetAttributes);API("MoveFileExW",MoveData);API("GetFileAttributesW",Attributes);API("GetFileAttributesExW",AttributesEx);API("FindFirstFileExW",Find);API("FindFirstFileW",First);API("CreateDirectoryW",Directory);API("DeleteFileW",Delete);API("RemoveDirectoryW",RemoveDataDirectory);API("GetCurrentDirectoryW",Current);API("SetCurrentDirectoryW",SetCurrent);
 #undef API
  return nullptr;
 }
