@@ -6,7 +6,7 @@ claim to fix that failure or reach the loading screen/lobby. Update in place;
 the same 6.22 data plan reuses the installed, verified data. Do not clear it.
 
 Before actual native activation, the launcher resolves the exact 1,203 original
-imports (586 main-client bindings first) and 94 bridge dependencies using genuine
+imports (586 main-client bindings first) and the bridge dependencies using genuine
 loaded/package/System32 modules. Missing module/export Win32 errors and names
 are recorded without dummy API returns. The audit is in the managed launcher
 AppContainer, not the original native title process; title-only provider access

@@ -26,7 +26,9 @@ namespace Hollowwake.Services {
     // LoadPackagedLibrary alone cannot measure genuine system providers: its
     // search is restricted to the package graph. System fallback is confined
     // to System32, never current directory, LocalState or a downloaded path.
-    if(!GetModuleHandleExW(0,provider,out handle)){
+    bool packaged=provider.Equals("HWKX622.dll",StringComparison.OrdinalIgnoreCase)||provider.Equals("GameChat2.dll",StringComparison.OrdinalIgnoreCase)||provider.Equals("Microsoft.Xbox.Services.dll",StringComparison.OrdinalIgnoreCase);
+    if(packaged)handle=LoadPackagedLibrary(provider,0);
+    else if(!GetModuleHandleExW(0,provider,out handle)){
      handle=LoadPackagedLibrary(provider,0);
      if(handle==IntPtr.Zero)handle=LoadLibraryExW(provider,IntPtr.Zero,0x00000800);
     }
