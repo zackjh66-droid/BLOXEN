@@ -27,3 +27,6 @@ $proxy=Join-Path $source 'bin/x64/Release/HWKX622.dll'
 python (Join-Path $source 'verify_prepared_client.py') $exe $proxy (Join-Path $ReportDirectory 'native-client-preparation.json') (Join-Path $ReportDirectory 'native-proxy-graph.json')
 if($LASTEXITCODE){throw 'Native client/proxy export and dependency graph verification failed'}
 # No game/OS binary is published or run by this check.
+
+& (Join-Path $source 'Build-CrtForwarders.ps1') -RepositoryRoot $RepositoryRoot -OutputDirectory (Join-Path $source 'bin/x64/Release/crt-forwarders') -ReportDirectory $ReportDirectory
+if($LASTEXITCODE){throw 'Genuine CRT forwarding build failed'}

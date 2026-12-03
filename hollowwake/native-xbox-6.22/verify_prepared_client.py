@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import pefile
-from prepare_client import FILE_CALLS
+from prepare_client import FILE_CALLS,WIN32_ROUTES,KERNEL_SYMBOLS
 
 def verify(client_path, proxy_path, preparation_path, report_path):
     client_data=Path(client_path).read_bytes()
@@ -19,10 +19,10 @@ def verify(client_path, proxy_path, preparation_path, report_path):
     if len(imports)!=1:raise ValueError('Native main import not wired to own proxy')
     exports={e.name.decode('ascii'):e for e in proxy.DIRECTORY_ENTRY_EXPORT.symbols if e.name}
     names=[i.name.decode('ascii') for i in imports[0].imports]
-    if set(exports)!=set(names) or len(names)!=133:
+    if set(exports)!=set(KERNEL_SYMBOLS) or len(names)!=133 or not set(names)<=set(exports):
         raise ValueError('Actual proxy export inventory differs from original imports')
     resolved=[]
-    for name in names:
+    for name in KERNEL_SYMBOLS:
         exp=exports[name]
         if name in FILE_CALLS:
             if exp.forwarder or not exp.address:raise ValueError('Protected file operation lacks real implementation: '+name)
@@ -31,11 +31,12 @@ def verify(client_path, proxy_path, preparation_path, report_path):
                 raise ValueError('File operation does not point to executable adapter code')
             resolved.append(dict(name=name,route='own-protected-file-operation'))
         else:
-            if exp.forwarder!=('kernelx.'+name).encode():raise ValueError('Native kernel operation replaced instead of forwarded: '+name)
-            resolved.append(dict(name=name,route='genuine-native-provider-required'))
+            target=(WIN32_ROUTES[name][:-4] if name in WIN32_ROUTES else 'kernelx')+'.'+name
+            if exp.forwarder!=target.encode():raise ValueError('Native operation does not forward to its pinned genuine provider: '+name)
+            resolved.append(dict(name=name,route='genuine-win32-provider' if name in WIN32_ROUTES else 'genuine-native-provider-required'))
     deps=[dict(dll=d.dll.decode(),bindings=[i.name.decode() if i.name else '#'+str(i.ordinal) for i in d.imports]) for d in proxy.DIRECTORY_ENTRY_IMPORT]
     result=dict(build=proof['build'],mainBindingsBefore=proof['importBindingsBefore'],mainBindingsAfter=proof['importBindingsAfter'],
-        wiredProxyBindings=len(resolved),protectedFileOperations=len(FILE_CALLS),genuineKernelForwarders=len(resolved)-len(FILE_CALLS),
+        wiredProxyBindings=len(resolved),protectedFileOperations=len(FILE_CALLS),genuineKernelForwarders=sum(r["route"]=="genuine-native-provider-required"for r in resolved),genuineWin32Forwarders=sum(r["route"]=="genuine-win32-provider"for r in resolved),
         proxySha256=hashlib.sha256(Path(proxy_path).read_bytes()).hexdigest(),proxyImports=deps,bindings=resolved,
         scope='Static exact native-client wiring and genuine forwarder inventory; not runtime provider availability',
         runtimeUnresolvedBindings=None,unredirectedDependenciesValidatedOnXbox=False,gameExecuted=False,xboxTested=False)

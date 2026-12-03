@@ -395,6 +395,12 @@ jobs:
           if($LASTEXITCODE){throw 'Native import probe behavior test compilation failed'}
           & $binary 2>&1|Tee-Object artifacts/native-activation-check/native-import-probe-behavior.log
           if($LASTEXITCODE){throw 'Real OS loader behavior test failed'}
+      - name: Build and exercise real Microsoft UWP CRT forwarding behavior
+        shell: powershell
+        run: |
+          python -m pip install --disable-pip-version-check pefile==2024.8.26
+          if($LASTEXITCODE){throw 'Pinned PE parser installation failed'}
+          ./hollowwake/native-xbox-6.22/Build-FixedBindings.ps1 -RepositoryRoot "$env:GITHUB_WORKSPACE" -OutputDirectory "$env:RUNNER_TEMP/HWFixedBindings" -ReportDirectory "$env:GITHUB_WORKSPACE/artifacts/native-activation-check"
       - name: Inspect genuine Windows SDK UWP targets for every native kernel import
         shell: powershell
         run: |
