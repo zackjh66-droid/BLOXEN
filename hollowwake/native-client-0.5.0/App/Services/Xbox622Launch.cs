@@ -44,20 +44,22 @@ namespace Hollowwake.Services {
   static void ActivationEvent(string name,int code,int? error=null){
    File.AppendAllText(Path.Combine(Xbox622ContentDownload.Root,"native-activation.log"),name+" code="+code+(error.HasValue?" HRESULT="+error.Value.ToString("X8"):"")+"\n");
   }
-  static async Task<bool> Activate(CancellationToken token){
+  static async Task<Windows.System.User> SelectConsoleUser(){
+   if(!ApiInformation.IsMethodPresent("Windows.ApplicationModel.Core.AppListEntry","LaunchForUserAsync"))return null;
+   Windows.System.User user=null;int count=0;
+   foreach(var candidate in await Windows.System.User.FindAllAsync(Windows.System.UserType.LocalUser))if(candidate.AuthenticationStatus!=Windows.System.UserAuthenticationStatus.Unauthenticated){user=candidate;count++;}
+   if(count!=1){var picker=new Windows.System.UserPicker{AllowGuestAccounts=true};user=await picker.PickSingleUserAsync();}
+   if(user==null)throw new OperationCanceledException("Console user selection cancelled.");
+   return user;
+  }
+  static async Task<bool> Activate(CancellationToken token,Windows.System.User user){
    var package=Package.Current;string target=package.Id.FamilyName+"!Native622";
-   // Xbox activation is associated with a genuine signed-in console user.
-   // This is separate from the linked Hollowwake account and never substitutes
-   // an Epic/Xbox Live service identity or records the user's identifiers.
-   if(ApiInformation.IsMethodPresent("Windows.ApplicationModel.Core.AppListEntry","LaunchForUserAsync")){
-    Windows.System.User user=null;int count=0;
-    foreach(var candidate in await Windows.System.User.FindAllAsync(Windows.System.UserType.LocalUser))if(candidate.AuthenticationStatus!=Windows.System.UserAuthenticationStatus.Unauthenticated){user=candidate;count++;}
-    if(count!=1){var picker=new Windows.System.UserPicker{AllowGuestAccounts=true};user=await picker.PickSingleUserAsync();}
-    if(user==null)throw new OperationCanceledException("Console user selection cancelled.");
+   // Genuine OS user association is separate from the Hollowwake account.
+   if(user!=null){
     foreach(var app in await package.GetAppListEntriesAsync())if(app.AppUserModelId==target){
      token.ThrowIfCancellationRequested();ActivationEvent("NATIVE622_ACTIVATION_STAGE",75);
      bool accepted=await app.LaunchForUserAsync(user);
-     if(!accepted){ActivationEvent("NATIVE622_ACTIVATION_BOOL_FALSE",75);throw new IOException("Xbox rejected native activation for the authenticated console user. No game entry is established.");}
+     if(!accepted){ActivationEvent("NATIVE622_ACTIVATION_BOOL_FALSE",75);throw new IOException("Xbox rejected native activation for the selected console user. No game entry is established.");}
      ActivationEvent("NATIVE622_ACTIVATION_ACCEPTED",80);return true;
     }
     throw new IOException("Native Xbox client application is not registered in this package.");
@@ -98,6 +100,7 @@ namespace Hollowwake.Services {
    // or to assert that a title-specific provider is unavailable to Native622.
    await Xbox622ImportAudit.Run(progress,token);
    await ClientDiagnostics.SubmitAsync(api,sessionToken,"preflight");
+   var activationUser=await SelectConsoleUser();token.ThrowIfCancellationRequested();
    var grant=await api.SendAsync("/api/client-adapter/exchange",new JsonObject{{"build",JsonValue.CreateStringValue(Xbox622ContentDownload.Build)}},sessionToken,token);
    string code=grant.GetNamedString("exchange_code",""),account=grant.GetNamedString("account_id","");double lifetime=grant.GetNamedNumber("expires_in",0);
    if(grant.GetNamedString("build","")!=Xbox622ContentDownload.Build||grant.GetNamedString("origin","")!=api.Origin||grant.GetNamedString("authentication_type","")!="exchangecode"||!Regex.IsMatch(code,@"\A[A-Za-z0-9_-]{43}\z")||!Regex.IsMatch(account,@"\A[a-f0-9]{32}\z")||lifetime<1||lifetime>300||lifetime!=Math.Floor(lifetime))throw new IOException("Native Xbox linked-account launch grant differs. No client was activated.");
@@ -110,7 +113,7 @@ namespace Hollowwake.Services {
     token.ThrowIfCancellationRequested();
     File.WriteAllText(Path.Combine(Xbox622ContentDownload.Root,"activation.pending"),"Native application activation requested; no completion or entry proof recorded.");
     await ClientDiagnostics.SubmitAsync(api,sessionToken,"before_entry");
-    return await Activate(token);
+    return await Activate(token,activationUser);
    }catch{if(File.Exists(command))File.Delete(command);var pending=Path.Combine(Xbox622ContentDownload.Root,"activation.pending");if(File.Exists(pending))File.Delete(pending);throw;}
   }
  }

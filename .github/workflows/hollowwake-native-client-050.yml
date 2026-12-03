@@ -342,6 +342,11 @@ jobs:
         shell: pwsh
         run: |
           ./hollowwake/native-xbox-6.22/Test-NativeManifest.ps1 -PrivateDirectory "$env:RUNNER_TEMP/HollowwakeNative622Assessment" -ReportDirectory "$env:GITHUB_WORKSPACE/artifacts/native-xbox622-assessment"
+      - name: Verify official Microsoft VC110 dependency before private candidate staging
+        if: ${{ contains(inputs.build_mode, '[private-integrated]') }}
+        shell: powershell
+        run: |
+          ./hollowwake/native-xbox-6.22/Inspect-LegacyRuntime.ps1 -RepositoryRoot "$env:GITHUB_WORKSPACE" -OutputDirectory "$env:RUNNER_TEMP/HWLegacyRuntime" -ReportDirectory "$env:GITHUB_WORKSPACE/artifacts/native-xbox622-assessment"
       - name: Build separate signed integrated native Xbox candidate privately
         if: ${{ contains(inputs.build_mode, '[private-integrated]') }}
         shell: pwsh

@@ -16,6 +16,9 @@ New-Item -ItemType Directory -Force $OutputDirectory|Out-Null
 $cert=New-SelfSignedCertificate -Type Custom -Subject 'CN=HollowwakeDevelopment' -KeyExportPolicy NonExportable -HashAlgorithm SHA256 -KeyUsage DigitalSignature -CertStoreLocation 'Cert:\CurrentUser\My' -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3','2.5.29.19={text}')
 $cer=Join-Path $OutputDirectory 'HollowwakeExperiment.cer'
 Export-Certificate -Cert $cert -FilePath $cer|Out-Null
+$legacyPackage=Join-Path ${env:ProgramFiles(x86)} 'Microsoft SDKs/Windows Kits/10/ExtensionSDKs/Microsoft.VCLibs.Desktop.110/14.0/AppX/Retail/x64/Microsoft.VCLibs.x64.11.00.Desktop.appx'
+if(!(Test-Path $legacyPackage)){throw 'Required genuine Microsoft VC110 x64 framework absent'}
+Add-AppxPackage -Path $legacyPackage
 $project=Join-Path $app 'Hollowwake.csproj'
 & $msbuild $project /t:Restore /p:Configuration=Release /p:Platform=x64 /nologo 2>&1|Tee-Object (Join-Path $ReportDirectory 'native-candidate-restore.log')
 if($LASTEXITCODE){throw 'Native integrated launcher restore failed'}
@@ -36,4 +39,8 @@ python (Join-Path $native 'verify_candidate.py') $packages[0].FullName (Join-Pat
 if($LASTEXITCODE){throw 'Final signed native-client wiring/content audit failed'}
 Copy-Item (Join-Path $ReportDirectory 'native-candidate-audit.json') $OutputDirectory
 Copy-Item (Join-Path $native 'INSTALL.txt') $OutputDirectory
+$dependencyFolder=Join-Path $OutputDirectory 'Dependencies/x64'
+New-Item -ItemType Directory -Force $dependencyFolder|Out-Null
+Copy-Item $legacyPackage $dependencyFolder
+
 # The signed file is private. The workflow must encrypt it before any artifact upload.

@@ -85,6 +85,13 @@ def stage(repository, private, prepared, proxy, proof, app):
     identity=root.find(tag('Identity'))
     if identity.get('Name')!='Hollowwake.NativeClientExperiment' or identity.get('Publisher')!='CN=HollowwakeDevelopment':raise ValueError('Own Hollowwake package identity required')
     identity.set('Version','0.6.34.0')
+    dependencies=root.find(tag('Dependencies'))
+    ET.SubElement(dependencies,tag('PackageDependency'),dict(Name='Microsoft.VCLibs.110.00.UWPDesktop',MinVersion='11.0.61135.0',Publisher='CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US'))
+    project=ET.parse(app/'Hollowwake.csproj');msbuild='{http://schemas.microsoft.com/developer/msbuild/2003}'
+    group=ET.SubElement(project.getroot(),msbuild+'ItemGroup')
+    ET.SubElement(group,msbuild+'SDKReference',dict(Include='Microsoft.VCLibs.Desktop.110, Version=14.0'))
+    project.write(app/'Hollowwake.csproj',encoding='utf-8',xml_declaration=True)
+
     apps=root.find(tag('Applications'))
     if any(a.get('Id')=='Native622' for a in apps):raise ValueError('Native application already declared')
     native_app=ET.SubElement(apps,tag('Application'),dict(Id='Native622',Executable=image.replace('/','\\'),EntryPoint='Fortnite.app'))

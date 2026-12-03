@@ -1,29 +1,36 @@
-0.6.33 STARTUP INVESTIGATION UPDATE
+0.6.34 INTEGRATED NATIVE CLIENT BINDING TEST
 
-0.6.32 downloaded and verified all 73 files on the user's Xbox, but native
-application activation failed: Device Portal 0x8027025B. This update does not
-claim to fix that failure or reach the loading screen/lobby. Update in place;
-the same 6.22 data plan reuses the installed, verified data. Do not clear it.
+0.6.33 measured 870 failed original bindings in the launcher AppContainer,
+338 from the main image. This is not a native title-process measurement.
+0.6.34 modifies the actual Xbox executable and both game DLLs to route ordinary
+Win32 functions through real Windows SDK providers and VC140 functions through
+four no-code forwarding DLLs to Microsoft's genuine UWP framework. All original
+1,203 bindings and all executable/TLS bytes are preserved; no dummy successes.
+The current Windows SDK identifies 144 ordinary kernel APIs; ten retain the
+protected content-file implementations. Eight native title operations remain
+required from genuine Xbox providers, including physical title pages, XMemAlloc,
+XMemFree and TitleMemoryStatus. Native audio/graphics/texture providers remain
+required and unverified. The original d3d12_x path uses umd12.dll and VdKmd;
+this update does not claim to port or emulate those interfaces.
 
-Before actual native activation, the launcher resolves the exact 1,203 original
-imports (586 main-client bindings first) and the bridge dependencies using genuine
-loaded/package/System32 modules. Missing module/export Win32 errors and names
-are recorded without dummy API returns. The audit is in the managed launcher
-AppContainer, not the original native title process; title-only provider access
-may differ. It therefore records evidence rather than falsely blocking or
-approving title execution from host measurements. No import export is invoked,
-but normal DLL loading can execute provider initialization. Interrupted audits
-retain the current provider; reopening the launcher submits available evidence.
+Install with FOUR genuine x64 framework dependencies. The additional package is
+Microsoft.VCLibs.x64.11.00.Desktop.appx, identity Microsoft.VCLibs.110.00.UWPDesktop,
+version 11.0.61135.0, from Microsoft's official signed installer:
+https://www.microsoft.com/en-us/download/details.aspx?id=53340
+Its manifest declares Windows.Universal, and all 429 required VC110 exports were
+verified. Xbox installation/use remains unverified. Do not substitute VC140 for
+VC110, alter Microsoft's framework manifest or bypass installation checks.
 
-The actual launch uses the own-package OS activation API with ExtendedError
-where supported, falling back to the app-list API only if no detailed target
-is available. A rejected activation is not retried. OS activation acceptance
-still does not prove original Fortnite entry, graphics, login or lobby.
-
-Additional logs: LocalState/NativeXbox622/native-import-audit.json and
-native-activation.log. The private report includes exact unresolved names and
-Win32 errors; context code 623 denotes launcher AppContainer observations.
-Existing game files, account, companion, disabled matchmaking and rollback stay.
+Update in place. Existing verified 6.22 files and the linked account are retained;
+no new game-data plan is introduced. After verification, launch once from App.
+The real console user is selected before issuing the five-minute game grant;
+activation uses LaunchForUserAsync where supported. Console-user selection is
+separate from the linked Hollowwake account, not an Epic sign-in or a forged
+Xbox Live identity. Reopen App once after an exit to upload the full import and
+activation report. Context code 623 is the launcher, not a title-process audit.
+No loading screen, lobby, native account login or game controller behavior is
+established by Windows compilation, export tests or package signing. Matchmaking
+remains disabled. Keep the companion and rollback releases.
 
 HOLLOWWAKE NATIVE XBOX 6.22 — EXPERIMENTAL HARDWARE TEST
 
@@ -36,7 +43,7 @@ Matchmaking remains disabled. Original Epic title/service identity is not used
 as Hollowwake's identity. No embedded Xbox OS binaries are included.
 
 Install through Xbox Device Portal > Apps > Add using the MSIX and supplied
-Dependencies/x64 packages. Use the existing development certificate/trust
+four Dependencies/x64 packages. Use the existing development certificate/trust
 procedure; the CER is public and contains no private signing key. Set App type
 to Game in Dev Home. If Native622 has a separate entry, set that entry to Game
 too. Open the Hollowwake launcher first; directly opening the native entry does
