@@ -49,14 +49,11 @@ namespace Hollowwake.Services {
    // Xbox activation is associated with a genuine signed-in console user.
    // This is separate from the linked Hollowwake account and never substitutes
    // an Epic/Xbox Live service identity or records the user's identifiers.
-   if(ApiInformation.IsMethodPresent("Windows.ApplicationModel.Core.AppListEntry","LaunchForUserAsync")&&ApiInformation.IsMethodPresent("Windows.System.User","GetDefault")){
-    var user=Windows.System.User.GetDefault();
-    if(user==null||user.AuthenticationStatus==Windows.System.UserAuthenticationStatus.Unauthenticated){
-     Windows.System.User found=null;int count=0;
-     foreach(var candidate in await Windows.System.User.FindAllAsync(Windows.System.UserType.LocalUser))if(candidate.AuthenticationStatus!=Windows.System.UserAuthenticationStatus.Unauthenticated){found=candidate;count++;}
-     if(count==1)user=found;
-    }
-    if(user==null||user.AuthenticationStatus==Windows.System.UserAuthenticationStatus.Unauthenticated)throw new IOException("Xbox did not provide an authenticated console user for activation. Keep your Hollowwake account linked and sign into a console profile in Dev Home.");
+   if(ApiInformation.IsMethodPresent("Windows.ApplicationModel.Core.AppListEntry","LaunchForUserAsync")){
+    Windows.System.User user=null;int count=0;
+    foreach(var candidate in await Windows.System.User.FindAllAsync(Windows.System.UserType.LocalUser))if(candidate.AuthenticationStatus!=Windows.System.UserAuthenticationStatus.Unauthenticated){user=candidate;count++;}
+    if(count!=1){var picker=new Windows.System.UserPicker{AllowGuestAccounts=true};user=await picker.PickSingleUserAsync();}
+    if(user==null)throw new OperationCanceledException("Console user selection cancelled.");
     foreach(var app in await package.GetAppListEntriesAsync())if(app.AppUserModelId==target){
      token.ThrowIfCancellationRequested();ActivationEvent("NATIVE622_ACTIVATION_STAGE",75);
      bool accepted=await app.LaunchForUserAsync(user);
