@@ -18,7 +18,8 @@ $cer=Join-Path $OutputDirectory 'HollowwakeExperiment.cer'
 Export-Certificate -Cert $cert -FilePath $cer|Out-Null
 $legacyPackage=Join-Path ${env:ProgramFiles(x86)} 'Microsoft SDKs/Windows Kits/10/ExtensionSDKs/Microsoft.VCLibs.Desktop.110/14.0/AppX/Retail/x64/Microsoft.VCLibs.x64.11.00.Desktop.appx'
 if(!(Test-Path $legacyPackage)){throw 'Required genuine Microsoft VC110 x64 framework absent'}
-Add-AppxPackage -Path $legacyPackage
+& powershell.exe -NoProfile -File (Join-Path $native 'Register-LegacyRuntime.ps1') -PackagePath $legacyPackage
+if($LASTEXITCODE){throw 'Windows builder could not register the genuine legacy framework'}
 $project=Join-Path $app 'Hollowwake.csproj'
 & $msbuild $project /t:Restore /p:Configuration=Release /p:Platform=x64 /nologo 2>&1|Tee-Object (Join-Path $ReportDirectory 'native-candidate-restore.log')
 if($LASTEXITCODE){throw 'Native integrated launcher restore failed'}
