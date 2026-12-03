@@ -37,3 +37,22 @@ References:
 - https://learn.microsoft.com/en-us/uwp/api/windows.applicationmodel.core.applistentry.launchasync
 - https://learn.microsoft.com/en-us/uwp/api/windows.system.appdiagnosticinfo.requestinfoforpackageasync
 - https://learn.microsoft.com/en-us/uwp/api/windows.system.appactivationresult
+
+## Device Portal result: 2026-12-03 16:46
+
+Direct Native622 activation in Xbox Device Portal returned signed decimal
+-2144927141, hexadecimal **0x8027025B**. Microsoft defines this as
+`E_APPLICATION_ACTIVATION_EXEC_FAILURE`: the app did not start. It is not
+`E_APPLICATION_ACTIVATION_TIMED_OUT` (0x8027025A) or the temporary licence error
+(0x8027025C). It does not identify the underlying image-loader or initialization
+failure. Changing the launch API alone cannot be represented as resolving this.
+
+The final signed manifest and native code member were rechecked. The selected
+Native622 entry points to the actual packaged Xbox executable. Original normal
+import inventories remain 586 main-client bindings / 1,203 three-image bindings.
+Required Xbox provider modules and VC110 dependencies are not thereby proven
+available in the Dev Mode native process. Their absence from the main MSIX alone
+does not prove they are missing from the OS/framework dependency graph. No
+specific runtime import failure can yet be named from this error.
+
+Reference: https://learn.microsoft.com/en-us/windows/win32/com/com-error-codes-4
