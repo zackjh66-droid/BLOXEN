@@ -63,7 +63,8 @@ namespace Hollowwake
         private int generation;
         private bool allowLocalHttp, ready, startupBusy;
         private readonly DispatcherTimer heartbeat = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
-        private bool heartbeatBusy;
+        private bool heartbeatBusy, updateBusy;
+        private DateTimeOffset lastUpdateCheck=DateTimeOffset.MinValue;
         private readonly LauncherRecovery recovery;
         private bool recoveryMode;
         public MainPage()
@@ -283,6 +284,7 @@ namespace Hollowwake
                 await api.SendAsync("/api/device/renew", new JsonObject(), token, operation.Token);
                 if(!importBusy&&!loadBusy)StatusText.Text = recoveryMode?"Recovery: previous verification/startup was interrupted. Files are retained. Open Show launch log; Download / Verify resumes only when selected.":"Account verified. Native initialization starts only when Launch is selected.";
                 heartbeat.Start();
+                if(!importBusy&&!loadBusy){var update=CheckLauncherUpdateAsync();}
                 if(focus){
                     var receipt=await ClientDiagnostics.SubmitAsync(api,token,"next_start");
                     if(receipt!=null)StatusText.Text+=" Failure report uploaded: "+receipt;
@@ -419,6 +421,15 @@ namespace Hollowwake
         private async Task RevokeTokenAsync(string token)
         {
             try { using (var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5))) await api.SendAsync("/api/device/logout", new JsonObject(), token, timeout.Token); } catch { }
+        }
+        private async Task CheckLauncherUpdateAsync(){
+            if(updateBusy||api==null||sessionToken==null||DateTimeOffset.UtcNow-lastUpdateCheck<TimeSpan.FromHours(1))return;
+            updateBusy=true;lastUpdateCheck=DateTimeOffset.UtcNow;
+            try{await LauncherUpdate.CheckAsync(api,sessionToken,new Progress<string>(text=>LauncherUpdateText.Text=text),operation.Token);}
+            catch(ApiException e){LauncherUpdateText.Text=e.Status==HttpStatusCode.ServiceUnavailable?"Launcher update check: no validated automatic update is published.":"Launcher update check unavailable; the installed app is unchanged.";}
+            catch(OperationCanceledException){LauncherUpdateText.Text="Launcher update paused. The installed app is unchanged.";}
+            catch(Exception e){LauncherUpdateText.Text="Launcher update failed (0x"+e.HResult.ToString("X8")+"). The installed app is unchanged.";}
+            finally{updateBusy=false;}
         }
         private async void Retry_Click(object sender, RoutedEventArgs e) { if (sessionToken != null) await ValidateSessionAsync(true); else await StartLinkAsync(); }
         private async void Check_Click(object sender, RoutedEventArgs e) { await ValidateSessionAsync(true); }

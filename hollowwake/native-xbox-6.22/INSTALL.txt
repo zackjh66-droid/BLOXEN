@@ -1,3 +1,10 @@
+0.6.35 STARTUP / UPDATE WORKBENCH
+
+Adds account-authenticated automatic update checks and verified downloads.
+Automatic Xbox package installation is not implemented or claimed.
+A reported launcher startup regression remains under investigation. This build
+must pass ordinary signed-launcher activation checks before delivery.
+
 0.6.34 INTEGRATED NATIVE CLIENT BINDING TEST
 
 0.6.33 measured 870 failed original bindings in the launcher AppContainer,

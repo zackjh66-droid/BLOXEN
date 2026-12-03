@@ -352,6 +352,14 @@ jobs:
         shell: pwsh
         run: |
           ./hollowwake/native-xbox-6.22/Build-Candidate.ps1 -RepositoryRoot "$env:GITHUB_WORKSPACE" -PrivateDirectory "$env:RUNNER_TEMP/HollowwakeNative622Assessment" -ReportDirectory "$env:GITHUB_WORKSPACE/artifacts/native-xbox622-assessment" -OutputDirectory "$env:RUNNER_TEMP/HollowwakeNative622Candidate"
+      - name: Verify actual signed launcher ordinary opening before private delivery
+        if: ${{ contains(inputs.build_mode, '[private-integrated]') }}
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $candidate=Get-ChildItem "$env:RUNNER_TEMP/HollowwakeNative622Candidate" -Recurse -Filter '*.msix'
+          if(@($candidate).Count-ne 1){throw 'One actual signed candidate required for launcher opening check'}
+          ./hollowwake/native-client-0.5.0/tests/Test-LauncherStartup.ps1 -PackagePath $candidate.FullName -OutputDirectory "$env:GITHUB_WORKSPACE/artifacts/native-xbox622-assessment"
       - name: Encrypt verified native Xbox candidate and dependencies for the recipient
         id: native622_encrypt
         if: ${{ contains(inputs.build_mode, '[private-integrated]') }}

@@ -84,7 +84,7 @@ def stage(repository, private, prepared, proxy, proof, app):
     manifest=ET.parse(app/'Package.appxmanifest');root=manifest.getroot();tag=lambda n:'{'+FOUNDATION+'}'+n
     identity=root.find(tag('Identity'))
     if identity.get('Name')!='Hollowwake.NativeClientExperiment' or identity.get('Publisher')!='CN=HollowwakeDevelopment':raise ValueError('Own Hollowwake package identity required')
-    identity.set('Version','0.6.34.0')
+    identity.set('Version','0.6.35.0')
     dependencies=root.find(tag('Dependencies'))
     ET.SubElement(dependencies,tag('PackageDependency'),dict(Name='Microsoft.VCLibs.110.00.UWPDesktop',MinVersion='11.0.61135.0',Publisher='CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US'))
     # Native VC110 calls are resolved at runtime, so no compiler SDKReference

@@ -32,7 +32,13 @@ namespace Hollowwake
             UnsupportedSelfTest=e.Arguments=="hollowwake-selftest-unsupported";
             var frame = Window.Current.Content as Frame;
             if (frame == null) { frame = new Frame(); Window.Current.Content = frame; }
-            if (frame.Content == null) frame.Navigate(typeof(MainPage));
+            try { if (frame.Content == null) frame.Navigate(typeof(MainPage)); }
+            catch(System.Exception error) {
+                StartupStage("page-construction-failed-0x"+error.HResult.ToString("X8"));
+                // A managed page-construction failure must remain visible. Do not
+                // swallow native game faults or claim that the menu initialized.
+                frame.Content=new TextBlock {Text="Hollowwake launcher could not initialize.\nError 0x"+error.HResult.ToString("X8")+"\nExisting game data is retained. See LocalState/launcher-startup.log.",TextWrapping=TextWrapping.Wrap,FontSize=26,Margin=new Thickness(80)};
+            }
             Window.Current.Activate();
             StartupStage("window-activated");
         }
