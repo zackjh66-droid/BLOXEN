@@ -12,6 +12,7 @@ on:
         default: '[no-private-inputs]'
         options:
           - '[no-private-inputs]'
+          - '[native-activation-check] [no-private-inputs]'
           - '[integrated-windows] [reuse-providers]'
           - '[native-xbox622] [no-private-inputs]'
           - '[native-xbox622] [private-integrated] [no-private-inputs]'
@@ -23,7 +24,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    if: ${{ !contains((github.event.head_commit.message || inputs.build_mode), '[startup-workbench]') && !contains((github.event.head_commit.message || inputs.build_mode), '[native-xbox622]') }}
+    if: ${{ !contains((github.event.head_commit.message || inputs.build_mode), '[startup-workbench]') && !contains((github.event.head_commit.message || inputs.build_mode), '[native-activation-check]') && !contains((github.event.head_commit.message || inputs.build_mode), '[native-xbox622]') }}
     runs-on: windows-2022
     timeout-minutes: 120
     steps:
@@ -367,3 +368,23 @@ jobs:
           path: artifacts/native-xbox622-assessment/
           if-no-files-found: warn
           retention-days: 14
+
+  native_activation_compile:
+    if: ${{ github.event_name == 'workflow_dispatch' && contains(inputs.build_mode, '[native-activation-check]') }}
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Compile real UWP activation path against SDK without acquiring game files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts/native-activation-check|Out-Null
+          ./hollowwake/native-xbox-6.22/Test-ManagedCompile.ps1 -RepositoryRoot "$env:GITHUB_WORKSPACE" -ReportDirectory "$env:GITHUB_WORKSPACE/artifacts/native-activation-check"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: hollowwake-native-activation-compile-only
+          path: artifacts/native-activation-check/*.log
+          retention-days: 7

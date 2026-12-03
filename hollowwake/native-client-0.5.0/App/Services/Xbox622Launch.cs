@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Windows.ApplicationModel;
 using Windows.Data.Json;
+using Windows.Foundation.Metadata;
 using Windows.Storage;
 
 namespace Hollowwake.Services {
@@ -40,6 +41,36 @@ namespace Hollowwake.Services {
    if(File.Exists(ini)&&!File.Exists(ini+".before-hollowwake"))File.Copy(ini,ini+".before-hollowwake");
    File.WriteAllText(ini,text.TrimEnd() +"\n"+managed.ToString()+end,new UTF8Encoding(false));
   }
+  static void ActivationEvent(string name,int code,int? error=null){
+   File.AppendAllText(Path.Combine(Xbox622ContentDownload.Root,"native-activation.log"),name+" code="+code+(error.HasValue?" HRESULT="+error.Value.ToString("X8"):"")+"\n");
+  }
+  static async Task<bool> Activate(CancellationToken token){
+   var package=Package.Current;string target=package.Id.FamilyName+"!Native622";
+   // Restrict inspection/activation to our own package. This does not request
+   // access to other apps, create Xbox title entitlement or load a system DLL.
+   if(ApiInformation.IsMethodPresent("Windows.System.AppDiagnosticInfo","RequestInfoForPackageAsync")&&ApiInformation.IsMethodPresent("Windows.System.AppDiagnosticInfo","LaunchAsync")){
+    ActivationEvent("NATIVE622_ACTIVATION_STAGE",60);
+    foreach(var app in await Windows.System.AppDiagnosticInfo.RequestInfoForPackageAsync(package.Id.FamilyName)){
+     if(app.AppInfo.AppUserModelId!=target)continue;
+     token.ThrowIfCancellationRequested();ActivationEvent("NATIVE622_ACTIVATION_STAGE",70);
+     // Launch exactly once. Unlike AppListEntry's boolean, this result can
+     // preserve the actual OS activation error. Never retry a rejected launch.
+     var result=await app.LaunchAsync();
+     if(result.ExtendedError!=null){ActivationEvent("NATIVE622_ACTIVATION_OS_ERROR",70,result.ExtendedError.HResult);throw result.ExtendedError;}
+     if(result.AppResourceGroupInfo==null){ActivationEvent("NATIVE622_ACTIVATION_NO_RESULT",70);throw new IOException("Xbox returned neither an activated native instance nor an extended error. Fortnite execution is not established.");}
+     ActivationEvent("NATIVE622_ACTIVATION_ACCEPTED",80);return true;
+    }
+   }
+   ActivationEvent("NATIVE622_ACTIVATION_STAGE",61);
+   foreach(var app in await package.GetAppListEntriesAsync())if(app.AppUserModelId==target){
+    token.ThrowIfCancellationRequested();ActivationEvent("NATIVE622_ACTIVATION_STAGE",71);
+    bool accepted=await app.LaunchAsync();
+    if(!accepted){ActivationEvent("NATIVE622_ACTIVATION_BOOL_FALSE",71);throw new IOException("Xbox returned false from native application activation. This API supplied no OS failure code; Fortnite entry is unverified.");}
+    ActivationEvent("NATIVE622_ACTIVATION_ACCEPTED",80);return true;
+   }
+   ActivationEvent("NATIVE622_ACTIVATION_NOT_REGISTERED",61);
+   throw new IOException("Native Xbox client application is not registered in this package.");
+  }
   public static async Task<bool> Launch(ApiClient api,string sessionToken,IProgress<string> progress,CancellationToken token){
    ApplicationData.Current.LocalSettings.Values["Native622AttemptId"]=Guid.NewGuid().ToString("N");
    ApplicationData.Current.LocalSettings.Values["Native622AttemptStartedMs"]=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
@@ -58,11 +89,7 @@ namespace Hollowwake.Services {
     token.ThrowIfCancellationRequested();
     File.WriteAllText(Path.Combine(Xbox622ContentDownload.Root,"activation.pending"),"Native application activation requested; no completion or entry proof recorded.");
     await ClientDiagnostics.SubmitAsync(api,sessionToken,"before_entry");
-    foreach(var app in await Package.Current.GetAppListEntriesAsync())if(app.AppUserModelId==Package.Current.Id.FamilyName+"!Native622"){
-     bool accepted=await app.LaunchAsync();if(!accepted)throw new IOException("Xbox rejected native client application activation.");
-     File.AppendAllText(Path.Combine(Xbox622ContentDownload.Root,"native-activation.log"),DateTimeOffset.UtcNow.ToString("o")+" NATIVE622_ACTIVATION_ACCEPTED; native entry, graphics, account login and lobby are not established by this event.\n");return true;
-    }
-    throw new IOException("Native Xbox client application is not registered in this package.");
+    return await Activate(token);
    }catch{if(File.Exists(command))File.Delete(command);var pending=Path.Combine(Xbox622ContentDownload.Root,"activation.pending");if(File.Exists(pending))File.Delete(pending);throw;}
   }
  }

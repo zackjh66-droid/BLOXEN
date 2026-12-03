@@ -23,6 +23,10 @@ namespace Hollowwake.Services {
    foreach(Match match in Regex.Matches(bridge,@"NATIVE622_FILE_BRIDGE_FAILED HRESULT=(-[0-9]{1,10})")){int error;if(Int32.TryParse(match.Groups[1].Value,out error)&&error<0){events.Add(Event("NATIVE_STARTUP_FAILED","HRESULT",error.ToString()));break;}}
    Match latest=null;foreach(Match match in Regex.Matches(activation,@"NATIVE622_ACTIVATION_FAILED HRESULT=([0-9A-F]{8})"))latest=match;
    if(latest!=null)events.Add(Event("NATIVE_STARTUP_FAILED","HRESULT","0x"+latest.Groups[1].Value));
+   foreach(Match match in Regex.Matches(activation,@"NATIVE622_ACTIVATION_STAGE code=(60|61|70|71)\b"))events.Add(Event("NATIVE_DIAGNOSTIC","code","622","flags",match.Groups[1].Value));
+   foreach(Match match in Regex.Matches(activation,@"NATIVE622_ACTIVATION_OS_ERROR code=70 HRESULT=([0-9A-F]{8})"))events.Add(Event("NATIVE_STARTUP_FAILED","code","70","HRESULT","0x"+match.Groups[1].Value));
+   if(activation.Contains("NATIVE622_ACTIVATION_BOOL_FALSE"))events.Add(Event("NATIVE_DIAGNOSTIC","code","622","flags","71"));
+   if(activation.Contains("NATIVE622_ACTIVATION_NO_RESULT"))events.Add(Event("NATIVE_DIAGNOSTIC","code","622","flags","72"));
    foreach(var item in DiagnosticSanitizer.GameEvents(GameLog())){var fields=(System.Collections.Generic.Dictionary<string,object>)item["values"];events.Add(Event("NATIVE_ENGINE_OUTCOME","code",(string)fields["code"]));}
    int omitted;foreach(var item in DiagnosticSanitizer.Events(Read(Path.Combine(Xbox622ContentDownload.Root,"content-data-audit.txt")),out omitted)){var fields=(System.Collections.Generic.Dictionary<string,object>)item["values"];var values=new JsonObject();foreach(var field in fields)values[field.Key]=JsonValue.CreateStringValue((string)field.Value);events.Add(new JsonObject{{"kind",JsonValue.CreateStringValue((string)item["kind"])},{"values",values}});}
    return new JsonObject{{"schema",JsonValue.CreateNumberValue(1)},{"build",JsonValue.CreateStringValue(Xbox622ContentDownload.Build)},{"packageVersion",JsonValue.CreateStringValue(ClientDiagnostics.Version())},{"attemptId",JsonValue.CreateStringValue(id)},{"trigger",JsonValue.CreateStringValue(trigger)},{"runtime",JsonValue.CreateStringValue("native-xbox")},{"entryReported",JsonValue.CreateBooleanValue(false)},{"previousAttemptIncomplete",JsonValue.CreateBooleanValue(File.Exists(Path.Combine(Xbox622ContentDownload.Root,"activation.pending")))},{"events",events},{"missing",new JsonArray()},{"counts",new JsonObject{{"platformTotal",JsonValue.CreateNumberValue(0)},{"platformMissing",JsonValue.CreateNumberValue(0)},{"redirectedMissing",JsonValue.CreateNumberValue(0)},{"eventsOmitted",JsonValue.CreateNumberValue(0)}}}};
@@ -30,7 +34,12 @@ namespace Hollowwake.Services {
   public static string Summary(){
    var root=Xbox622ContentDownload.Root;
    var output="Xbox-native 6.22-CL-4538154\nRuntime imports have not been measured on Xbox.\n";
-   output+=Read(Path.Combine(root,"native-activation.log")).Contains("NATIVE622_ACTIVATION_ACCEPTED")?"OS accepted the native activation request; entry is unproven.\n":"No accepted native activation is recorded.\n";
+   string activation=Read(Path.Combine(root,"native-activation.log"));
+   Match failure=null;foreach(Match match in Regex.Matches(activation,@"NATIVE622_ACTIVATION_(?:FAILED|OS_ERROR)(?: code=[0-9]+)? HRESULT=([0-9A-F]{8})"))failure=match;
+   if(failure!=null)output+="Activation failure: 0x"+failure.Groups[1].Value+". This does not identify a game crash.\n";
+   if(activation.Contains("NATIVE622_ACTIVATION_BOOL_FALSE"))output+="The OS launch API returned false without an extended error.\n";
+   if(activation.Contains("NATIVE622_ACTIVATION_NOT_REGISTERED"))output+="Native622 was not present in the package application list.\n";
+   output+=activation.Contains("NATIVE622_ACTIVATION_ACCEPTED")?"OS accepted the native activation request; entry is unproven.\n":"No accepted native activation is recorded.\n";
    output+=Read(Path.Combine(root,"native-file-bridge.log")).Contains("NATIVE622_FILE_BRIDGE configured")?"The native process used its protected file bridge.\n":"No native file-bridge use is recorded.\n";
    foreach(var item in DiagnosticSanitizer.GameEvents(GameLog())){var fields=(System.Collections.Generic.Dictionary<string,object>)item["values"];string code=(string)fields["code"];if(code=="1")output+="Original engine logged initialization.\n";else if(code=="2")output+="Original Frontend map load was logged.\n";else if(code=="4")output+="Original login flow logged completion; rendered lobby unverified.\n";else if(code=="7")output+="Original game recorded a fatal error.\n";else if(code=="8")output+="Original game requested exit.\n";}
    output+="\nLogs: LocalState/NativeXbox622/\nOriginal game log: GameClean/6.22/FortniteGame/Saved/Logs/\nMatchmaking is disabled. No lobby is claimed from these checks.";
