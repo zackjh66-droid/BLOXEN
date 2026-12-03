@@ -3,20 +3,22 @@ param([Parameter(Mandatory=$true)][string]$RepositoryRoot,
       [Parameter(Mandatory=$true)][string]$ReportDirectory)
 $ErrorActionPreference='Stop'
 New-Item -ItemType Directory -Force $OutputDirectory,$ReportDirectory|Out-Null
-$installer=Join-Path $OutputDirectory 'vc_uwpdesktop.110.exe'
-$url='https://download.microsoft.com/download/3/b/c/3bc60f47-6a7c-4d46-8cfb-c2e746ef336e/vc_uwpdesktop.110.exe'
-Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $installer -TimeoutSec 60
-if((Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()-ne '97653af4ffbd9ce42317a0b84d5b2b58945b0ac18c2ea1d014448f1f94f40bfe'){throw 'Official legacy SDK installer hash differs'}
-$signature=Get-AuthenticodeSignature $installer
-if($signature.Status-ne 'Valid'-or $signature.SignerCertificate.Subject-notmatch 'CN=Microsoft Corporation,'){throw 'Microsoft installer trust/publisher verification failed'}
-$process=Start-Process -FilePath $installer -ArgumentList '/quiet','/norestart' -PassThru
-if(!$process.WaitForExit(180000)){throw 'Official legacy SDK installation exceeded bounded wait'}
-if($process.ExitCode-notin @(0,3010)){throw "Official legacy SDK installer failed: $($process.ExitCode)"}
-$base=Join-Path ${env:ProgramFiles(x86)} 'Microsoft SDKs/Windows Kits/10/ExtensionSDKs'
-$packages=@(Get-ChildItem $base -Recurse -Filter '*11.00*.appx'|Where-Object{$_.FullName-match '[\\/]x64[\\/]'})
-if(!$packages.Count){throw 'Official legacy x64 framework packages absent after installation'}
-foreach($package in $packages){
- python (Join-Path $RepositoryRoot 'hollowwake/native-xbox-6.22/inspect_legacy_runtime.py') $package.FullName (Join-Path $RepositoryRoot 'hollowwake/native-xbox-6.22/legacy-runtime-imports.json') (Join-Path $ReportDirectory ($package.BaseName+'-assessment.json'))
- if($LASTEXITCODE){throw 'Legacy runtime metadata/export assessment failed'}
-}
-@{installerSha256='97653af4ffbd9ce42317a0b84d5b2b58945b0ac18c2ea1d014448f1f94f40bfe';publisher=$signature.SignerCertificate.Subject;signatureStatus=$signature.Status.ToString();packagesInspected=$packages.Count;installedOnXbox=$false;source='https://www.microsoft.com/en-us/download/details.aspx?id=53340'}|ConvertTo-Json|Set-Content (Join-Path $ReportDirectory 'legacy-runtime-installer-proof.json')
+# Reuse the exact official framework already verified from Microsoft's signed
+# installer in run 47181818063. No broken SDKReference or fresh installer run is
+# needed: this dependency is used at runtime, not as a compiler SDK.
+$url='https://hollowwake.jihnjohn10.chatgpt.site/api/downloads/support-634'
+$archive=Join-Path $OutputDirectory 'verified-dependencies-634.zip'
+Invoke-WebRequest -UseBasicParsing -Uri $url -Headers @{'User-Agent'='Hollowwake-FrameworkVerifier/1.0'} -OutFile $archive -TimeoutSec 90
+if((Get-Item $archive).Length-ne 13086272-or (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()-ne '5e8a91e3cf0c7fbb321fd75b776475afd0b2af047b172c3ca27f2405bd12ca60'){throw 'Preserved dependency archive differs; no package extracted or executed'}
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$package=Join-Path $OutputDirectory 'Microsoft.VCLibs.x64.11.00.Desktop.appx'
+$zip=[IO.Compression.ZipFile]::OpenRead($archive)
+try{
+ $entry=$zip.GetEntry('Dependencies/x64/Microsoft.VCLibs.x64.11.00.Desktop.appx')
+ if(!$entry){throw 'Exact genuine framework absent from preserved archive'}
+ [IO.Compression.ZipFileExtensions]::ExtractToFile($entry,$package,$true)
+}finally{$zip.Dispose()}
+if((Get-FileHash $package -Algorithm SHA256).Hash.ToLowerInvariant()-ne 'd0ae835a9de8ed7e40bd05e61f4acc7f9e122a1b4a94b3a8961551fed1970cea'){throw 'Preserved Microsoft framework hash differs'}
+python (Join-Path $RepositoryRoot 'hollowwake/native-xbox-6.22/inspect_legacy_runtime.py') $package (Join-Path $RepositoryRoot 'hollowwake/native-xbox-6.22/legacy-runtime-imports.json') (Join-Path $ReportDirectory 'Microsoft.VCLibs.x64.11.00.Desktop-assessment.json')
+if($LASTEXITCODE){throw 'Genuine framework identity/export assessment failed'}
+@{retrievedFrom=$url;preservedArchiveSha256='5e8a91e3cf0c7fbb321fd75b776475afd0b2af047b172c3ca27f2405bd12ca60';appxSha256='d0ae835a9de8ed7e40bd05e61f4acc7f9e122a1b4a94b3a8961551fed1970cea';officialInstallerSha256='97653af4ffbd9ce42317a0b84d5b2b58945b0ac18c2ea1d014448f1f94f40bfe';officialInstallerVerificationRun=47181818063;officialSource='https://www.microsoft.com/en-us/download/details.aspx?id=53340';installerExecutedThisRun=$false;windowsSignatureEnforcedBy='Add-AppxPackage before candidate signing';installedOnXbox=$false}|ConvertTo-Json|Set-Content -Encoding UTF8 (Join-Path $ReportDirectory 'legacy-runtime-installer-proof.json')

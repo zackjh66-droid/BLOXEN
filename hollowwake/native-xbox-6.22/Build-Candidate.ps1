@@ -29,7 +29,7 @@ if($env:HOLLOWWAKE_SIGNING_PFX){
 }
 $cer=Join-Path $OutputDirectory 'HollowwakeExperiment.cer'
 Export-Certificate -Cert $cert -FilePath $cer|Out-Null
-$legacyPackage=Join-Path ${env:ProgramFiles(x86)} 'Microsoft SDKs/Windows Kits/10/ExtensionSDKs/Microsoft.VCLibs.Desktop.110/14.0/AppX/Retail/x64/Microsoft.VCLibs.x64.11.00.Desktop.appx'
+$legacyPackage=Join-Path $env:RUNNER_TEMP 'HWLegacyRuntime/Microsoft.VCLibs.x64.11.00.Desktop.appx'
 if(!(Test-Path $legacyPackage)){throw 'Required genuine Microsoft VC110 x64 framework absent'}
 & powershell.exe -NoProfile -File (Join-Path $native 'Register-LegacyRuntime.ps1') -PackagePath $legacyPackage
 if($LASTEXITCODE){throw 'Windows builder could not register the genuine legacy framework'}
