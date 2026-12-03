@@ -1,3 +1,30 @@
+0.6.33 STARTUP INVESTIGATION UPDATE
+
+0.6.32 downloaded and verified all 73 files on the user's Xbox, but native
+application activation failed: Device Portal 0x8027025B. This update does not
+claim to fix that failure or reach the loading screen/lobby. Update in place;
+the same 6.22 data plan reuses the installed, verified data. Do not clear it.
+
+Before actual native activation, the launcher resolves the exact 1,203 original
+imports (586 main-client bindings first) and 94 bridge dependencies using genuine
+loaded/package/System32 modules. Missing module/export Win32 errors and names
+are recorded without dummy API returns. The audit is in the managed launcher
+AppContainer, not the original native title process; title-only provider access
+may differ. It therefore records evidence rather than falsely blocking or
+approving title execution from host measurements. No import export is invoked,
+but normal DLL loading can execute provider initialization. Interrupted audits
+retain the current provider; reopening the launcher submits available evidence.
+
+The actual launch uses the own-package OS activation API with ExtendedError
+where supported, falling back to the app-list API only if no detailed target
+is available. A rejected activation is not retried. OS activation acceptance
+still does not prove original Fortnite entry, graphics, login or lobby.
+
+Additional logs: LocalState/NativeXbox622/native-import-audit.json and
+native-activation.log. The private report includes exact unresolved names and
+Win32 errors; context code 623 denotes launcher AppContainer observations.
+Existing game files, account, companion, disabled matchmaking and rollback stay.
+
 HOLLOWWAKE NATIVE XBOX 6.22 — EXPERIMENTAL HARDWARE TEST
 
 This package contains the actual Xbox 6.22-CL-4538154 executable, GameChat2,

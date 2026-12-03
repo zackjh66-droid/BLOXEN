@@ -79,7 +79,7 @@ def stage(repository, private, prepared, proxy, proof, app):
     manifest=ET.parse(app/'Package.appxmanifest');root=manifest.getroot();tag=lambda n:'{'+FOUNDATION+'}'+n
     identity=root.find(tag('Identity'))
     if identity.get('Name')!='Hollowwake.NativeClientExperiment' or identity.get('Publisher')!='CN=HollowwakeDevelopment':raise ValueError('Own Hollowwake package identity required')
-    identity.set('Version','0.6.32.0')
+    identity.set('Version','0.6.33.0')
     apps=root.find(tag('Applications'))
     if any(a.get('Id')=='Native622' for a in apps):raise ValueError('Native application already declared')
     native_app=ET.SubElement(apps,tag('Application'),dict(Id='Native622',Executable=image.replace('/','\\'),EntryPoint='Fortnite.app'))

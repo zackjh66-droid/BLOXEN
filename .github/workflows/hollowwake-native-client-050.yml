@@ -337,6 +337,7 @@ jobs:
         shell: pwsh
         run: |
           ./hollowwake/native-xbox-6.22/Test-ManagedCompile.ps1 -RepositoryRoot "$env:GITHUB_WORKSPACE" -ReportDirectory "$env:GITHUB_WORKSPACE/artifacts/native-xbox622-assessment"
+          ./hollowwake/native-xbox-6.22/Test-ImportProbe.ps1 -RepositoryRoot "$env:GITHUB_WORKSPACE" -ReportDirectory "$env:GITHUB_WORKSPACE/artifacts/native-xbox622-assessment"
       - name: Check original native manifest using strict SDK validation
         shell: pwsh
         run: |

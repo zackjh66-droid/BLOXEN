@@ -45,7 +45,7 @@ namespace Hollowwake.Services {
   }
   public static string Summary(){
    var root=Xbox622ContentDownload.Root;
-   var output="Xbox-native 6.22-CL-4538154\nRuntime imports have not been measured on Xbox.\n";
+   var output="Xbox-native 6.22-CL-4538154\nNative title-process imports remain unmeasured.\n";
    string activation=Read(Path.Combine(root,"native-activation.log"));
    Match failure=null;foreach(Match match in Regex.Matches(activation,@"NATIVE622_ACTIVATION_(?:FAILED|OS_ERROR)(?: code=[0-9]+)? HRESULT=([0-9A-F]{8})"))failure=match;
    if(failure!=null)output+="Activation failure: 0x"+failure.Groups[1].Value+". This does not identify a game crash.\n";
