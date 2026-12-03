@@ -395,9 +395,17 @@ jobs:
           if($LASTEXITCODE){throw 'Native import probe behavior test compilation failed'}
           & $binary 2>&1|Tee-Object artifacts/native-activation-check/native-import-probe-behavior.log
           if($LASTEXITCODE){throw 'Real OS loader behavior test failed'}
+      - name: Inspect genuine Windows SDK UWP targets for every native kernel import
+        shell: powershell
+        run: |
+          $library="${env:ProgramFiles(x86)}/Windows Kits/10/Lib/10.0.19041.0/um/x64/windowsapp.lib"
+          python hollowwake/native-xbox-6.22/scan_windowsapp.py $library hollowwake/native-xbox-6.22/kernel-bindings.json artifacts/native-activation-check/sdk-kernel-targets.json
+          if($LASTEXITCODE){throw 'Windows SDK import target scan failed'}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: hollowwake-native-activation-compile-only
-          path: artifacts/native-activation-check/*.log
+          path: |
+            artifacts/native-activation-check/*.log
+            artifacts/native-activation-check/*.json
           retention-days: 7
