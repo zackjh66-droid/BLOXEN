@@ -59,6 +59,23 @@ def stage(repository, private, prepared, proxy, proof, app):
         data=(app/relative).read_bytes();files.append(dict(path=relative,bytes=len(data),sha256=hashlib.sha256(data).hexdigest()))
     (app/'native622-package.json').write_text(json.dumps(dict(schema=1,build=BUILD,activationId='Native622',image=image,files=files,originalImageSha256=native['originalSha256'],preparedImageSha256=native['preparedSha256'],runtimeProviderAvailabilityMeasured=False),indent=2)+'\n')
     (app/'native622-format-metadata.json').write_text(json.dumps(dict(build=BUILD,scope='Recorded non-Windows original directory values; not Xbox loader semantics or execution proof',images=[dict(path=image,**native['nativeFormatConversion'])]+conversions),indent=2)+'\n')
+    # Pin the exact normal import inventory alongside the signed native code.
+    # The first 1,203 records are the preserved original three-image inventory;
+    # the proxy's own dependencies are additional and counted separately.
+    import pefile
+    inventory=[]
+    for relative in (image,'GameChat2.dll','Microsoft.Xbox.Services.dll','HWKX622.dll'):
+        pe=pefile.PE(str(app/relative),fast_load=True)
+        try:
+            pe.parse_data_directories(directories=[1])
+            for dependency in pe.DIRECTORY_ENTRY_IMPORT:
+                provider=dependency.dll.decode('ascii')
+                for symbol in dependency.imports:
+                    if not symbol.name:raise ValueError('Ordinal import requires explicit supported ordinal probe')
+                    inventory.append(dict(image=Path(relative).name,provider=provider,symbol=symbol.name.decode('ascii'),main=relative==image,redirected=relative==image and provider=='HWKX622.dll',additional=relative=='HWKX622.dll'))
+        finally:pe.close()
+    if sum(not i['additional']for i in inventory)!=1203 or sum(i['redirected']for i in inventory)!=133:raise ValueError('Pinned native binding inventory changed')
+    (app/'NativeImports622.json').write_text(json.dumps(dict(build=BUILD,originalBindings=1203,imports=inventory),separators=(',',':'))+'\n')
     manifest=ET.parse(app/'Package.appxmanifest');root=manifest.getroot();tag=lambda n:'{'+FOUNDATION+'}'+n
     identity=root.find(tag('Identity'))
     if identity.get('Name')!='Hollowwake.NativeClientExperiment' or identity.get('Publisher')!='CN=HollowwakeDevelopment':raise ValueError('Own Hollowwake package identity required')

@@ -77,6 +77,11 @@ namespace Hollowwake.Services {
    Directory.CreateDirectory(Xbox622ContentDownload.Root);
    foreach(var name in new[]{"native-activation.log","native-file-bridge.log"}){var path=Path.Combine(Xbox622ContentDownload.Root,name);if(File.Exists(path))File.Copy(path,path+".previous",true);File.WriteAllText(path,"");}
    await api.SendAsync("/api/device/profile",null,sessionToken,token);await AuditCode(progress,token);
+   // The launcher AppContainer is not the native title process. Failed host
+   // bindings are measured observations, not a reason to fake native success
+   // or to assert that a title-specific provider is unavailable to Native622.
+   await Xbox622ImportAudit.Run(progress,token);
+   await ClientDiagnostics.SubmitAsync(api,sessionToken,"preflight");
    var grant=await api.SendAsync("/api/client-adapter/exchange",new JsonObject{{"build",JsonValue.CreateStringValue(Xbox622ContentDownload.Build)}},sessionToken,token);
    string code=grant.GetNamedString("exchange_code",""),account=grant.GetNamedString("account_id","");double lifetime=grant.GetNamedNumber("expires_in",0);
    if(grant.GetNamedString("build","")!=Xbox622ContentDownload.Build||grant.GetNamedString("origin","")!=api.Origin||grant.GetNamedString("authentication_type","")!="exchangecode"||!Regex.IsMatch(code,@"\A[A-Za-z0-9_-]{43}\z")||!Regex.IsMatch(account,@"\A[a-f0-9]{32}\z")||lifetime<1||lifetime>300||lifetime!=Math.Floor(lifetime))throw new IOException("Native Xbox linked-account launch grant differs. No client was activated.");
