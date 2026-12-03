@@ -11,7 +11,9 @@ as Hollowwake's identity. No embedded Xbox OS binaries are included.
 Install through Xbox Device Portal > Apps > Add using the MSIX and supplied
 Dependencies/x64 packages. Use the existing development certificate/trust
 procedure; the CER is public and contains no private signing key. Set App type
-to Game in Dev Home. Keep the working companion and rollback download.
+to Game in Dev Home. If Native622 has a separate entry, set that entry to Game
+too. Open the Hollowwake launcher first; directly opening the native entry does
+not download data or issue a fresh account grant. Keep companion and rollback.
 
 After linking the Hollowwake account, the launcher downloads 73 original Xbox
 data files, 13,602,202,730 installed bytes, into this package's LocalState:
@@ -54,3 +56,11 @@ UE4CommandLine.txt handoff file or any launcher session credentials.
 
 Native solo map travel, lobby rendering, Xbox Live bootstrap and controller
 behavior have not been demonstrated by the build/signature checks.
+
+Format note: the original three native images contain directory-4 values which
+cannot be Windows certificate tables (their declared ranges exceed the files).
+The candidate records those values in native622-format-metadata.json and uses
+standard Windows certificate-directory metadata for fresh MSIX signing. No
+Windows trust verifier is disabled. Executable sections and native entry/TLS
+are preserved. Xbox-specific meaning of the original directory is unverified;
+successful signing does not prove that native Xbox startup accepts this change.

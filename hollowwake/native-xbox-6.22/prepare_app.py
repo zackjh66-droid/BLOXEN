@@ -12,6 +12,7 @@ import shutil
 import xml.etree.ElementTree as ET
 from prepare_client import BUILD
 from verify_prepared_client import verify
+from normalize_image import normalize
 
 FOUNDATION='http://schemas.microsoft.com/appx/manifest/foundation/windows10'
 UAP='http://schemas.microsoft.com/appx/manifest/uap/windows10'
@@ -31,10 +32,14 @@ def stage(repository, private, prepared, proxy, proof, app):
     if graph['mainBindingsBefore']!=586 or graph['mainBindingsAfter']!=586:
         raise ValueError('Native import graph differs')
     image='6.22/FortniteGame/Binaries/XboxOne/FortniteClient-XboxOne-Shipping.exe'
+    conversions=[]
     for source,relative in ((prepared,image),(proxy,'HWKX622.dll'),(private/'GameChat2.dll','GameChat2.dll'),(private/'Microsoft.Xbox.Services.dll','Microsoft.Xbox.Services.dll')):
         destination=app/relative
         if destination.exists():raise ValueError('Native code would overwrite an existing staged file')
-        destination.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,destination)
+        destination.parent.mkdir(parents=True,exist_ok=True)
+        if relative in ('GameChat2.dll','Microsoft.Xbox.Services.dll'):
+            data,conversion=normalize(source.read_bytes());destination.write_bytes(data);conversions.append(dict(path=relative,**conversion))
+        else:shutil.copyfile(source,destination)
     # Preserve actual native resource data under its target root. Its localized
     # resource keys are also indexed into the managed package's PRI; never
     # replace the launcher's generated resources.pri with the old title's PRI.
@@ -53,6 +58,7 @@ def stage(repository, private, prepared, proxy, proof, app):
     for relative in (image,'HWKX622.dll','GameChat2.dll','Microsoft.Xbox.Services.dll'):
         data=(app/relative).read_bytes();files.append(dict(path=relative,bytes=len(data),sha256=hashlib.sha256(data).hexdigest()))
     (app/'native622-package.json').write_text(json.dumps(dict(schema=1,build=BUILD,activationId='Native622',image=image,files=files,originalImageSha256=native['originalSha256'],preparedImageSha256=native['preparedSha256'],runtimeProviderAvailabilityMeasured=False),indent=2)+'\n')
+    (app/'native622-format-metadata.json').write_text(json.dumps(dict(build=BUILD,scope='Recorded non-Windows original directory values; not Xbox loader semantics or execution proof',images=[dict(path=image,**native['nativeFormatConversion'])]+conversions),indent=2)+'\n')
     manifest=ET.parse(app/'Package.appxmanifest');root=manifest.getroot();tag=lambda n:'{'+FOUNDATION+'}'+n
     identity=root.find(tag('Identity'))
     if identity.get('Name')!='Hollowwake.NativeClientExperiment' or identity.get('Publisher')!='CN=HollowwakeDevelopment':raise ValueError('Own Hollowwake package identity required')

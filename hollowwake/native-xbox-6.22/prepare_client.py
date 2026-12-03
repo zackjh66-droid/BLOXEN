@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import re
 import pefile
+from normalize_image import normalize,checksum
 
 BUILD = '6.22-CL-4538154'
 ORIGINAL_SHA = '5f1e458509f3eda496c5d8caa9b963702423e8a86418ca1776f7ee4e84472a80'
@@ -40,7 +41,7 @@ def prepare(source, destination, definition, report):
     old, new = b'kernelx.dll\0', b'HWKX622.dll\0'
     if len(old) != len(new) or original[offset:offset+len(old)] != old:
         raise ValueError('Exact same-size import-name edit required')
-    modified = bytearray(original)
+    modified,format_record = normalize(original)
     modified[offset:offset+len(old)] = new
     host_plan=json.loads((Path(__file__).parent/'service-hosts.json').read_text())
     if host_plan['sourceClientSha256']!=ORIGINAL_SHA or host_plan['build']!=BUILD or host_plan['target']!='hollowwake.jihnjohn10.chatgpt.site':
@@ -59,6 +60,7 @@ def prepare(source, destination, definition, report):
                 raise ValueError('Native service edit is not confined to read-only data')
             modified[at:at+len(encoded)]=target+b'\0'*(len(encoded)-len(target))
             host_edits.append(dict(offset=at,before=host,after=host_plan['target'],bytes=len(encoded)))
+    format_record['checksum']=checksum(modified,format_record['checksumOffset'])
     checked = pefile.PE(data=modified, fast_load=True)
     checked.parse_data_directories(directories=[1])
     before = [(d.dll.decode(), [i.name.decode() if i.name else '#'+str(i.ordinal) for i in d.imports]) for d in image.DIRECTORY_ENTRY_IMPORT]
@@ -93,6 +95,7 @@ def prepare(source, destination, definition, report):
         untouchedProviders=[dll for dll, _ in before if dll.lower() != 'kernelx.dll'],
         edits=[dict(offset=offset, before=old[:-1].decode(), after=new[:-1].decode())]+host_edits,
         gameServiceLiteralsRouted=len(host_edits),
+        nativeFormatConversion=format_record,
         platformIdentityOrTlsValidationChanged=False,
         nativeProviderAvailabilityMeasured=False, gameExecuted=False, xboxTested=False)
     report.write_text(json.dumps(result, indent=2)+'\n')

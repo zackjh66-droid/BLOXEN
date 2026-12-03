@@ -109,3 +109,12 @@ candidate and audits the final package. `Export-Candidate.ps1` encrypts the pack
 and dependencies to the existing recipient before any Actions artifact upload.
 Use the explicit `[native-xbox622] [private-integrated] [no-private-inputs]` workflow
 mode. Public output contains only hashes, inventories and build results.
+
+The first integrated signing attempt failed with `0x800700C1` in Windows SignTool.
+All three original images have high-bit directory-4 sizes whose declared Windows
+certificate ranges exceed the file. `normalize_image.py` accepts only these exact
+source hashes/values, records the originals, clears the invalid Windows certificate
+directory encoding and recomputes the PE checksum. Every section is checked
+unchanged by this format step; it never disables a trust verifier or claims an
+original publisher signature. Original Xbox interpretation of these metadata bits
+is unverified. The candidate must pass fresh signing and hardware execution checks.
