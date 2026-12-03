@@ -87,14 +87,9 @@ def stage(repository, private, prepared, proxy, proof, app):
     identity.set('Version','0.6.34.0')
     dependencies=root.find(tag('Dependencies'))
     ET.SubElement(dependencies,tag('PackageDependency'),dict(Name='Microsoft.VCLibs.110.00.UWPDesktop',MinVersion='11.0.61135.0',Publisher='CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US'))
-    project=ET.parse(app/'Hollowwake.csproj');msbuild='{http://schemas.microsoft.com/developer/msbuild/2003}'
-    group=ET.SubElement(project.getroot(),msbuild+'ItemGroup')
-    ET.SubElement(group,msbuild+'SDKReference',dict(Include='Microsoft.VCLibs.Desktop.110, Version=14.0'))
-    # Legacy MSBuild rejects a prefixed root even when its expanded namespace
-    # is correct. Preserve its default namespace, then restore the manifest's.
-    ET.register_namespace('',msbuild[1:-1])
-    project.write(app/'Hollowwake.csproj',encoding='utf-8',xml_declaration=True)
-    ET.register_namespace('',FOUNDATION)
+    # Native VC110 calls are resolved at runtime, so no compiler SDKReference
+    # is needed. That old SDK emits invalid 11.0.24217.00 metadata; retain the
+    # explicit dependency on the actual signed 11.0.61135.0 framework above.
 
     apps=root.find(tag('Applications'))
     if any(a.get('Id')=='Native622' for a in apps):raise ValueError('Native application already declared')
