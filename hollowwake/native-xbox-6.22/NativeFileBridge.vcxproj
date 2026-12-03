@@ -7,6 +7,6 @@
  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props"/>
  <PropertyGroup><TargetName>HWKX622</TargetName><OutDir>$(MSBuildProjectDirectory)\bin\$(Platform)\$(Configuration)\</OutDir><IntDir>$(MSBuildProjectDirectory)\obj\$(Platform)\$(Configuration)\</IntDir><AppxPackageSigningEnabled>false</AppxPackageSigningEnabled></PropertyGroup>
  <ItemDefinitionGroup><ClCompile><PrecompiledHeader>NotUsing</PrecompiledHeader><CompileAsWinRT>true</CompileAsWinRT><ExceptionHandling>Sync</ExceptionHandling><WarningLevel>Level4</WarningLevel><PreprocessorDefinitions>WIN32_LEAN_AND_MEAN;NOMINMAX;_WIN32_WINNT=0x0A00;%(PreprocessorDefinitions)</PreprocessorDefinitions></ClCompile><Link><AdditionalDependencies>$(Native622ExportObject);windowsapp.lib;runtimeobject.lib;%(AdditionalDependencies)</AdditionalDependencies><GenerateWindowsMetadata>false</GenerateWindowsMetadata><SubSystem>Windows</SubSystem></Link></ItemDefinitionGroup>
- <ItemGroup><ClCompile Include="NativeFileBridge.cpp"/><ClCompile Include="..\native-client-0.5.0\Native\DataFiles.cpp"/><ClCompile Include="..\runtime-native-route\NativeSystem.cpp"/></ItemGroup>
+ <ItemGroup><ClCompile Include="NativeFileBridge.cpp"/><ClCompile Include="NativePlatformAdapters.cpp"/><ClCompile Include="..\native-client-0.5.0\Native\DataFiles.cpp"/><ClCompile Include="..\runtime-native-route\NativeSystem.cpp"/></ItemGroup>
  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets"/>
 </Project>

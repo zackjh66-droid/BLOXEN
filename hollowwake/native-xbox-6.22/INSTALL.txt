@@ -1,3 +1,15 @@
+0.6.36 CURRENT-USER ACTIVATION AND NATIVE ABI ADAPTERS
+
+Uses ordinary AppListEntry.LaunchAsync in the current launcher user context.
+Removes account enumeration and the second launcher-side user-selection prompt.
+Launch stages 31/32/33 identify grant/config/command preparation; 61/71 identify
+application lookup and the actual OS request. Backend account authentication,
+full code/content verification and OS activation controls remain enforced.
+SetThreadName performs real Windows thread naming with original BOOL/Win32
+error semantics; GetConsoleType preserves the original CPUID classification.
+Physical title-memory, graphics/audio and XMem operations retain genuine native
+providers. No heap substitution for GameChat physical buffers is supplied.
+
 0.6.35 STARTUP / UPDATE WORKBENCH
 
 Adds account-authenticated automatic update checks and verified downloads.

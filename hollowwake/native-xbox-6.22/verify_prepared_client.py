@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import pefile
-from prepare_client import FILE_CALLS,WIN32_ROUTES,KERNEL_SYMBOLS
+from prepare_client import FILE_CALLS,WIN32_ROUTES,KERNEL_SYMBOLS,NATIVE_ADAPTERS
 
 def verify(client_path, proxy_path, preparation_path, report_path):
     client_data=Path(client_path).read_bytes()
@@ -24,12 +24,12 @@ def verify(client_path, proxy_path, preparation_path, report_path):
     resolved=[]
     for name in KERNEL_SYMBOLS:
         exp=exports[name]
-        if name in FILE_CALLS:
+        if name in FILE_CALLS or name in NATIVE_ADAPTERS:
             if exp.forwarder or not exp.address:raise ValueError('Protected file operation lacks real implementation: '+name)
             section=proxy.get_section_by_rva(exp.address)
             if not section or not section.Characteristics&0x20000000:
                 raise ValueError('File operation does not point to executable adapter code')
-            resolved.append(dict(name=name,route='own-protected-file-operation'))
+            resolved.append(dict(name=name,route='own-protected-file-operation' if name in FILE_CALLS else 'own-original-abi-adapter'))
         else:
             target=(WIN32_ROUTES[name][:-4] if name in WIN32_ROUTES else 'kernelx')+'.'+name
             if exp.forwarder!=target.encode():raise ValueError('Native operation does not forward to its pinned genuine provider: '+name)

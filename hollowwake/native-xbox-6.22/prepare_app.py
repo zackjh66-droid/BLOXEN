@@ -87,7 +87,7 @@ def stage(repository, private, prepared, proxy, proof, app):
     manifest=ET.parse(app/'Package.appxmanifest');root=manifest.getroot();tag=lambda n:'{'+FOUNDATION+'}'+n
     identity=root.find(tag('Identity'))
     if identity.get('Name')!='Hollowwake.NativeClientExperiment' or identity.get('Publisher')!='CN=HollowwakeDevelopment':raise ValueError('Own Hollowwake package identity required')
-    identity.set('Version','0.6.35.0')
+    identity.set('Version','0.6.36.0')
     # Genuine VC110 is app-local. Do not make launcher activation depend on
     # the additional UWPDesktop framework registration introduced in 0.6.34.
 

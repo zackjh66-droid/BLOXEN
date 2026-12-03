@@ -25,3 +25,6 @@ $binary=Join-Path $OutputDirectory 'Win32ForwardersTest.exe'
 if($LASTEXITCODE){throw 'Win32 genuine behavior test compilation failed'}
 & $binary $proxy $runtime (Join-Path $source 'win32-forwarders.json') 2>&1|Tee-Object (Join-Path $ReportDirectory 'genuine-win32-behavior.log')
 if($LASTEXITCODE){throw 'Real forwarded Win32 behavior failed'}
+
+& (Join-Path $source "Test-PlatformAdapters.ps1") -RepositoryRoot $RepositoryRoot -ReportDirectory $ReportDirectory -RuntimeDirectory $runtime
+if($LASTEXITCODE){throw "Native platform behavior failed"}

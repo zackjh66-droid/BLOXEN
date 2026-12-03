@@ -1,0 +1,52 @@
+{
+  "sourceImageSha256": "286d5fd8df0fd61dbac862538f6fdf6c1c12f7f8f3166fa8eaa202675eab5dcc",
+  "architecture": "x64",
+  "evidence": "Read-only original export/IAT analysis; original system binary not redistributed",
+  "functions": {
+    "SetThreadName": {
+      "rva": "0xc99c",
+      "abi": "BOOL WINAPI(HANDLE,PCWSTR)",
+      "nativeOperation": "NtSetInformationThread class 0x26, UNICODE_STRING size16; RtlInitUnicodeStringEx and RtlSetLastWin32ErrorAndNtStatusFromNtStatus",
+      "adapter": "Real Windows SetThreadDescription plus BOOL/Win32-error ABI conversion"
+    },
+    "GetConsoleType": {
+      "rva": "0xc10c",
+      "abi": "DWORD WINAPI()",
+      "operation": "CPUID leaf 0x4000000d subleaf0; model=ECX>>16",
+      "compatibilityEnumByModel": {
+        "0x40": 2,
+        "0x50": 3,
+        "0x58": 4,
+        "default": 1
+      }
+    },
+    "XMemAlloc": {
+      "rva": "0xef0c",
+      "abi": "void* WINAPI(size_t,uint64_t)",
+      "defaultAllocatorRva": "0xec58",
+      "attributeMemoryClassShift": 29,
+      "attributeMemoryClassBits": 4,
+      "allocationFlagTable": [
+        "0x0",
+        "0x10000000",
+        "0x10000000",
+        "0x10000000",
+        "0x10000000",
+        "0x10000000",
+        "0x10000000",
+        "0x400000",
+        "0x400000",
+        "0x400000",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "gameChatRequiredMemoryClass": 7,
+      "gameChatAlignmentExponent": 12,
+      "decision": "No heap fallback: observed GameChat allocation requires original physical-memory path."
+    }
+  }
+}

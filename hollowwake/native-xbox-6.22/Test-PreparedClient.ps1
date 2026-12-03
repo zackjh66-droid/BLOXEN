@@ -30,3 +30,6 @@ if($LASTEXITCODE){throw 'Native client/proxy export and dependency graph verific
 
 & (Join-Path $source 'Build-CrtForwarders.ps1') -RepositoryRoot $RepositoryRoot -OutputDirectory (Join-Path $source 'bin/x64/Release/crt-forwarders') -ReportDirectory $ReportDirectory
 if($LASTEXITCODE){throw 'Genuine CRT forwarding build failed'}
+
+& (Join-Path $source "Test-PlatformAdapters.ps1") -RepositoryRoot $RepositoryRoot -ReportDirectory $ReportDirectory -RuntimeDirectory (Join-Path $source "bin/x64/Release/crt-forwarders/sdk-runtime-test")
+if($LASTEXITCODE){throw "Native platform behavior failed"}

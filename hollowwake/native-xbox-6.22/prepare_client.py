@@ -18,6 +18,7 @@ KERNEL_SYMBOLS=sorted(set(s for values in KERNEL_IMAGES.values()for s in values)
 
 BUILD = '6.22-CL-4538154'
 ORIGINAL_SHA = '5f1e458509f3eda496c5d8caa9b963702423e8a86418ca1776f7ee4e84472a80'
+NATIVE_ADAPTERS=frozenset(('SetThreadName','GetConsoleType'))
 FILE_CALLS = frozenset(('CreateFile2', 'CreateFileW', 'GetFileAttributesExW',
     'FindFirstFileExW', 'FindFirstFileW', 'DeleteFileW', 'RemoveDirectoryW',
     'CreateDirectoryW', 'SetFileAttributesW', 'MoveFileExW'))
@@ -97,7 +98,7 @@ def prepare(source, destination, definition, report):
     destination.write_bytes(modified)
     exports = ['LIBRARY HWKX622.dll', 'EXPORTS']
     for name in KERNEL_SYMBOLS:
-        exports.append(' '+name+'='+('HW622_'+name if name in FILE_CALLS else (WIN32_ROUTES[name][:-4]+'.'+name if name in WIN32_ROUTES else 'kernelx.'+name)))
+        exports.append(' '+name+'='+('HW622_'+name if name in FILE_CALLS or name in NATIVE_ADAPTERS else (WIN32_ROUTES[name][:-4]+'.'+name if name in WIN32_ROUTES else 'kernelx.'+name)))
     definition.write_text('\n'.join(exports)+'\n')
     result = dict(build=BUILD, originalSha256=ORIGINAL_SHA,
         preparedSha256=hashlib.sha256(modified).hexdigest(), bytes=len(modified),
@@ -106,8 +107,8 @@ def prepare(source, destination, definition, report):
         importBindingsBefore=sum(len(names) for _, names in before),
         importBindingsAfter=sum(len(names) for _, names in after),
         redirectedBindings=len(symbols), protectedFileOperations=sorted(FILE_CALLS),
-        genuineKernelForwarders=sum(n not in FILE_CALLS and n not in WIN32_ROUTES for n in KERNEL_SYMBOLS),
-        genuineWin32Forwarders=sum(n not in FILE_CALLS and n in WIN32_ROUTES for n in KERNEL_SYMBOLS),crtBindingsRouted=sum(len(p["symbols"])for p in PROVIDERS),crtProviderEdits=crt_edits,
+        genuineKernelForwarders=sum(n not in FILE_CALLS and n not in NATIVE_ADAPTERS and n not in WIN32_ROUTES for n in KERNEL_SYMBOLS),
+        nativeAbiAdapters=sorted(NATIVE_ADAPTERS),genuineWin32Forwarders=sum(n not in FILE_CALLS and n in WIN32_ROUTES for n in KERNEL_SYMBOLS),crtBindingsRouted=sum(len(p["symbols"])for p in PROVIDERS),crtProviderEdits=crt_edits,
         untouchedProviders=[dll for dll, _ in before if dll.lower() != 'kernelx.dll' and dll.lower() not in CRT_ALIASES],
         edits=[dict(offset=offset, before=old[:-1].decode(), after=new[:-1].decode())]+host_edits,
         gameServiceLiteralsRouted=len(host_edits),

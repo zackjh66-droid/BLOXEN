@@ -15,7 +15,7 @@ def verify(package,preparation,report):
         if len(z.namelist())!=len(set(z.namelist())):raise ValueError('Duplicate package entries')
         root=ET.fromstring(z.read('AppxManifest.xml'));ns={'p':'http://schemas.microsoft.com/appx/manifest/foundation/windows10'}
         identity=root.find('p:Identity',ns)
-        if (identity.get('Name'),identity.get('Publisher'),identity.get('Version'),identity.get('ProcessorArchitecture'))!=('Hollowwake.NativeClientExperiment','CN=HollowwakeDevelopment','0.6.35.0','x64'):raise ValueError('Own native candidate identity differs')
+        if (identity.get('Name'),identity.get('Publisher'),identity.get('Version'),identity.get('ProcessorArchitecture'))!=('Hollowwake.NativeClientExperiment','CN=HollowwakeDevelopment','0.6.36.0','x64'):raise ValueError('Own native candidate identity differs')
         if any('0FF4B5BD' in str(v).upper() or '93ac0100-efec-488c-af85-e5850ff4b5bd' in str(v).lower() for e in root.iter() for v in e.attrib.values()):raise ValueError('Original Xbox Live identity was copied')
         app=root.find("p:Applications/p:Application[@Id='Native622']",ns)
         image='6.22/FortniteGame/Binaries/XboxOne/FortniteClient-XboxOne-Shipping.exe'
@@ -38,7 +38,7 @@ def verify(package,preparation,report):
         if plan['build']!=BUILD or len(plan['files'])!=73 or sum(f['bytes']for f in plan['files'])!=13602202730 or index['archiveSha256']!=plan['archive']['sha256']:raise ValueError('Native data plan/index differs')
         if any(n.startswith('6.21/') and n.lower().endswith(('.dll','.exe','.pak')) for n in z.namelist()):raise ValueError('Old client/code/assets mixed into native target')
         if any(n.lower().endswith(('.pfx','.key','.pem')) or 'embeddedxvd' in n.lower() for n in z.namelist()):raise ValueError('Private key or embedded OS dump in package')
-    result=dict(result='PASS signed native client, protected bridge and real application activation wired',build=BUILD,version='0.6.35.0',packageSha256=hashlib.sha256(Path(package).read_bytes()).hexdigest(),packageBytes=Path(package).stat().st_size,nativeExecutableSha256=proof['preparedSha256'],packagedNativeCodeFiles=11,downloadDataFiles=73,downloadExpandedBytes=13602202730,gameExecuted=False,nativeEntryReached=False,xboxTested=False,loadingScreenObserved=False,lobbyObserved=False,matchmakingEnabled=False)
+    result=dict(result='PASS signed native client, protected bridge and real application activation wired',build=BUILD,version='0.6.36.0',packageSha256=hashlib.sha256(Path(package).read_bytes()).hexdigest(),packageBytes=Path(package).stat().st_size,nativeExecutableSha256=proof['preparedSha256'],packagedNativeCodeFiles=11,downloadDataFiles=73,downloadExpandedBytes=13602202730,gameExecuted=False,nativeEntryReached=False,xboxTested=False,loadingScreenObserved=False,lobbyObserved=False,matchmakingEnabled=False)
     Path(report).write_text(json.dumps(result,indent=2)+'\n')
     return result
 
