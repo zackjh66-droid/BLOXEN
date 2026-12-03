@@ -32,8 +32,8 @@ bool Configure(){
 }
 template<class T>T Function(const char* name){if(!Configure())return nullptr;auto fn=ResolveDataFileImport("kernelx.dll",name);if(!fn)SetLastError(ERROR_PROC_NOT_FOUND);return reinterpret_cast<T>(fn);}
 }
-// Initialization happens on the first real file request, outside loader lock.
-// No COM apartment changes, client entry invocation or native API probes in DllMain.
+// Initialization happens on the first real file request in the original caller's
+// context. No COM apartment changes, entry invocation or probes in our DllMain.
 extern "C" HANDLE WINAPI HW622_CreateFile2(LPCWSTR n,DWORD a,DWORD s,DWORD c,LPCREATEFILE2_EXTENDED_PARAMETERS e){auto f=Function<decltype(&HW622_CreateFile2)>("CreateFile2");return f?f(n,a,s,c,e):INVALID_HANDLE_VALUE;}
 extern "C" HANDLE WINAPI HW622_CreateFileW(LPCWSTR n,DWORD a,DWORD s,LPSECURITY_ATTRIBUTES e,DWORD c,DWORD flags,HANDLE h){auto f=Function<decltype(&HW622_CreateFileW)>("CreateFileW");return f?f(n,a,s,e,c,flags,h):INVALID_HANDLE_VALUE;}
 extern "C" BOOL WINAPI HW622_GetFileAttributesExW(LPCWSTR n,GET_FILEEX_INFO_LEVELS l,LPVOID o){auto f=Function<decltype(&HW622_GetFileAttributesExW)>("GetFileAttributesExW");return f&&f(n,l,o);}

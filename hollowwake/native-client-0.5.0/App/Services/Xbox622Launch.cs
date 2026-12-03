@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Windows.ApplicationModel;
 using Windows.Data.Json;
+using Windows.Storage;
 
 namespace Hollowwake.Services {
  public static class Xbox622Launch {
