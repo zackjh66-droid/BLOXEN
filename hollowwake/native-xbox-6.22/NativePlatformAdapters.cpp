@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <intrin.h>
 #include <cstdint>
+#include "../runtime-native-route/NativeSystem.h"
 
 // Original 6.22 kernel ABI: BOOL SetThreadName(HANDLE, PCWSTR), using
 // ThreadNameInformation (0x26), a 16-byte UNICODE_STRING and NTSTATUS errors.
@@ -15,8 +16,7 @@ extern "C" BOOL WINAPI HW622_SetThreadName(HANDLE thread, PCWSTR name) {
     if(HRESULT_FACILITY(result)==FACILITY_WIN32)error=HRESULT_CODE(result);
     else if(static_cast<ULONG>(result)&0x10000000UL){
         using MapStatus=ULONG (WINAPI*)(LONG);
-        const auto module=GetModuleHandleW(L"ntdll.dll");
-        const auto map=module?reinterpret_cast<MapStatus>(GetProcAddress(module,"RtlNtStatusToDosError")):nullptr;
+        const auto map=reinterpret_cast<MapStatus>(Hollowwake::ResolveNativeSystemImport("ntdll.dll","RtlNtStatusToDosError"));
         error=map?map(static_cast<LONG>(static_cast<ULONG>(result)&~0x10000000UL)):ERROR_NOT_SUPPORTED;
     }
     SetLastError(error);return FALSE;
