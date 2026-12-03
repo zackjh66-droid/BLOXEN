@@ -41,9 +41,10 @@ HMODULE Loaded(const wchar_t* name){
  }return nullptr;
 }
 struct NativeModules {
- HMODULE kernel=nullptr,base=nullptr,ntdll=nullptr,crt=nullptr,combase=nullptr;bool legacyComplete=false;
+ HMODULE kernel=nullptr,base=nullptr,ntdll=nullptr,crt=nullptr,combase=nullptr,xbox=nullptr;bool legacyComplete=false;
  NativeModules(){
   kernel=Loaded(L"kernel32.dll");base=Loaded(L"kernelbase.dll");ntdll=Loaded(L"ntdll.dll");combase=Loaded(L"combase.dll");
+  xbox=Loaded(L"kernelx.dll");
   // Pin through the actual documented OS operation. If unavailable or refused,
   // do not retain an unowned module reference or pretend that pinning worked.
   using Pin=BOOL(WINAPI*)(DWORD,LPCWSTR,HMODULE*);
@@ -77,6 +78,7 @@ bool NativeSystemFacadeAvailable(const char* dll){
  if(!_stricmp(dll,"psapi.dll")){for(auto name:{"EnumProcesses","EnumProcessModules","GetModuleFileNameExW","GetModuleBaseNameW","GetModuleInformation"})if(!ProcessStatus(name))return false;return true;}
  if(!_stricmp(dll,"kernel32.dll"))return m.kernel!=nullptr;
  if(!_stricmp(dll,"kernelbase.dll"))return m.base!=nullptr;
+ if(!_stricmp(dll,"kernelx.dll"))return m.xbox!=nullptr;
  if(!_stricmp(dll,"ntdll.dll"))return m.ntdll!=nullptr;
  if(!_stricmp(dll,"msvcrt.dll"))return m.legacyComplete;
  for(auto contract:nativeContracts)if(!_stricmp(dll,contract)){
@@ -96,6 +98,7 @@ void* ResolveNativeSystemImport(const char* dll,const char* name){
  else if(!_stricmp(dll,"ntdll.dll"))selected=m.ntdll;
  else if(!_stricmp(dll,"kernel32.dll"))selected=m.kernel;
  else if(!_stricmp(dll,"kernelbase.dll"))selected=m.base;
+ else if(!_stricmp(dll,"kernelx.dll"))selected=m.xbox;
  else if(!_strnicmp(dll,"api-ms-win-core-winrt-",sizeof("api-ms-win-core-winrt-")-1))selected=m.combase;
  else if(!_strnicmp(dll,"api-ms-win-core-",16))selected=m.kernel?m.kernel:m.base;
  else return nullptr; // Network, graphics and guest module handles stay with explicit adapters.

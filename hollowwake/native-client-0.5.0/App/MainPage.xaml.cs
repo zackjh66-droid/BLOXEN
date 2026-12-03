@@ -70,6 +70,7 @@ namespace Hollowwake
         {
             App.StartupStage("page-construction");
             InitializeComponent();
+            Window.Current.Activated+=async(sender,args)=>{if(args.WindowActivationState!=CoreWindowActivationState.Deactivated&&ready&&api!=null&&sessionToken!=null&&Xbox622Launch.IsInstalled)await ClientDiagnostics.SubmitAsync(api,sessionToken,"next_start");};
             App.StartupStage("xaml-created");
             recovery=new LauncherRecovery(ApplicationData.Current.LocalFolder.Path);recoveryMode=recovery.BeginBoot();App.PreviousLauncherBootInterrupted=recovery.PreviousBootWasInterrupted;
             var core=CoreWindow.GetForCurrentThread();core.PointerCursor=null;core.SizeChanged+=(s,e)=>{if(policyReady)HWViewport((int)e.Size.Width,(int)e.Size.Height);};core.Activated+=(s,e)=>{if(!policyReady)return;HWHostActivation(e.WindowActivationState!=CoreWindowActivationState.Deactivated?1:0);HWSetControllerFocus(core.ActivationMode==CoreWindowActivationMode.ActivatedInForeground?1:0);};core.KeyDown+=(s,e)=>{if(policyReady)HWKeyDetails((uint)e.VirtualKey,e.KeyStatus.ScanCode,1,Math.Max(1,(int)e.KeyStatus.RepeatCount),e.KeyStatus.IsExtendedKey?1:0,e.KeyStatus.IsMenuKeyDown?1:0,e.KeyStatus.WasKeyDown?1:0);};core.KeyUp+=(s,e)=>{if(policyReady)HWKeyDetails((uint)e.VirtualKey,e.KeyStatus.ScanCode,0,Math.Max(1,(int)e.KeyStatus.RepeatCount),e.KeyStatus.IsExtendedKey?1:0,e.KeyStatus.IsMenuKeyDown?1:0,e.KeyStatus.WasKeyDown?1:0);};core.CharacterReceived+=(s,e)=>{if(policyReady)HWCharacterDetails(e.KeyCode,e.KeyStatus.ScanCode);};

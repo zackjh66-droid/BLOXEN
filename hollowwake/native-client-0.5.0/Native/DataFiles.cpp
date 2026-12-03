@@ -15,13 +15,17 @@ namespace {
 std::atomic<DataFilesFailureLogger> failureLogger{nullptr};
 std::atomic<DataFilesLogger> dataLogger{nullptr};std::atomic<unsigned> pakFindLogs{0};
 std::recursive_mutex gate;std::wstring package,data,cwd,userGame,userSpeechGraphics;std::wstring clientRoot=L"\\6.21";std::wstring clientPlatform=L"win64";bool bundledContent=false;std::map<std::wstring,std::wstring> code;
+void* NativeFileHelper(const char* name){
+ if(clientPlatform==L"xboxone")if(auto native=Hollowwake::ResolveNativeSystemImport("kernelx.dll",name))return native;
+ return Hollowwake::ResolveNativeSystemImport("kernel32.dll",name);
+}
 std::wstring Fold(std::wstring value){for(auto& c:value){if(c==L'/')c=L'\\';if(c>=L'A'&&c<=L'Z')c+=32;}if(value.compare(0,4,L"\\\\?\\")==0)value=value.substr(4);return value;}
 bool Under(const std::wstring& path,const std::wstring& root){return !root.empty()&&(path==root||path.compare(0,root.size()+1,root+L"\\")==0);}
 std::wstring Absolute(const wchar_t* value,bool preserveCase=false){if(!value||wcsnlen_s(value,32768)==32768){SetLastError(ERROR_INVALID_PARAMETER);return {};}
  std::wstring input=preserveCase?std::wstring(value):Fold(value);if(preserveCase){for(auto& c:input)if(c==L'/')c=L'\\';if(input.compare(0,4,L"\\\\?\\")==0)input=input.substr(4);}if(input.empty()){SetLastError(ERROR_INVALID_NAME);return {};}
  if(input.size()>2&&input[1]==L':'&&input[2]!=L'\\'){SetLastError(ERROR_INVALID_NAME);return {};}
  if(!(input.size()>2&&input[1]==L':'&&input[2]==L'\\'))input=cwd+L"\\"+input;
- using Full=DWORD(WINAPI*)(LPCWSTR,DWORD,LPWSTR,LPWSTR*);auto full=reinterpret_cast<Full>(Hollowwake::ResolveNativeSystemImport("kernel32.dll","GetFullPathNameW"));if(!full){SetLastError(ERROR_PROC_NOT_FOUND);return {};}
+ using Full=DWORD(WINAPI*)(LPCWSTR,DWORD,LPWSTR,LPWSTR*);auto full=reinterpret_cast<Full>(NativeFileHelper("GetFullPathNameW"));if(!full){SetLastError(ERROR_PROC_NOT_FOUND);return {};}
  wchar_t output[32768];auto length=full(input.c_str(),32768,output,nullptr);if(!length||length>=32768){SetLastError(ERROR_FILENAME_EXCED_RANGE);return {};}return preserveCase?std::wstring(output):Fold(output);
 }
 bool Executable(const std::wstring& name){auto position=name.find_last_of(L'.');auto ext=position==std::wstring::npos?L"":name.substr(position);for(auto bad:{L".exe",L".dll",L".sys",L".com",L".bat",L".cmd",L".ps1",L".vbs",L".msi",L".appx",L".msix"})if(ext==bad)return true;return false;}
@@ -60,7 +64,7 @@ DWORD WINAPI FullPathW(LPCWSTR name,DWORD capacity,LPWSTR output,LPWSTR* filePar
 }
 DWORD WINAPI FullPathA(LPCSTR name,DWORD capacity,LPSTR output,LPSTR* filePart){
  if(filePart)*filePart=nullptr;if(!name||strnlen_s(name,32768)==32768){SetLastError(ERROR_INVALID_PARAMETER);return 0;}
- using FileAnsi=BOOL(WINAPI*)();auto ansi=reinterpret_cast<FileAnsi>(Hollowwake::ResolveNativeSystemImport("kernel32.dll","AreFileApisANSI"));if(!ansi){SetLastError(ERROR_PROC_NOT_FOUND);return 0;}UINT page=ansi()?CP_ACP:CP_OEMCP;
+ using FileAnsi=BOOL(WINAPI*)();auto ansi=reinterpret_cast<FileAnsi>(NativeFileHelper("AreFileApisANSI"));if(!ansi){SetLastError(ERROR_PROC_NOT_FOUND);return 0;}UINT page=ansi()?CP_ACP:CP_OEMCP;
  int count=MultiByteToWideChar(page,0,name,-1,nullptr,0);if(!count)return 0;std::vector<wchar_t> wide(count);if(!MultiByteToWideChar(page,0,name,-1,wide.data(),count))return 0;
  std::lock_guard<std::recursive_mutex> lock(gate);auto full=Absolute(wide.data(),true);if(full.empty())return 0;int needed=WideCharToMultiByte(page,0,full.c_str(),-1,nullptr,0,nullptr,nullptr);if(!needed)return 0;if(capacity<(DWORD)needed)return needed;if(!output){SetLastError(ERROR_INVALID_PARAMETER);return 0;}
  if(!WideCharToMultiByte(page,0,full.c_str(),-1,output,capacity,nullptr,nullptr))return 0;auto last=full.find_last_of(L"\\");if(filePart&&last!=std::wstring::npos&&last+1<full.size()){auto prefix=WideCharToMultiByte(page,0,full.data(),(int)last+1,nullptr,0,nullptr,nullptr);if(!prefix)return 0;*filePart=output+prefix;}return needed-1;
@@ -80,12 +84,12 @@ BOOL WINAPI MoveData(LPCWSTR source,LPCWSTR destination,DWORD flags){
  // Renames can remove their source, so both paths require write permission.
  // Preserve MoveFileEx's actual flags/errors through the genuine OS operation.
  auto from=Map(source,true);if(from.empty())return FALSE;auto to=Map(destination,true);if(to.empty())return FALSE;
- using Move=BOOL(WINAPI*)(LPCWSTR,LPCWSTR,DWORD);auto move=reinterpret_cast<Move>(Hollowwake::ResolveNativeSystemImport("kernel32.dll","MoveFileExW"));
+ using Move=BOOL(WINAPI*)(LPCWSTR,LPCWSTR,DWORD);auto move=reinterpret_cast<Move>(NativeFileHelper("MoveFileExW"));
  if(!move){SetLastError(ERROR_PROC_NOT_FOUND);return FALSE;}return move(from.c_str(),to.c_str(),flags);
 }
 bool FileNameWide(LPCSTR name,std::wstring& wide){
  if(!name||strnlen_s(name,32768)==32768){SetLastError(ERROR_INVALID_PARAMETER);return false;}
- using FileAnsi=BOOL(WINAPI*)();auto ansi=reinterpret_cast<FileAnsi>(Hollowwake::ResolveNativeSystemImport("kernel32.dll","AreFileApisANSI"));if(!ansi){SetLastError(ERROR_PROC_NOT_FOUND);return false;}
+ using FileAnsi=BOOL(WINAPI*)();auto ansi=reinterpret_cast<FileAnsi>(NativeFileHelper("AreFileApisANSI"));if(!ansi){SetLastError(ERROR_PROC_NOT_FOUND);return false;}
  UINT page=ansi()?CP_ACP:CP_OEMCP;int needed=MultiByteToWideChar(page,0,name,-1,nullptr,0);if(!needed)return false;std::vector<wchar_t> value(needed);if(!MultiByteToWideChar(page,0,name,-1,value.data(),needed))return false;wide=value.data();return true;
 }
 HANDLE WINAPI OpenA(LPCSTR name,DWORD access,DWORD share,LPSECURITY_ATTRIBUTES security,DWORD creation,DWORD attributes,HANDLE templateFile){std::wstring wide;if(!FileNameWide(name,wide))return INVALID_HANDLE_VALUE;return Open(wide.c_str(),access,share,security,creation,attributes,templateFile);}
