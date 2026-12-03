@@ -58,13 +58,13 @@ namespace Hollowwake.Services {
             await FileIO.WriteTextAsync(await folder.CreateFileAsync("ready.json",CreationCollisionOption.ReplaceExisting),new JsonObject{{"version",JsonValue.CreateStringValue(target.ToString())},{"sha256",JsonValue.CreateStringValue(hash)},{"installation",JsonValue.CreateStringValue("xbox_device_portal")}}.Stringify());
             progress.Report("Launcher "+target+" downloaded and verified in LocalState/LauncherUpdates. Installation through Xbox Device Portal is still required; this download has not updated the installed app.");
             if(data.GetNamedString("installation","")=="request_os_update"){
-                if(!Windows.Foundation.Metadata.ApiInformation.IsMethodPresent("Windows.Management.Deployment.PackageManager","RequestAddPackageAsync",5))throw new NotSupportedException("OS update request unavailable; verified package retained");
+                if(!Windows.Foundation.Metadata.ApiInformation.IsMethodPresent("Windows.Management.Deployment.PackageManager","RequestAddPackageAsync",6))throw new NotSupportedException("OS update request unavailable; verified package retained");
                 var marker=Path.Combine(folder.Path,"install-requested-"+target+".txt");
                 if(File.Exists(marker)){progress.Report("Launcher update is verified. An OS installation request was already made; see LocalState/LauncherUpdates. It will not be repeated automatically.");return;}
                 File.WriteAllText(marker,"OS installation requested; success has not been established.\n");
                 progress.Report("Requesting OS installation of launcher "+target+". Xbox may ask for confirmation or close the app to update it.");
                 try{
-                    var result=await new Windows.Management.Deployment.PackageManager().RequestAddPackageAsync(new Uri(final),null,Windows.Management.Deployment.DeploymentOptions.ForceApplicationShutdown,null,null);
+                    var result=await new Windows.Management.Deployment.PackageManager().RequestAddPackageAsync(new Uri(final),null,Windows.Management.Deployment.DeploymentOptions.ForceApplicationShutdown,null,null,null);
                     if(result.ExtendedErrorCode!=null&&result.ExtendedErrorCode.HResult<0)throw result.ExtendedErrorCode;
                     File.AppendAllText(marker,"OS request completed; installed version must be checked after reopening.\n");
                     progress.Report("OS update request completed. Reopen Hollowwake to check its installed version.");
