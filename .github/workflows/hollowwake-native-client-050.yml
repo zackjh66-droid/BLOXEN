@@ -387,9 +387,12 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           $csc=Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
-          & $csc /nologo /target:exe /out:artifacts/native-activation-check/NativeImportProbeTest.exe hollowwake/native-client-0.5.0/App/Services/NativeImportProbe.cs hollowwake/native-client-0.5.0/tests/NativeImportProbeTest.cs
+          $probe=Join-Path $env:GITHUB_WORKSPACE 'hollowwake/native-client-0.5.0/App/Services/NativeImportProbe.cs'
+          $test=Join-Path $env:GITHUB_WORKSPACE 'hollowwake/native-client-0.5.0/tests/NativeImportProbeTest.cs'
+          $binary=Join-Path $env:GITHUB_WORKSPACE 'artifacts/native-activation-check/NativeImportProbeTest.exe'
+          & $csc /nologo /target:exe "/out:$binary" $probe $test
           if($LASTEXITCODE){throw 'Native import probe behavior test compilation failed'}
-          & artifacts/native-activation-check/NativeImportProbeTest.exe 2>&1|Tee-Object artifacts/native-activation-check/native-import-probe-behavior.log
+          & $binary 2>&1|Tee-Object artifacts/native-activation-check/native-import-probe-behavior.log
           if($LASTEXITCODE){throw 'Real OS loader behavior test failed'}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

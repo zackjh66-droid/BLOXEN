@@ -75,7 +75,7 @@ namespace Hollowwake.Services {
    ApplicationData.Current.LocalSettings.Values["Native622AttemptId"]=Guid.NewGuid().ToString("N");
    ApplicationData.Current.LocalSettings.Values["Native622AttemptStartedMs"]=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
    Directory.CreateDirectory(Xbox622ContentDownload.Root);
-   foreach(var name in new[]{"native-activation.log","native-file-bridge.log"}){var path=Path.Combine(Xbox622ContentDownload.Root,name);if(File.Exists(path))File.Copy(path,path+".previous",true);File.WriteAllText(path,"");}
+   foreach(var name in new[]{"native-activation.log","native-file-bridge.log","native-import-audit.json"}){var path=Path.Combine(Xbox622ContentDownload.Root,name);if(File.Exists(path))File.Copy(path,path+".previous",true);File.WriteAllText(path,"");}
    await api.SendAsync("/api/device/profile",null,sessionToken,token);await AuditCode(progress,token);
    // The launcher AppContainer is not the native title process. Failed host
    // bindings are measured observations, not a reason to fake native success

@@ -22,7 +22,7 @@ namespace Hollowwake.Services {
     try{using(var probe=new NativeImportProbe()){
      foreach(var item in imports){token.ThrowIfCancellationRequested();var f=item.GetObject();string provider=f.GetNamedString("provider"),symbol=f.GetNamedString("symbol");bool additional=f.GetNamedBoolean("additional"),redirect=f.GetNamedBoolean("redirected");
       // Persist the exact current module before its real DllMain could execute.
-      if(checking!=provider){checking=provider;report["checkingProvider"]=JsonValue.CreateStringValue(provider);checkpoint();}
+      if(checking!=provider){checking=provider;report["checkingProvider"]=JsonValue.CreateStringValue(provider);report["checkingSymbol"]=JsonValue.CreateStringValue(symbol);report["checkingImage"]=JsonValue.CreateStringValue(f.GetNamedString("image"));checkpoint();}
       uint error;bool resolved=probe.Resolve(provider,symbol,out error),loaded=probe.ModuleLoaded(provider);
       // A NULL result with LastError=0 is still a failure, never dummy success.
       if(!resolved){if(additional)additionalMissing++;else if(redirect)redirectedMissing++;else platformMissing++;missing.Add(new JsonObject{{"name",JsonValue.CreateStringValue(provider+"!"+symbol)},{"image",JsonValue.CreateStringValue(f.GetNamedString("image"))},{"error",JsonValue.CreateNumberValue(error)},{"moduleLoaded",JsonValue.CreateBooleanValue(loaded)},{"main",JsonValue.CreateBooleanValue(f.GetNamedBoolean("main"))},{"additional",JsonValue.CreateBooleanValue(additional)},{"source",JsonValue.CreateStringValue(redirect?"redirected":"platform")}});}

@@ -37,6 +37,7 @@ namespace Hollowwake.Services {
      // Host measurements are identified by code=623, not title-process proof.
      events.Add(Event("NATIVE_DIAGNOSTIC","code","623","total","1203","registered",audit.GetNamedNumber("measured",0).ToString(),"flags",audit.GetNamedBoolean("complete",false)?"1":"0"));
      if(audit.GetNamedBoolean("complete",false)){platformTotal=1070;platformMissing=(int)audit.GetNamedNumber("platformMissing");redirectedMissing=(int)audit.GetNamedNumber("redirectedMissing");events.Add(Event("NATIVE_ADDITIONAL_PLATFORM_PREFLIGHT","code","623","total",audit.GetNamedNumber("additionalTotal").ToString(),"unresolved",audit.GetNamedNumber("additionalMissing").ToString()));}
+     if(!audit.GetNamedBoolean("complete",false)&&audit.ContainsKey("checkingProvider"))events.Add(new JsonObject{{"kind",JsonValue.CreateStringValue("NATIVE_PLATFORM_LOAD_TIME_REQUIRED")},{"name",JsonValue.CreateStringValue(audit.GetNamedString("checkingProvider")+"!"+audit.GetNamedString("checkingSymbol"))},{"caller",JsonValue.CreateStringValue(audit.GetNamedString("checkingImage"))},{"values",new JsonObject{{"code",JsonValue.CreateStringValue("623")}}}});
      if(audit.ContainsKey("auditHRESULT"))events.Add(Event("NATIVE_DIAGNOSTIC","code","623","HRESULT",audit.GetNamedString("auditHRESULT")));
     }
    }catch{}
