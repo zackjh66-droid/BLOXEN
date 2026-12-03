@@ -17,6 +17,10 @@ After linking the Hollowwake account, the launcher downloads 73 original Xbox
 data files, 13,602,202,730 installed bytes, into this package's LocalState:
 NativeXbox622/GameClean/6.22/FortniteGame/Content/
 Allow at least 14.7 GB free for a fresh installation. Existing 6.21 data is kept.
+If the old Windows data leaves too little space, use Device Portal to remove
+only LocalState/GameClean/6.21/FortniteGame/Content/ after keeping the rollback
+download. Keep Saved/, account/session data and the working companion. Do not
+clear all LocalState. Removed old data would need downloading again for rollback.
 The pinned source is the Archive.org Fortnite Xbox One dump:
 https://archive.org/download/fortnite-xbox-one-dumps/Fortnite_1.0.453.8154_neutral__d5xxtpggmzx6p.zip
 Whole archive SHA-256:

@@ -32,24 +32,41 @@ def acquire(plan_path, destination, report_directory):
     with tempfile.TemporaryDirectory(prefix='hw-native622-') as temporary:
         temporary = Path(temporary)
 
+        archive_name='Fortnite_1.0.453.8154_neutral__d5xxtpggmzx6p.zip'
+        # Archive.org's own item metadata identifies these replicas. They are
+        # the same file/build, not a substitute archive or third-party launcher.
+        mirrors=[origin]+['https://'+host+'/4/items/fortnite-xbox-one-dumps/'+archive_name
+                          for host in ('ia803208.us.archive.org','ia903208.us.archive.org')]
+        preferred=0
+        def chunk(start, size):
+            nonlocal preferred
+            end=start+size-1
+            body, headers=temporary/'body',temporary/'headers'
+            for attempt in range(len(mirrors)):
+                current=(preferred+attempt)%len(mirrors)
+                body.unlink(missing_ok=True);headers.unlink(missing_ok=True)
+                response=subprocess.run([
+                    'curl.exe' if os.name=='nt' else 'curl','-sS','--fail',
+                    '-L','--max-redirs','3','--max-time','60',
+                    '--max-filesize',str(size),'-H',f'Range: bytes={start}-{end}',
+                    '-D',str(headers),'-o',str(body),'-w','%{http_code}',mirrors[current],
+                ],capture_output=True,text=True)
+                ranges=re.findall(r'(?im)^content-range:\s*bytes\s+(\d+)-(\d+)/(\d+)\s*$',headers.read_text() if headers.exists() else '')
+                received=body.stat().st_size if body.exists() else 0
+                if not response.returncode and response.stdout=='206' and ranges and tuple(map(int,ranges[-1]))==(start,end,plan['archiveBytes']) and received==size:
+                    preferred=current;return body.read_bytes()
+                print(json.dumps(dict(operation='native-input-range-retry',start=start,bytes=size,
+                    received=received,curlExitCode=response.returncode,httpStatus=response.stdout,
+                    mirrorIndex=current)),flush=True)
+            raise RuntimeError(f'All pinned native archive replicas rejected extent start={start}, bytes={size}; no runtime compatibility result')
+
         def fetch(start, size):
             if size <= 0 or size > 64 * 1024 * 1024:
                 raise ValueError('Bounded member request required')
-            end = start + size - 1
-            body, headers = temporary / 'body', temporary / 'headers'
-            response = subprocess.run([
-                'curl.exe' if os.name == 'nt' else 'curl', '-sS', '--fail',
-                '-L', '--max-redirs', '3', '--max-time', '120',
-                '--max-filesize', str(size), '-H', f'Range: bytes={start}-{end}',
-                '-D', str(headers), '-o', str(body), '-w', '%{http_code}', origin,
-            ], capture_output=True, text=True)
-            ranges = re.findall(r'(?im)^content-range:\s*bytes\s+(\d+)-(\d+)/(\d+)\s*$',
-                                headers.read_text() if headers.exists() else '')
-            if (response.returncode or response.stdout != '206' or not ranges
-                    or tuple(map(int, ranges[-1])) != (start, end, plan['archiveBytes'])
-                    or body.stat().st_size != size):
-                raise RuntimeError('Archive range acquisition did not match the pinned extent')
-            return body.read_bytes()
+            result=bytearray()
+            while len(result)<size:
+                result.extend(chunk(start+len(result),min(4*1024*1024,size-len(result))))
+            return bytes(result)
 
         for entry in plan['files']:
             name = entry['name']
