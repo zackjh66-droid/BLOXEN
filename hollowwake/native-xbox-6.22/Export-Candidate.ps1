@@ -3,7 +3,7 @@ param([Parameter(Mandatory=$true)][string]$InputDirectory,
       [Parameter(Mandatory=$true)][string]$RecipientPublicKey)
 $ErrorActionPreference='Stop'
 $audit=Get-Content (Join-Path $InputDirectory 'native-candidate-audit.json') -Raw|ConvertFrom-Json
-if($audit.result-ne 'PASS signed native client, protected bridge and real application activation wired'-or $audit.build-ne '6.22-CL-4538154'-or $audit.packagedNativeCodeFiles-ne 8-or $audit.gameExecuted-or $audit.xboxTested){throw 'Native candidate audit does not authorize this private envelope'}
+if($audit.result-ne 'PASS signed native client, protected bridge and real application activation wired'-or $audit.build-ne '6.22-CL-4538154'-or $audit.packagedNativeCodeFiles-ne 11-or $audit.gameExecuted-or $audit.xboxTested){throw 'Native candidate audit does not authorize this private envelope'}
 $packages=@(Get-ChildItem $InputDirectory -Recurse -File -Filter '*.msix')
 if($packages.Count-ne 1-or (Get-FileHash $packages[0].FullName -Algorithm SHA256).Hash.ToLowerInvariant()-ne $audit.packageSha256){throw 'Exact audited signed native candidate missing'}
 $stage=Join-Path $env:RUNNER_TEMP ('HollowwakeNative622Delivery-'+[Guid]::NewGuid().ToString('N'))

@@ -1,7 +1,9 @@
 0.6.35 STARTUP / UPDATE WORKBENCH
 
 Adds account-authenticated automatic update checks and verified downloads.
-Automatic Xbox package installation is not implemented or claimed.
+An OS installation request is implemented but disabled unless a release
+explicitly enables it. Xbox self-installation remains unverified. Current
+repository credentials cannot provision the persistent signer secrets (403).
 A reported launcher startup regression remains under investigation. This build
 must pass ordinary signed-launcher activation checks before delivery.
 
@@ -20,13 +22,16 @@ XMemFree and TitleMemoryStatus. Native audio/graphics/texture providers remain
 required and unverified. The original d3d12_x path uses umd12.dll and VdKmd;
 this update does not claim to port or emulate those interfaces.
 
-Install with FOUR genuine x64 framework dependencies. The additional package is
-Microsoft.VCLibs.x64.11.00.Desktop.appx, identity Microsoft.VCLibs.110.00.UWPDesktop,
-version 11.0.61135.0, from Microsoft's official signed installer:
-https://www.microsoft.com/en-us/download/details.aspx?id=53340
-Its manifest declares Windows.Universal, and all 429 required VC110 exports were
-verified. Xbox installation/use remains unverified. Do not substitute VC140 for
-VC110, alter Microsoft's framework manifest or bypass installation checks.
+Install with the THREE supplied x64 framework dependencies. VC110 no longer
+requires a fourth external UWPDesktop framework package: its three genuine
+retail DLLs are included unchanged inside the signed app and verified against
+Microsoft's original package hashes. All 429 original legacy exports remain
+required. Their 497 transitive imports are included as additional checks, while
+the same 1,203 original client bindings remain the comparison baseline.
+Microsoft source: https://www.microsoft.com/en-us/download/details.aspx?id=53340
+Redistributable files: https://learn.microsoft.com/en-us/visualstudio/releases/2012/2012-redistribution-vs
+No Xbox system DLLs or debug runtime files are included. Xbox runtime behavior
+remains unverified; app-local packaging alone does not prove native execution.
 
 Update in place. Existing verified 6.22 files and the linked account are retained;
 no new game-data plan is introduced. After verification, launch once from App.
@@ -50,7 +55,7 @@ Matchmaking remains disabled. Original Epic title/service identity is not used
 as Hollowwake's identity. No embedded Xbox OS binaries are included.
 
 Install through Xbox Device Portal > Apps > Add using the MSIX and supplied
-four Dependencies/x64 packages. Use the existing development certificate/trust
+three Dependencies/x64 packages. Use the existing development certificate/trust
 procedure; the CER is public and contains no private signing key. Set App type
 to Game in Dev Home. If Native622 has a separate entry, set that entry to Game
 too. Open the Hollowwake launcher first; directly opening the native entry does

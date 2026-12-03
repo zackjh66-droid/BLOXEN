@@ -23,7 +23,7 @@ bool Configure(){
    logPath=root+L"\\native-file-bridge.log";
    auto data=root+L"\\GameClean";
    if(!ConfigureXbox622DataFiles(package->Data(),data.c_str()))throw ref new Platform::FailureException(L"Native Xbox file namespace initialization rejected");
-   for(const auto& image:{L"6.22\\FortniteGame\\Binaries\\XboxOne\\FortniteClient-XboxOne-Shipping.exe",L"HWKX622.dll",L"GameChat2.dll",L"Microsoft.Xbox.Services.dll",L"HWCP140.dll",L"HWVC140.dll",L"HWCC140.dll",L"HWRT140.dll"})if(!RegisterCodeFileAlias(image,image))throw ref new Platform::FailureException(L"Native Xbox immutable code metadata registration failed");
+   for(const auto& image:{L"6.22\\FortniteGame\\Binaries\\XboxOne\\FortniteClient-XboxOne-Shipping.exe",L"HWKX622.dll",L"GameChat2.dll",L"Microsoft.Xbox.Services.dll",L"HWCP140.dll",L"HWVC140.dll",L"HWCC140.dll",L"HWRT140.dll",L"MSVCP110.dll",L"MSVCR110.dll",L"vccorlib110.DLL"})if(!RegisterCodeFileAlias(image,image))throw ref new Platform::FailureException(L"Native Xbox immutable code metadata registration failed");
    ConfigureDataFilesLogger(Log);
    Log("NATIVE622_FILE_BRIDGE configured protected 6.22/XboxOne namespace; no graphics/title-memory substitution; this event does not prove native entry or a lobby");
   });return true;

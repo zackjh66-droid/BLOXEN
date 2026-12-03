@@ -20,12 +20,12 @@ namespace Hollowwake.Services {
    string installed=Package.Current.InstalledLocation.Path;
    var doc=JsonObject.Parse(File.ReadAllText(Path.Combine(installed,"native622-package.json")));
    if(doc.GetNamedNumber("schema")!=1||doc.GetNamedString("build")!=Xbox622ContentDownload.Build||doc.GetNamedString("activationId")!="Native622"||doc.GetNamedString("image")!=Image)throw new IOException("Native Xbox installed code profile differs.");
-   var expected=new HashSet<string>(new[]{Image,"HWKX622.dll","GameChat2.dll","Microsoft.Xbox.Services.dll","HWCP140.dll","HWVC140.dll","HWCC140.dll","HWRT140.dll"},StringComparer.Ordinal);
+   var expected=new HashSet<string>(new[]{Image,"HWKX622.dll","GameChat2.dll","Microsoft.Xbox.Services.dll","HWCP140.dll","HWVC140.dll","HWCC140.dll","HWRT140.dll","MSVCP110.dll","MSVCR110.dll","vccorlib110.DLL"},StringComparer.Ordinal);
    var records=new List<ContentFile>();
    foreach(var value in doc.GetNamedArray("files")){var f=value.GetObject();string path=f.GetNamedString("path");double bytes=f.GetNamedNumber("bytes");string sha=f.GetNamedString("sha256");if(!expected.Remove(path)||!ContentPlan.Hash(sha)||bytes<1||bytes!=Math.Floor(bytes)||bytes>1024L*1024*1024)throw new IOException("Native Xbox installed code inventory differs.");records.Add(new ContentFile{Path=path,Bytes=checked((long)bytes),Sha256=sha});}
-   if(expected.Count!=0||records.Count!=8)throw new IOException("Native Xbox required packaged code is absent.");
-   await Task.Run(async()=>{int done=0;foreach(var record in records){token.ThrowIfCancellationRequested();var path=Path.Combine(installed,record.Path.Replace('/',Path.DirectorySeparatorChar));if(!await ContentTransfer.Matches(path,record.Bytes,record.Sha256,token))throw new IOException("Installed native Xbox code missing or changed: "+Path.GetFileName(record.Path));progress?.Report("Native Xbox code "+(++done)+" / 8 verified");}});
-   progress?.Report("Native Xbox executable and seven packaged game/bridge/runtime DLLs verified. OS runtime availability remains untested.");
+   if(expected.Count!=0||records.Count!=11)throw new IOException("Native Xbox required packaged code is absent.");
+   await Task.Run(async()=>{int done=0;foreach(var record in records){token.ThrowIfCancellationRequested();var path=Path.Combine(installed,record.Path.Replace('/',Path.DirectorySeparatorChar));if(!await ContentTransfer.Matches(path,record.Bytes,record.Sha256,token))throw new IOException("Installed native Xbox code missing or changed: "+Path.GetFileName(record.Path));progress?.Report("Native Xbox code "+(++done)+" / 11 verified");}});
+   progress?.Report("Native Xbox executable and ten packaged game/bridge/runtime DLLs verified. OS runtime availability remains untested.");
   }
   static void PrepareConfig(Uri origin){
    if(origin.Scheme!="https"||origin.Host!="hollowwake.jihnjohn10.chatgpt.site"||!origin.IsDefaultPort||origin.AbsolutePath!="/"||origin.Query.Length!=0||origin.UserInfo.Length!=0||origin.Fragment.Length!=0)throw new IOException("Native Xbox backend origin rejected.");

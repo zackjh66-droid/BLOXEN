@@ -31,8 +31,6 @@ $cer=Join-Path $OutputDirectory 'HollowwakeExperiment.cer'
 Export-Certificate -Cert $cert -FilePath $cer|Out-Null
 $legacyPackage=Join-Path $env:RUNNER_TEMP 'HWLegacyRuntime/Microsoft.VCLibs.x64.11.00.Desktop.appx'
 if(!(Test-Path $legacyPackage)){throw 'Required genuine Microsoft VC110 x64 framework absent'}
-& powershell.exe -NoProfile -File (Join-Path $native 'Register-LegacyRuntime.ps1') -PackagePath $legacyPackage
-if($LASTEXITCODE){throw 'Windows builder could not register the genuine legacy framework'}
 $project=Join-Path $app 'Hollowwake.csproj'
 & $msbuild $project /t:Restore /p:Configuration=Release /p:Platform=x64 /nologo 2>&1|Tee-Object (Join-Path $ReportDirectory 'native-candidate-restore.log')
 if($LASTEXITCODE){throw 'Native integrated launcher restore failed'}
@@ -55,6 +53,6 @@ Copy-Item (Join-Path $ReportDirectory 'native-candidate-audit.json') $OutputDire
 Copy-Item (Join-Path $native 'INSTALL.txt') $OutputDirectory
 $dependencyFolder=Join-Path $OutputDirectory 'Dependencies/x64'
 New-Item -ItemType Directory -Force $dependencyFolder|Out-Null
-Copy-Item $legacyPackage $dependencyFolder
+# The three unchanged VC110 DLLs are in the signed client payload; no fourth framework is required.
 
 # The signed file is private. The workflow must encrypt it before any artifact upload.
