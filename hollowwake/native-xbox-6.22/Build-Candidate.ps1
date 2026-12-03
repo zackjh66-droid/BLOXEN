@@ -13,7 +13,20 @@ $vswhere=Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/v
 $vs=& $vswhere -latest -products '*' -property installationPath
 $msbuild=Join-Path $vs 'MSBuild/Current/Bin/MSBuild.exe'
 New-Item -ItemType Directory -Force $OutputDirectory|Out-Null
-$cert=New-SelfSignedCertificate -Type Custom -Subject 'CN=HollowwakeDevelopment' -KeyExportPolicy NonExportable -HashAlgorithm SHA256 -KeyUsage DigitalSignature -CertStoreLocation 'Cert:\CurrentUser\My' -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3','2.5.29.19={text}')
+if($env:HOLLOWWAKE_SIGNING_PFX){
+ if(!$env:HOLLOWWAKE_SIGNING_PASSWORD){throw 'Persistent signing password missing'}
+ $keyFile=Join-Path $env:RUNNER_TEMP ('HollowwakeSigning-'+[Guid]::NewGuid().ToString('N')+'.pfx')
+ try{
+  [IO.File]::WriteAllBytes($keyFile,[Convert]::FromBase64String($env:HOLLOWWAKE_SIGNING_PFX))
+  $password=ConvertTo-SecureString $env:HOLLOWWAKE_SIGNING_PASSWORD -AsPlainText -Force
+  $cert=Import-PfxCertificate -FilePath $keyFile -Password $password -CertStoreLocation 'Cert:\CurrentUser\My'
+  if(!$cert.HasPrivateKey-or $cert.Subject-ne 'CN=HollowwakeDevelopment'-or $cert.NotAfter-le (Get-Date)){throw 'Persistent signer identity, private key or validity differs'}
+ }finally{Remove-Item -LiteralPath $keyFile -Force -ErrorAction SilentlyContinue}
+}else{
+ # Investigation packages may use an ephemeral key. They cannot be advertised
+ # as unattended updates: later keys would not share the installed trust.
+ $cert=New-SelfSignedCertificate -Type Custom -Subject 'CN=HollowwakeDevelopment' -KeyExportPolicy NonExportable -HashAlgorithm SHA256 -KeyUsage DigitalSignature -CertStoreLocation 'Cert:\CurrentUser\My' -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3','2.5.29.19={text}')
+}
 $cer=Join-Path $OutputDirectory 'HollowwakeExperiment.cer'
 Export-Certificate -Cert $cert -FilePath $cer|Out-Null
 $legacyPackage=Join-Path ${env:ProgramFiles(x86)} 'Microsoft SDKs/Windows Kits/10/ExtensionSDKs/Microsoft.VCLibs.Desktop.110/14.0/AppX/Retail/x64/Microsoft.VCLibs.x64.11.00.Desktop.appx'

@@ -350,6 +350,9 @@ jobs:
       - name: Build separate signed integrated native Xbox candidate privately
         if: ${{ contains(inputs.build_mode, '[private-integrated]') }}
         shell: pwsh
+        env:
+          HOLLOWWAKE_SIGNING_PFX: ${{ secrets.HOLLOWWAKE_SIGNING_PFX }}
+          HOLLOWWAKE_SIGNING_PASSWORD: ${{ secrets.HOLLOWWAKE_SIGNING_PASSWORD }}
         run: |
           ./hollowwake/native-xbox-6.22/Build-Candidate.ps1 -RepositoryRoot "$env:GITHUB_WORKSPACE" -PrivateDirectory "$env:RUNNER_TEMP/HollowwakeNative622Assessment" -ReportDirectory "$env:GITHUB_WORKSPACE/artifacts/native-xbox622-assessment" -OutputDirectory "$env:RUNNER_TEMP/HollowwakeNative622Candidate"
       - name: Verify actual signed launcher ordinary opening before private delivery
