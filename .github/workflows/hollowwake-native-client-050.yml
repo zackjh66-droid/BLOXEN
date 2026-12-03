@@ -401,6 +401,10 @@ jobs:
           python -m pip install --disable-pip-version-check pefile==2024.8.26
           if($LASTEXITCODE){throw 'Pinned PE parser installation failed'}
           ./hollowwake/native-xbox-6.22/Build-FixedBindings.ps1 -RepositoryRoot "$env:GITHUB_WORKSPACE" -OutputDirectory "$env:RUNNER_TEMP/HWFixedBindings" -ReportDirectory "$env:GITHUB_WORKSPACE/artifacts/native-activation-check"
+      - name: Inspect official Microsoft legacy runtime without claiming Xbox support
+        shell: powershell
+        run: |
+          ./hollowwake/native-xbox-6.22/Inspect-LegacyRuntime.ps1 -RepositoryRoot "$env:GITHUB_WORKSPACE" -OutputDirectory "$env:RUNNER_TEMP/HWLegacyRuntime" -ReportDirectory "$env:GITHUB_WORKSPACE/artifacts/native-activation-check"
       - name: Inspect genuine Windows SDK UWP targets for every native kernel import
         shell: powershell
         run: |

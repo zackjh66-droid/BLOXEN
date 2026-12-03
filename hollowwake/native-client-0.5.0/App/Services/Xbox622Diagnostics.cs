@@ -23,7 +23,7 @@ namespace Hollowwake.Services {
    foreach(Match match in Regex.Matches(bridge,@"NATIVE622_FILE_BRIDGE_FAILED HRESULT=(-[0-9]{1,10})")){int error;if(Int32.TryParse(match.Groups[1].Value,out error)&&error<0){events.Add(Event("NATIVE_STARTUP_FAILED","HRESULT",error.ToString()));break;}}
    Match latest=null;foreach(Match match in Regex.Matches(activation,@"NATIVE622_ACTIVATION_FAILED HRESULT=([0-9A-F]{8})"))latest=match;
    if(latest!=null)events.Add(Event("NATIVE_STARTUP_FAILED","HRESULT","0x"+latest.Groups[1].Value));
-   foreach(Match match in Regex.Matches(activation,@"NATIVE622_ACTIVATION_STAGE code=(60|61|70|71)\b"))events.Add(Event("NATIVE_DIAGNOSTIC","code","622","flags",match.Groups[1].Value));
+   foreach(Match match in Regex.Matches(activation,@"NATIVE622_ACTIVATION_STAGE code=(60|61|70|71|75)\b"))events.Add(Event("NATIVE_DIAGNOSTIC","code","622","flags",match.Groups[1].Value));
    foreach(Match match in Regex.Matches(activation,@"NATIVE622_ACTIVATION_OS_ERROR code=70 HRESULT=([0-9A-F]{8})"))events.Add(Event("NATIVE_STARTUP_FAILED","code","70","HRESULT","0x"+match.Groups[1].Value));
    if(activation.Contains("NATIVE622_ACTIVATION_BOOL_FALSE"))events.Add(Event("NATIVE_DIAGNOSTIC","code","622","flags","71"));
    if(activation.Contains("NATIVE622_ACTIVATION_NO_RESULT"))events.Add(Event("NATIVE_DIAGNOSTIC","code","622","flags","72"));

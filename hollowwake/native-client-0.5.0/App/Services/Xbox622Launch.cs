@@ -46,6 +46,25 @@ namespace Hollowwake.Services {
   }
   static async Task<bool> Activate(CancellationToken token){
    var package=Package.Current;string target=package.Id.FamilyName+"!Native622";
+   // Xbox activation is associated with a genuine signed-in console user.
+   // This is separate from the linked Hollowwake account and never substitutes
+   // an Epic/Xbox Live service identity or records the user's identifiers.
+   if(ApiInformation.IsMethodPresent("Windows.ApplicationModel.Core.AppListEntry","LaunchForUserAsync")&&ApiInformation.IsMethodPresent("Windows.System.User","GetDefault")){
+    var user=Windows.System.User.GetDefault();
+    if(user==null||user.AuthenticationStatus==Windows.System.UserAuthenticationStatus.Unauthenticated){
+     Windows.System.User found=null;int count=0;
+     foreach(var candidate in await Windows.System.User.FindAllAsync(Windows.System.UserType.LocalUser))if(candidate.AuthenticationStatus!=Windows.System.UserAuthenticationStatus.Unauthenticated){found=candidate;count++;}
+     if(count==1)user=found;
+    }
+    if(user==null||user.AuthenticationStatus==Windows.System.UserAuthenticationStatus.Unauthenticated)throw new IOException("Xbox did not provide an authenticated console user for activation. Keep your Hollowwake account linked and sign into a console profile in Dev Home.");
+    foreach(var app in await package.GetAppListEntriesAsync())if(app.AppUserModelId==target){
+     token.ThrowIfCancellationRequested();ActivationEvent("NATIVE622_ACTIVATION_STAGE",75);
+     bool accepted=await app.LaunchForUserAsync(user);
+     if(!accepted){ActivationEvent("NATIVE622_ACTIVATION_BOOL_FALSE",75);throw new IOException("Xbox rejected native activation for the authenticated console user. No game entry is established.");}
+     ActivationEvent("NATIVE622_ACTIVATION_ACCEPTED",80);return true;
+    }
+    throw new IOException("Native Xbox client application is not registered in this package.");
+   }
    // Restrict inspection/activation to our own package. This does not request
    // access to other apps, create Xbox title entitlement or load a system DLL.
    if(ApiInformation.IsMethodPresent("Windows.System.AppDiagnosticInfo","RequestInfoForPackageAsync")&&ApiInformation.IsMethodPresent("Windows.System.AppDiagnosticInfo","LaunchAsync")){
