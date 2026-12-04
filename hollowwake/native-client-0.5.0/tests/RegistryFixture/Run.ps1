@@ -21,7 +21,9 @@ if((Get-FileHash $dep -Algorithm SHA256).Hash.ToLowerInvariant()-ne '9c17b521f9d
 $existing=Get-AppxPackage -Name Microsoft.VCLibs.140.00|Where-Object {$_.Architecture-eq 'X64'-and $_.Version-ge [version]'14.0.33519.0'}
 if(!$existing){Add-AppxPackage $dep}
 $old=Get-AppxPackage -Name $identity;if($old){Remove-AppxPackage $old.PackageFullName}
-Add-AppxPackage -Register "$stage/AppxManifest.xml" -DisableDevelopmentMode
+New-Item -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" -Force|Out-Null
+New-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" -Name AllowDevelopmentWithoutDevLicense -PropertyType DWord -Value 1 -Force|Out-Null
+Add-AppxPackage -Register "$stage/AppxManifest.xml"
 $pkg=Get-AppxPackage -Name $identity;if(!$pkg){throw 'Owned storage fixture not registered'}
 Add-Type @'
 using System;using System.Runtime.InteropServices;
