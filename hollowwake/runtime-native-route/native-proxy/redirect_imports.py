@@ -3,7 +3,7 @@ Proxy names do not implement APIs or establish client/Xbox compatibility.
 """
 from pathlib import Path
 import argparse,hashlib,json,struct
-SHORT={'kernel32.dll':'HWK32.dll','kernelbase.dll':'HWKB.dll','ntdll.dll':'HWNT.dll','msvcrt.dll':'HWCRT.dll','user32.dll':'HWU32.dll','dxgi.dll':'HWDG.dll','d3d11.dll':'HWD11.dll','ws2_32.dll':'HWWS2.dll','winhttp.dll':'HWHTTP.dll','wininet.dll':'HWINET.dll','wldap32.dll':'HWLDAP.dll','dnsapi.dll':'HWDNS.dll'}
+SHORT={'advapi32.dll':'HWADV.dll','kernel32.dll':'HWK32.dll','kernelbase.dll':'HWKB.dll','ntdll.dll':'HWNT.dll','msvcrt.dll':'HWCRT.dll','user32.dll':'HWU32.dll','dxgi.dll':'HWDG.dll','d3d11.dll':'HWD11.dll','ws2_32.dll':'HWWS2.dll','winhttp.dll':'HWHTTP.dll','wininet.dll':'HWINET.dll','wldap32.dll':'HWLDAP.dll','dnsapi.dll':'HWDNS.dll'}
 def alias(name):
  key=name.lower()
  if key in SHORT:return SHORT[key]

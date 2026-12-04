@@ -36,6 +36,7 @@
 #include "ModuleLoader.h"
 #include "NetworkBridge.h"
 #include "ReadOnlyPlatform.h"
+#include "ClientRegistry.h"
 #include "NativeWindowProvider.h"
 #include "LdapProvider.h"
 #include "WebProvider.h"
@@ -199,6 +200,7 @@ static void Thunks(const char* dll,DWORD source,DWORD target){
 }
 // Native DLL route must not reuse manual-map TLS/thread notifications.
 static void* PackagedRoute(const char* dll,const char* name){
+ if(auto p=ResolveClientRegistryImport(dll,name))return p;
  if(IsStartupPlatformModule(dll))return ResolveStartupPlatformImport(dll,name);
  if(auto p=ResolveDataFileImport(dll,name))return p;
  if(auto p=ResolveNetworkImport(dll,name))return p;
@@ -221,6 +223,7 @@ static void* PackagedRoute(const char* dll,const char* name){
 }
 static void MissingPackagedImport(const char* dll,const char* name){Log("NATIVE_PROXY_BLOCKED "+std::string(dll)+"!"+name);std::lock_guard<std::mutex> guard(logMutex);auto slash=logName.find_last_of(L"/\\");if(slash!=std::wstring::npos){std::ofstream output(logName.substr(0,slash+1)+L"native-imports-unresolved.txt",std::ios::app);output<<dll<<"!"<<name<<"\n";output.flush();}}
 extern "C" __declspec(dllexport) int __cdecl HWBindWindow(const wchar_t* path){
+ auto registry=InitializeClientRegistry();if(FAILED(registry))return registry;
  logName=path;ConfigureDataFilesLogger(Log);ConfigureDataFilesFailureLogger(PrivateFileFailure);Hollowwake::ConfigurePackagedNamespaceLogger(Log);ConfigureDesktopCapabilityLogger([](const char* module,const char* symbol,DWORD error){Log("NATIVE_CAPABILITY_UNAVAILABLE "+std::string(module)+"!"+symbol+" Win32="+std::to_string(error)+"; original caller receives failure, feature not supported");});auto packageDirectory=Windows::ApplicationModel::Package::Current->InstalledLocation->Path;auto appData=Windows::Storage::ApplicationData::Current->LocalFolder->Path;std::wstring gameData=std::wstring(appData->Data())+L"\\GameClean";if(!ConfigureDataFiles(packageDirectory->Data(),gameData.c_str()))return E_INVALIDARG;Hollowwake::ConfigurePackagedProxyResolver(PackagedRoute,MissingPackagedImport);ConfigureUnsupported(Log);Hollowwake::LegacyFatalLogger()=[](const char* message){Log(std::string("CRASH ")+message);};Hollowwake::SystemInfoFailureHandler()=[](DWORD error){Log("CRASH GetVersionExW failed error="+std::to_string(error));};auto w=Windows::UI::Core::CoreWindow::GetForCurrentThread();if(!w)return (int)RPC_E_WRONG_THREAD;
  HWViewport((int)w->Bounds.Width,(int)w->Bounds.Height);
  auto frame=dynamic_cast<Windows::UI::Xaml::Controls::Frame^>(Windows::UI::Xaml::Window::Current->Content);auto page=frame?dynamic_cast<Windows::UI::Xaml::FrameworkElement^>(frame->Content):nullptr;auto panel=page?dynamic_cast<Windows::UI::Xaml::Controls::SwapChainPanel^>(page->FindName(L"GameSurface")):nullptr;
