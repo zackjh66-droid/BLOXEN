@@ -107,3 +107,14 @@ These are host observations, not native title-process measurements:
 | d3d12_x.dll!D3D12SerializeRootSignature | 126 | yes |
 | HWKX622.dll!XMemFree | 127 | no |
 | HWKX622.dll!XMemAlloc | 127 | no |
+
+## Scope correction: existing converted Windows route
+
+This document concerns the original Xbox 6.22 XDK/ERA route only. The user’s
+0.6.31 Xbox log shows the independent converted Windows 6.21 client executing
+engine initialization and creating a D3D11 device on Series S before an exact
+object-registration fatal. That supported route already has substantial platform
+implementation and does not require launching the original ERA image. A blanket
+claim that all routes are blocked or require Fortnite source is not supported.
+See ../neo-route-comparison/CLIENT-ROUTE-2026-12-04.md for the fresh actual-game
+comparison, retained implementation and exact next errors.

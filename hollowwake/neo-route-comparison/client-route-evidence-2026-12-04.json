@@ -1,0 +1,4069 @@
+{
+  "scope": "Actual game DLLs and compatibility providers, read-only; no reference execution or code reuse",
+  "referencePackageSha256": "9d7ead048380ffd73d15afe1c53bd03c54a4ba186a93856bff652937c2c03ef8",
+  "hollowwakePackageSha256": "d312e8541de920d33208013495a6bab02dea5260ba910b5f86565ae80ebf5620",
+  "neoGame": {
+    "file": "NeoXS/Binaries/Win64/FortniteClient-Win64-Shipping.dll",
+    "bytes": 123868672,
+    "sha256": "888cf95913857f6b75b6f7ee570a2a6e59c1b71c83db3b5da40f47a8c3b2223d",
+    "x64": true,
+    "isDll": true,
+    "dllAttachOnlyReturnsTrue": true,
+    "startExport": "StartFortnite",
+    "startExportRva": 127488016,
+    "entryJumpTargetRva": 70822480,
+    "tlsPresent": true,
+    "relocationsPresent": true,
+    "unwindPresent": true,
+    "normalImportModules": {
+      "WS2_32.dll": 44,
+      "UWPMM.dll": 32,
+      "UWKRNL32.dll": 230,
+      "UWPU32.dll": 105,
+      "GDI32.dll": 24,
+      "UWADVAPI.dll": 32,
+      "UWSHL32.dll": 5,
+      "uwole.dll": 15,
+      "OLEAUT32.dll": 3,
+      "IPHLPAPI.DLL": 2,
+      "UWSETUP.dll": 11,
+      "uwdwm.dll": 4,
+      "UWIMM.dll": 12,
+      "CRYPT32.dll": 14,
+      "X3DAudio1_7.dll": 2,
+      "XAPOFX1_5.dll": 1,
+      "oo2core_5_win64.dll": 11,
+      "dxva2.dll": 1,
+      "WINHTTP.dll": 2,
+      "WLDAP32.dll": 16,
+      "Normaliz.dll": 1,
+      "ud39.dll": 3,
+      "UWXIN13.dll": 2,
+      "dxgi.dll": 2,
+      "d3d11.dll": 1,
+      "UWPGL32.dll": 6,
+      "UWSND.dll": 3,
+      "MSVCP140.dll": 64,
+      "ntdll.dll": 4,
+      "UWVER.dll": 3,
+      "POWRPROF.dll": 1,
+      "bcrypt.dll": 1,
+      "WINTRUST.dll": 1,
+      "imagehlp.dll": 3,
+      "ncrypt.dll": 5,
+      "VCRUNTIME140.dll": 25,
+      "api-ms-win-crt-runtime-l1-1-0.dll": 33,
+      "api-ms-win-crt-utility-l1-1-0.dll": 4,
+      "api-ms-win-crt-stdio-l1-1-0.dll": 36,
+      "api-ms-win-crt-string-l1-1-0.dll": 46,
+      "api-ms-win-crt-math-l1-1-0.dll": 41,
+      "api-ms-win-crt-convert-l1-1-0.dll": 17,
+      "api-ms-win-crt-heap-l1-1-0.dll": 5,
+      "api-ms-win-crt-locale-l1-1-0.dll": 1,
+      "api-ms-win-crt-time-l1-1-0.dll": 10,
+      "api-ms-win-crt-environment-l1-1-0.dll": 1,
+      "api-ms-win-crt-filesystem-l1-1-0.dll": 7,
+      "HID.DLL": 12
+    },
+    "delayedImportModules": {
+      "dbghelp.dll": 12,
+      "SG_Com.dll": 14,
+      "discord-rpc.dll": 4,
+      "GfeSDK.dll": 16,
+      "PhysX3_x64.dll": 47,
+      "PhysX3Cooking_x64.dll": 1,
+      "PhysX3Common_x64.dll": 11,
+      "PxFoundation_x64.dll": 37,
+      "PxPvdSDK_x64.dll": 2,
+      "ApexFramework_x64.dll": 1,
+      "NvCloth_x64.dll": 6,
+      "vivoxsdk_x64.dll": 38,
+      "MFPlat.DLL": 16,
+      "MFReadWrite.dll": 1,
+      "UWSHLW.dll": 3,
+      "GFSDK_Aftermath_Lib.x64.dll": 9,
+      "d3d12.dll": 4,
+      "libogg_64.dll": 6,
+      "libvorbis_64.dll": 17,
+      "libvorbisfile_64.dll": 9,
+      "libcef.dll": 40,
+      "MF.dll": 9
+    }
+  },
+  "hollowwakeGame": {
+    "file": "6.21/FortniteGame/Binaries/Win64/Fortnite621.imports.private.dll",
+    "bytes": 100728832,
+    "sha256": "1494c2b5e58470622e2b0b24503d249c4f3a1c4aee92cfba82dd4ccb248697e5",
+    "x64": true,
+    "isDll": true,
+    "dllAttachOnlyReturnsTrue": true,
+    "startExport": "StartHollowwakeClient",
+    "startExportRva": 103894336,
+    "entryJumpTargetRva": 57270424,
+    "tlsPresent": true,
+    "relocationsPresent": true,
+    "unwindPresent": true,
+    "normalImportModules": {
+      "HWWS2.dll": 45,
+      "dbghelp.dll": 12,
+      "HWMM.dll": 30,
+      "HWK32.dll": 204,
+      "HWU32.dll": 104,
+      "GDI32.dll": 24,
+      "ADVAPI32.dll": 20,
+      "SHELL32.dll": 3,
+      "ole32.dll": 14,
+      "OLEAUT32.dll": 3,
+      "IPHLPAPI.DLL": 2,
+      "SETUPAPI.dll": 8,
+      "HWDWM.dll": 4,
+      "HWIM.dll": 12,
+      "CRYPT32.dll": 4,
+      "HWXI13.dll": 2,
+      "HWDG.dll": 2,
+      "HWD9.dll": 2,
+      "HWD11.dll": 1,
+      "X3DAudio1_7.dll": 2,
+      "XAPOFX1_5.dll": 1,
+      "HWHTTP.dll": 2,
+      "HWLDAP.dll": 16,
+      "Normaliz.dll": 1,
+      "HWGL.dll": 6,
+      "HWDS.dll": 3,
+      "MSVCP140.dll": 59,
+      "HWNT.dll": 3,
+      "VERSION.dll": 3,
+      "POWRPROF.dll": 1,
+      "bcrypt.dll": 1,
+      "VCRUNTIME140.dll": 26,
+      "api-ms-win-crt-runtime-l1-1-0.dll": 30,
+      "api-ms-win-crt-utility-l1-1-0.dll": 4,
+      "api-ms-win-crt-string-l1-1-0.dll": 44,
+      "api-ms-win-crt-stdio-l1-1-0.dll": 32,
+      "api-ms-win-crt-math-l1-1-0.dll": 42,
+      "api-ms-win-crt-convert-l1-1-0.dll": 16,
+      "api-ms-win-crt-heap-l1-1-0.dll": 5,
+      "api-ms-win-crt-time-l1-1-0.dll": 9,
+      "api-ms-win-crt-environment-l1-1-0.dll": 1,
+      "api-ms-win-crt-conio-l1-1-0.dll": 1,
+      "api-ms-win-crt-filesystem-l1-1-0.dll": 4,
+      "api-ms-win-crt-locale-l1-1-0.dll": 1,
+      "HID.DLL": 12
+    },
+    "delayedImportModules": {
+      "discord-rpc.dll": 4,
+      "PhysX3_x64.dll": 47,
+      "PhysX3Cooking_x64.dll": 1,
+      "PhysX3Common_x64.dll": 11,
+      "PxFoundation_x64.dll": 37,
+      "PxPvdSDK_x64.dll": 2,
+      "ApexFramework_x64.dll": 1,
+      "GfeSDK.dll": 16,
+      "oo2core_5_win64.dll": 10,
+      "NvCloth_x64.dll": 6,
+      "SG_Com.dll": 12,
+      "vivoxsdk_x64.dll": 37,
+      "GFSDK_Aftermath_Lib.x64.dll": 6,
+      "d3d12.dll": 4,
+      "libvorbisfile_64.dll": 9,
+      "libcef.dll": 40,
+      "MF.dll": 8,
+      "MFPlat.DLL": 8,
+      "SHLWAPI.dll": 1
+    }
+  },
+  "neoRequiredProxyDispatch": {
+    "UWPMM.dll": {
+      "requiredSymbols": [
+        {
+          "symbol": "midiInStop",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12472,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiInReset",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12456,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiInStart",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12464,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiInAddBuffer",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12384,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiInGetErrorTextA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12416,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiInOpen",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12440,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiStreamStop",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12632,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiStreamRestart",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12624,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiStreamOut",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12600,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "timeBeginPeriod",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12640,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "timeEndPeriod",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12648,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiInClose",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12392,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiInPrepareHeader",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12448,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiOutGetDevCapsA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12496,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "waveOutGetNumDevs",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12760,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiInGetDevCapsA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12400,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiStreamProperty",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12616,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiStreamClose",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12584,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiInGetNumDevs",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12432,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiOutLongMsg",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12536,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiStreamOpen",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12592,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiOutGetNumDevs",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12528,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "timeSetEvent",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12664,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "timeGetTime",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12656,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiStreamPosition",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12608,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiOutShortMsg",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12568,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiOutUnprepareHeader",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12576,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiOutPrepareHeader",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12552,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiOutClose",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12488,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiOutOpen",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12544,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiInUnprepareHeader",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12480,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "midiOutGetErrorTextA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12512,
+          "initialTarget": 0,
+          "slotWritable": true
+        }
+      ],
+      "overrideExports": [
+        "ShimResolveAll",
+        "ShimSetOverride",
+        "ShimUnresolvedCount",
+        "ShimUnresolvedName"
+      ],
+      "staticImports": [],
+      "bytes": 8704,
+      "sha256": "71053a3e43de7a373a6483b89868ce82e3d2c59745beb222a512f001a40483ac"
+    },
+    "UWKRNL32.dll": {
+      "requiredSymbols": [
+        {
+          "symbol": "GetWindowsDirectoryA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46984,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "VirtualQueryEx",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48752,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "QueryFullProcessImageNameA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47800,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "K32EnumProcesses",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47328,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetEnvironmentStringsW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46232,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "FreeEnvironmentStringsW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45984,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "TlsAlloc",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48544,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "TlsFree",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48552,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetHandleInformation",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48280,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CreatePipe",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45512,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "VerSetConditionMask",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48688,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetEnvironmentVariableW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46248,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetEnvironmentVariableW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48208,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CreateDirectoryW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45384,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "DeleteFileW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45656,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "FindClose",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45784,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "FindFirstFileW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45832,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "FindNextFileW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45856,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "FlushFileBuffers",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45920,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetDiskFreeSpaceExW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46192,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetFileAttributesW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46304,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetFileAttributesExW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46296,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetFinalPathNameByHandleW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46360,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "RemoveDirectoryW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47976,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetEndOfFile",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48192,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetFilePointer",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48248,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "OutputDebugStringW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47704,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "RaiseException",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47896,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetEvent",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48224,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ResetEvent",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48008,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "WaitForSingleObject",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48792,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CreateEventW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45408,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "TerminateProcess",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48512,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CreateThread",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45560,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetThreadPriority",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48384,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GlobalMemoryStatusEx",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47024,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetSystemInfo",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46736,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetLogicalProcessorInformation",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46456,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetNativeSystemInfo",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46528,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "VirtualFree",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48712,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CreateFileMappingW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45440,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "MapViewOfFile",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47584,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "UnmapViewOfFile",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48640,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetModuleFileNameW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46488,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetModuleHandleW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46520,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "LoadResource",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47464,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "LockResource",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47512,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SizeofResource",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48424,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "FindResourceW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45872,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetDllDirectoryW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48184,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetDllDirectoryW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46208,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "MoveFileW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47632,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "VerifyVersionInfoW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48680,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetSystemPowerStatus",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46744,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetUserPreferredUILanguages",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46920,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetUserDefaultLocaleName",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46896,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetConsoleCtrlHandler",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48120,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetConsoleWindow",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46096,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "K32GetProcessMemoryInfo",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47392,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "RtlCaptureStackBackTrace",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48032,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetCurrentDirectoryW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48176,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetCurrentDirectoryW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46120,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetFullPathNameW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46376,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetLongPathNameW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46472,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetTempPathW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46784,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetThreadContext",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48352,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "PeekNamedPipe",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47712,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ReleaseSemaphore",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47952,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CreateSemaphoreW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45552,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetProcessTimes",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46656,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetExitCodeProcess",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46264,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetTickCount",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46840,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SuspendThread",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48464,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ResumeThread",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48016,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CreateProcessW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45528,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetSystemTimeAsFileTime",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46760,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetLocalTime",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46440,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "FreeLibrary",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45992,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetModuleHandleExW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46512,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetThreadAffinityMask",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48344,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetComputerNameW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46056,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetProcessHandleCount",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46624,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetVersion",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46928,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GlobalAlloc",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47000,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GlobalUnlock",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47040,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GlobalLock",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47016,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetLocaleInfoW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46432,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetSystemDefaultLCID",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46712,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetConsoleScreenBufferInfo",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46088,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetConsoleScreenBufferSize",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48144,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetConsoleWindowInfo",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48160,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetConsoleTextAttribute",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48152,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "FreeConsole",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45968,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "AttachConsole",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45272,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "AllocConsole",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45248,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "LoadLibraryA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47432,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "InitializeCriticalSectionAndSpinCount",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47168,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "HeapAlloc",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47048,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "HeapFree",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47080,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SystemTimeToFileTime",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48488,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "WaitForSingleObjectEx",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48800,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetTickCount64",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46848,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "FlushViewOfFile",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45944,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "WaitForMultipleObjects",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48776,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "MultiByteToWideChar",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47648,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "WideCharToMultiByte",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48848,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetThreadContext",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46792,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetSystemTime",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46752,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "OpenThread",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47688,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetCurrentProcess",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46128,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "DeviceIoControl",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45680,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetFileTime",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46344,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetCurrentThread",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46152,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetOverlappedResult",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46576,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "QueryPerformanceFrequency",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47848,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "RemoveVectoredExceptionHandler",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47984,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "AddVectoredExceptionHandler",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45240,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetFileInformationByHandle",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48240,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetFileSize",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46328,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CreateWaitableTimerW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45592,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetWaitableTimer",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48408,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "FormatMessageW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45960,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetDateFormatW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46176,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "Thread32Next",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48536,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "Thread32First",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48528,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CreateFileA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45424,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CreateFileMappingA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45432,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetLocaleInfoA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46424,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetTimeZoneInformation",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46872,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetGeoInfoA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46384,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "Module32NextW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47608,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "Module32FirstW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47600,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "Process32NextW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47760,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "Process32FirstW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47752,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CreateToolhelp32Snapshot",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45584,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "K32GetDeviceDriverFileNameW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47352,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "OpenProcess",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47672,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "K32GetModuleInformation",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47376,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetProcessHeap",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46632,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "K32EnumProcessModules",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47336,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "FileTimeToSystemTime",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45776,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetThreadErrorMode",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48360,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetVersionExW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46944,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetThreadLocale",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46808,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "lstrcpynW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47552,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "LocalAlloc",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47472,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "VerifyVersionInfoA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48672,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetModuleHandleA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46496,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetSystemDirectoryA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46720,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetUserGeoID",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46912,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetNumberFormatW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46560,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetCurrencyFormatW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46112,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SystemTimeToTzSpecificLocalTime",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48496,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetTimeFormatW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46864,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ExitProcess",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45744,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "lstrlenA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47568,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CreateSemaphoreA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45544,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetSystemDirectoryW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46728,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "LoadLibraryExW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47448,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetModuleFileNameA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46480,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "UnhandledExceptionFilter",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48616,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "IsProcessorFeaturePresent",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47288,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "InitializeSListHead",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47192,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ExpandEnvironmentStringsA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45760,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "InitializeCriticalSectionEx",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47176,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "FormatMessageA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45952,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetACP",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46008,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SleepEx",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48456,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SwitchToThread",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48480,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "LoadLibraryExA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47440,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "VirtualQuery",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48744,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetStartupInfoW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46680,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "IsDebuggerPresent",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47272,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "K32EnumDeviceDrivers",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47320,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "InitializeCriticalSection",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47160,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetCriticalSectionSpinCount",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48168,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "TryEnterCriticalSection",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48600,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "EnterCriticalSection",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45720,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "LeaveCriticalSection",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47424,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "VirtualProtect",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48728,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "VirtualAlloc",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48696,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetCurrentProcessId",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46136,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CloseHandle",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45320,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "WriteFile",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48872,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetFileTime",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48264,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetLastError",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48296,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SwitchToFiber",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48472,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "DeleteFiber",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45640,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CreateFiber",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45416,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ConvertFiberToThread",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45352,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ConvertThreadToFiber",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45360,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetConsoleMode",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46080,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetFileAttributesW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48232,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetConsoleMode",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48128,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ReadFile",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47920,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetVolumeInformationW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46952,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetFileSizeEx",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46336,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetDriveTypeW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46216,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CreateFileW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45448,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "LoadLibraryW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47456,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetProcAddress",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46608,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ReleaseSRWLockExclusive",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47960,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "AcquireSRWLockExclusive",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45224,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ReleaseSRWLockShared",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47968,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "AcquireSRWLockShared",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45232,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "InitializeSRWLock",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47200,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ReadConsoleA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47904,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ReadConsoleW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47912,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetFilePointerEx",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48256,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "TerminateThread",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48520,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetExitCodeThread",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46272,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CreateEventA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45392,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "OutputDebugStringA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47696,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "WriteConsoleW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48864,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "DeleteCriticalSection",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45632,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "LocalFree",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47488,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "Sleep",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48432,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CreateMutexW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 45496,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ReleaseMutex",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47944,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetErrorMode",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48216,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetLastError",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46416,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetUnhandledExceptionFilter",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48400,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetFileType",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46352,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetCommandLineW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46024,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetStdHandle",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46688,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "TlsSetValue",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48568,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "TlsGetValue",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 48560,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetCurrentThreadId",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 46160,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "QueryPerformanceCounter",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47840,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "K32GetProcessImageFileNameA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 47384,
+          "initialTarget": 0,
+          "slotWritable": true
+        }
+      ],
+      "overrideExports": [
+        "ShimResolveAll",
+        "ShimSetOverride",
+        "ShimUnresolvedCount",
+        "ShimUnresolvedName"
+      ],
+      "staticImports": [],
+      "bytes": 38912,
+      "sha256": "11baf22e989886614307d608734facea2e0caad14e167b9482e0189a95ff0fca"
+    },
+    "UWPU32.dll": {
+      "requiredSymbols": [
+        {
+          "symbol": "GetWindowInfo",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25648,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "EnumDisplayMonitors",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25088,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetMonitorInfoW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25488,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "MonitorFromWindow",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25944,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "MonitorFromRect",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25936,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "MonitorFromPoint",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25928,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SystemParametersInfoW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26456,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "LoadIconW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25864,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "LoadCursorFromFileW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25848,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "LoadCursorW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25856,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CreateIconIndirect",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 24816,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetWindowLongW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25664,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ClipCursor",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 24752,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetUserObjectInformationW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25624,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetProcessWindowStation",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25504,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ChangeDisplaySettingsW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 24728,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ChangeDisplaySettingsExW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 24720,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "WindowFromPoint",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26576,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ClientToScreen",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 24744,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "EnumDisplaySettingsW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25104,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "EnumDisplayDevicesA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25072,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetWindowLongPtrW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25656,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "PeekMessageW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26000,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "RegisterHotKey",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26112,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "UnregisterHotKey",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26536,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetRawInputData",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25528,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetWindowPos",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26400,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "DialogBoxParamW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 24928,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "EndDialog",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25040,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetDlgItem",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25296,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetDlgItemTextW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26264,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetSystemMetrics",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25592,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetForegroundWindow",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26280,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetWindowTextW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26432,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetWindowRect",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25680,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "IsChild",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25760,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetParent",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25496,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "MessageBoxW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25920,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetParent",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26328,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ScreenToClient",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26184,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetTopWindow",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25608,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetWindowThreadProcessId",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25712,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "EnumDisplayDevicesW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25080,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "MapVirtualKeyW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25888,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetKeyboardLayout",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25352,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "DisableProcessWindowsGhosting",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 24936,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "TranslateMessage",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26496,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "DispatchMessageW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 24952,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetRawInputDeviceInfoA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25536,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "RegisterRawInputDevices",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26128,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetRawInputDeviceList",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25552,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "DestroyCursor",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 24896,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "PostQuitMessage",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26016,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "LoadImageW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25872,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetWindowLongW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26384,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetCursorPos",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25272,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetCursor",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26248,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetCursorPos",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26256,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ShowCursor",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26440,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "AdjustWindowRectEx",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 24672,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetClientRect",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25240,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetWindowRgn",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26408,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "EndPaint",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25056,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "BeginPaint",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 24688,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ReleaseDC",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26168,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetDC",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25280,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetForegroundWindow",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25328,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetActiveWindow",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26216,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "UpdateWindow",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26560,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "DrawStateW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 24992,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "EnableMenuItem",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25024,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetSystemMenu",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25584,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "IsWindowEnabled",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25808,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "EnableWindow",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25032,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ReleaseCapture",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26160,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetCapture",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26224,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetCapture",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25200,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "RegisterTouchWindow",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26136,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CloseTouchInputHandle",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 24776,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetTouchInputInfo",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25616,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SendInput",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26192,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetAsyncKeyState",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25192,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetKeyState",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25384,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetFocus",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25320,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetActiveWindow",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25176,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetFocus",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26272,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "EmptyClipboard",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25016,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetClipboardData",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25248,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetClipboardData",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26240,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CloseClipboard",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 24760,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "OpenClipboard",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25984,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "IsZoomed",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25824,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "IsIconic",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25784,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetWindowPlacement",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26392,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetWindowPlacement",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25672,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "FlashWindowEx",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25160,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetLayeredWindowAttributes",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26296,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ShowWindow",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26448,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "DestroyWindow",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 24920,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "IsWindow",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 25800,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CreateWindowExW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 24840,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "UnregisterClassW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26520,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "RegisterClassW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26080,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "DefWindowProcW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 24872,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "PostMessageW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 26008,
+          "initialTarget": 0,
+          "slotWritable": true
+        }
+      ],
+      "overrideExports": [
+        "ShimResolveAll",
+        "ShimSetOverride",
+        "ShimUnresolvedCount",
+        "ShimUnresolvedName"
+      ],
+      "staticImports": [],
+      "bytes": 19456,
+      "sha256": "be814bb1b2f3ef2180b9205e5213904e7d56d5d61d4d03770e63e907298f3bb9"
+    },
+    "UWADVAPI.dll": {
+      "requiredSymbols": [
+        {
+          "symbol": "CryptAcquireContextW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 16584,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CryptExportKey",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 16640,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CryptDecrypt",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 16600,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CryptCreateHash",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 16592,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CryptDestroyHash",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 16608,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CryptSignHashW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 16736,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CryptEnumProvidersW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 16632,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CryptGetProvParam",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 16680,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "RegOpenKeyExA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 17056,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "RegQueryValueExA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 17088,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CryptSetHashParam",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 16720,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "RegCloseKey",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 16928,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "RegCreateKeyExW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 16944,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CryptReleaseContext",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 16712,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "RegOpenKeyExW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 17064,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetUserNameW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 16840,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "RegEnumValueW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 17016,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "RegEnumKeyExW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 17008,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "RegDeleteValueW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 16976,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "RegDeleteKeyW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 16960,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ReportEventW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 17136,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "RegQueryInfoKeyA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 17072,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "RegEnumKeyExA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 17000,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetSecurityDescriptorDacl",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 17176,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "InitializeSecurityDescriptor",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 16872,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CryptDestroyKey",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 16616,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "RegQueryValueExW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 17096,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "RegisterEventSourceW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 17040,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "DeregisterEventSource",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 16752,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "RegGetValueW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 17024,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "RegSetValueExW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 17120,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CryptGetUserKey",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 16688,
+          "initialTarget": 0,
+          "slotWritable": true
+        }
+      ],
+      "overrideExports": [
+        "ShimResolveAll",
+        "ShimSetOverride",
+        "ShimUnresolvedCount",
+        "ShimUnresolvedName"
+      ],
+      "staticImports": [],
+      "bytes": 11264,
+      "sha256": "d29fccd74f10cfcb1dabb62aa67ceaaf0fc79a2dd9eef7497600329c5754e183"
+    },
+    "UWSHL32.dll": {
+      "requiredSymbols": [
+        {
+          "symbol": "ShellExecuteExW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 16544,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ShellExecuteW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 16552,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SHGetFolderPathW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 16584,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CommandLineToArgvW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 16480,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SHGetKnownFolderPath",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 16592,
+          "initialTarget": 0,
+          "slotWritable": true
+        }
+      ],
+      "overrideExports": [
+        "ShimResolveAll",
+        "ShimSetOverride",
+        "ShimUnresolvedCount",
+        "ShimUnresolvedName"
+      ],
+      "staticImports": [],
+      "bytes": 9216,
+      "sha256": "15a274fe66360700a3e6f557e107ff183accfb96830b24a978e4626d91b9bef6"
+    },
+    "uwole.dll": {
+      "requiredSymbols": [
+        {
+          "symbol": "PropVariantClear",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12592,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CoUninitialize",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12528,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "StringFromGUID2",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12632,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CoCreateGuid",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12416,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CoTaskMemFree",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12512,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "OleUninitialize",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12584,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "RegisterDragDrop",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12608,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "RevokeDragDrop",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12624,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ReleaseStgMedium",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12616,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "IIDFromString",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12560,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CoTaskMemAlloc",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12504,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CoInitialize",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12464,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "PropVariantCopy",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12600,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "OleInitialize",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12576,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CoCreateInstance",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12424,
+          "initialTarget": 0,
+          "slotWritable": true
+        }
+      ],
+      "overrideExports": [
+        "ShimResolveAll",
+        "ShimSetOverride",
+        "ShimUnresolvedCount",
+        "ShimUnresolvedName"
+      ],
+      "staticImports": [],
+      "bytes": 7168,
+      "sha256": "cdd667da810445403c1075ea204f99c445ed5b85d84c3452b4cc478131e4b109"
+    },
+    "UWSETUP.dll": {
+      "requiredSymbols": [
+        {
+          "symbol": "SetupDiGetClassDevsExW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12464,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetupDiOpenDevRegKey",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12528,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetupDiEnumDeviceInterfaces",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12440,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetupDiGetDeviceInterfaceDetailW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12496,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetupDiDestroyDeviceInfoList",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12416,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetupDiEnumDeviceInfo",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12432,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "CM_Get_Device_IDW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12384,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetupDiGetDevicePropertyW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12504,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetupDiGetClassDevsW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12472,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetupGetInfDriverStoreLocationW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12544,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "SetupDiGetClassDevsA",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12456,
+          "initialTarget": 0,
+          "slotWritable": true
+        }
+      ],
+      "overrideExports": [
+        "ShimResolveAll",
+        "ShimSetOverride",
+        "ShimUnresolvedCount",
+        "ShimUnresolvedName"
+      ],
+      "staticImports": [],
+      "bytes": 6656,
+      "sha256": "9e207b168c42722e997b210abedf3d0c2f76ef6e27422ab51b287444d76176cd"
+    },
+    "uwdwm.dll": {
+      "requiredSymbols": [
+        {
+          "symbol": "DwmFlush",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12400,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "DwmIsCompositionEnabled",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12424,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "DwmGetCompositionTimingInfo",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12408,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "DwmSetWindowAttribute",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12432,
+          "initialTarget": 0,
+          "slotWritable": true
+        }
+      ],
+      "overrideExports": [
+        "ShimResolveAll",
+        "ShimSetOverride",
+        "ShimUnresolvedCount",
+        "ShimUnresolvedName"
+      ],
+      "staticImports": [],
+      "bytes": 5632,
+      "sha256": "91cd01012e38b0e7d7bc2f5cbe76e1212faec653e80431365779cda84f6fbaf4"
+    },
+    "UWIMM.dll": {
+      "requiredSymbols": [
+        {
+          "symbol": "ImmSetCandidateWindow",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12480,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ImmSetCompositionWindow",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12488,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ImmNotifyIME",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12464,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ImmGetDescriptionW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12440,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ImmGetIMEFileNameW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12448,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ImmGetProperty",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12456,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ImmCreateContext",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12400,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ImmDestroyContext",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12408,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ImmGetContext",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12424,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ImmReleaseContext",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12472,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ImmAssociateContext",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12384,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "ImmGetCompositionStringW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12416,
+          "initialTarget": 0,
+          "slotWritable": true
+        }
+      ],
+      "overrideExports": [
+        "ShimResolveAll",
+        "ShimSetOverride",
+        "ShimUnresolvedCount",
+        "ShimUnresolvedName"
+      ],
+      "staticImports": [],
+      "bytes": 6144,
+      "sha256": "74b1f94e43e0edd313e48a9d9aeb5c923505223ca22f5bd8f086494ca0e0b192"
+    },
+    "ud39.dll": {
+      "requiredSymbols": [
+        {
+          "symbol": "D3DPERF_BeginEvent",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12384,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "D3DPERF_EndEvent",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12392,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "Direct3DCreate9",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12400,
+          "initialTarget": 0,
+          "slotWritable": true
+        }
+      ],
+      "overrideExports": [
+        "ShimResolveAll",
+        "ShimSetOverride",
+        "ShimUnresolvedCount",
+        "ShimUnresolvedName"
+      ],
+      "staticImports": [],
+      "bytes": 5632,
+      "sha256": "998ac5dceba6905cb30579bfbcea66d854c504444c8de0c4c894f045e22bbee0"
+    },
+    "UWXIN13.dll": {
+      "requiredSymbols": [],
+      "overrideExports": [
+        "ShimResolveAll",
+        "ShimSetOverride",
+        "ShimUnresolvedCount",
+        "ShimUnresolvedName"
+      ],
+      "staticImports": [],
+      "bytes": 5120,
+      "sha256": "126378ffe1dfc914c887496963bdd4d2257ba14e69a80ebc0cc5e55ae2da9054"
+    },
+    "UWPGL32.dll": {
+      "requiredSymbols": [
+        {
+          "symbol": "wglGetProcAddress",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12416,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "wglGetCurrentContext",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12400,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "wglMakeCurrent",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12424,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "wglGetCurrentDC",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12408,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "wglDeleteContext",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12392,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "wglCreateContext",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12384,
+          "initialTarget": 0,
+          "slotWritable": true
+        }
+      ],
+      "overrideExports": [
+        "ShimResolveAll",
+        "ShimSetOverride",
+        "ShimUnresolvedCount",
+        "ShimUnresolvedName"
+      ],
+      "staticImports": [],
+      "bytes": 6656,
+      "sha256": "5c00f6350afd45f98f62d5a6e540e240318d22578c3b6a8825fb4daf7c7af8b4"
+    },
+    "UWSND.dll": {
+      "requiredSymbols": [],
+      "overrideExports": [
+        "ShimResolveAll",
+        "ShimSetOverride",
+        "ShimUnresolvedCount",
+        "ShimUnresolvedName"
+      ],
+      "staticImports": [],
+      "bytes": 5120,
+      "sha256": "2ebd51001a5ac9a9b24d8e0ded56e608de95d0c7d886dc33b7d9d211a3030e00"
+    },
+    "UWVER.dll": {
+      "requiredSymbols": [
+        {
+          "symbol": "GetFileVersionInfoW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12392,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "GetFileVersionInfoSizeW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12384,
+          "initialTarget": 0,
+          "slotWritable": true
+        },
+        {
+          "symbol": "VerQueryValueW",
+          "exportPresent": true,
+          "dispatch": "indirect-slot",
+          "slotRva": 12400,
+          "initialTarget": 0,
+          "slotWritable": true
+        }
+      ],
+      "overrideExports": [
+        "ShimResolveAll",
+        "ShimSetOverride",
+        "ShimUnresolvedCount",
+        "ShimUnresolvedName"
+      ],
+      "staticImports": [],
+      "bytes": 5120,
+      "sha256": "b8e09da75c543216c35971fbeda8822584aa4c1c7ff1e49fd6ae76ecbf9e99ee"
+    }
+  },
+  "assetManifest": {
+    "sha256": "31a21f5cd161ef99da27f7ce8e6ef5fddab881df428ec7a64c226bb485d508d6",
+    "build": "++Fortnite+Release-10.40-CL-9380822-XboxSeries",
+    "files": 175,
+    "nativeCodeEntries": []
+  },
+  "hollowwakeDirectRegistryImports": [
+    "RegisterEventSourceW",
+    "RegEnumValueW",
+    "RegEnumKeyExW",
+    "RegOpenKeyExA",
+    "RegQueryValueExA",
+    "RegCloseKey",
+    "RegCreateKeyExW",
+    "RegOpenKeyExW",
+    "RegQueryValueExW",
+    "RegSetValueExW",
+    "RegGetValueW",
+    "RegDeleteKeyW",
+    "RegQueryInfoKeyA",
+    "RegEnumKeyExA",
+    "RegDeleteValueW"
+  ],
+  "findings": [
+    "Neo uses a converted Win64 game DLL, not the Xbox XDK/ERA executable.",
+    "The actual game entry is an explicit export separate from DLL attachment.",
+    "Its UW* compatibility modules contain runtime-bound dispatch slots; a static export match is insufficient.",
+    "The separate asset manifest supplies no EXE or DLL. The inspected package already supplies game code.",
+    "Hollowwake has an existing independent converted 6.21 route with the same broad architecture.",
+    "The 6.22 native-title activation failure does not establish failure of the converted Win64 route.",
+    "Registry access differs; no claim that Neo fixes MachineId persistence or the later fatal follows from that difference alone."
+  ],
+  "newGameExecution": false,
+  "newXboxExecution": false,
+  "existingXboxEvidence": {
+    "sha256": "32cea8c80aa1040442ed709fb26148a76ce3c5b7909738aac3a380263638771d",
+    "packageVersion": "0.6.31.0",
+    "clientBuild": "++Fortnite+Release-6.21-CL-4526925",
+    "cpu": "Microsoft Xbox Series S CPU",
+    "adapter": "SraKmd_arden",
+    "featureLevel": "11_0",
+    "d3d11DeviceCreationLogged": true,
+    "d3d11PostCreationTimingLogged": true,
+    "machineIdStorageError": 5,
+    "exitRequestedBeforeFatal": true,
+    "fatal": "Attempt to process None/Default__Field before it has been added.",
+    "scope": "Supplied physical Xbox original game log; not a new execution"
+  }
+}
