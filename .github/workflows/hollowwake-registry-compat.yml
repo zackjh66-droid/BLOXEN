@@ -20,6 +20,8 @@ jobs:
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath`) do call "%%i\Common7\Tools\VsDevCmd.bat" -arch=x64
           msbuild hollowwake\native-client-0.5.0\tests\RegistryFixture\Fixture.vcxproj /t:Build /p:Configuration=Release /p:Platform=x64 /p:GenerateAppxPackageOnBuild=false /nologo
           if errorlevel 1 exit /b 1
+          msbuild hollowwake\native-client-0.5.0\Native\Native.vcxproj /t:Build /p:Configuration=Release /p:Platform=x64 /p:GenerateAppxPackageOnBuild=false /nologo
+          if errorlevel 1 exit /b 1
           powershell -NoProfile -ExecutionPolicy Bypass -File hollowwake\native-client-0.5.0\tests\RegistryFixture\Run.ps1
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

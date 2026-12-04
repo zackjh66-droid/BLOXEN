@@ -30,7 +30,7 @@ LSTATUS Name(LPCWSTR name,std::wstring& out){
  if(!LCMapStringEx(LOCALE_NAME_INVARIANT,LCMAP_LOWERCASE,s.c_str(),static_cast<int>(s.size()),&lower[0],n,nullptr,nullptr,0))return GetLastError();
  out=L"v:"+lower;return ERROR_SUCCESS;
 }
-bool Exists(){auto v=settings.Get();return v&&v->HasKey(L"key-exists");}
+LSTATUS Exists(bool& exists){auto v=settings.Get();if(!v)return ERROR_INVALID_STATE;try{exists=v->HasKey(L"key-exists");return ERROR_SUCCESS;}catch(Platform::Exception^ e){return WinError(e);}}
 LSTATUS Read(LPCWSTR name,DWORD& type,std::vector<BYTE>& bytes){
  auto v=settings.Get();if(!v)return ERROR_INVALID_STATE;
  std::wstring key;auto e=Name(name,key);if(e)return e;
@@ -62,9 +62,9 @@ LSTATUS WINAPI Create(HKEY root,LPCWSTR sub,DWORD reserved,LPWSTR cls,DWORD opti
  std::lock_guard<std::recursive_mutex> lock(gate);
  if(Target(root,sub)||(Private(root)&&(!sub||!*sub))){
   if(result)*result=nullptr;if(reserved||cls||security||options!=REG_OPTION_NON_VOLATILE)return ERROR_NOT_SUPPORTED;
-  if(Private(root)){auto e=Access(root,KEY_CREATE_SUB_KEY);if(e)return e;}
+  if(Private(root)){auto e=Access(root,0);if(e)return e;}
   if(!settings.Get())return ERROR_INVALID_STATE;
-  bool existed=Exists();auto e=Open(rights,result);if(e)return e;
+  bool existed=false;auto e=Exists(existed);if(e)return e;e=Open(rights,result);if(e)return e;
   try{settings.Get()->Insert(L"key-exists",ref new Platform::String(L"1"));if(disposition)*disposition=existed?REG_OPENED_EXISTING_KEY:REG_CREATED_NEW_KEY;return ERROR_SUCCESS;}
   catch(Platform::Exception^ error){keys.erase(reinterpret_cast<ULONG_PTR>(*result));*result=nullptr;return WinError(error);}
  }
@@ -73,7 +73,7 @@ LSTATUS WINAPI Create(HKEY root,LPCWSTR sub,DWORD reserved,LPWSTR cls,DWORD opti
 }
 LSTATUS WINAPI OpenW(HKEY root,LPCWSTR sub,DWORD options,REGSAM rights,PHKEY result){
  std::lock_guard<std::recursive_mutex> lock(gate);
- if(Target(root,sub)||(Private(root)&&(!sub||!*sub))){if(result)*result=nullptr;if(options)return ERROR_INVALID_PARAMETER;if(Private(root)&&Access(root,0))return ERROR_INVALID_HANDLE;return Exists()?Open(rights,result):ERROR_FILE_NOT_FOUND;}
+ if(Target(root,sub)||(Private(root)&&(!sub||!*sub))){if(result)*result=nullptr;if(options)return ERROR_INVALID_PARAMETER;if(Private(root)&&Access(root,0))return ERROR_INVALID_HANDLE;bool exists=false;auto error=Exists(exists);if(error)return error;return exists?Open(rights,result):ERROR_FILE_NOT_FOUND;}
  if(Private(root))return ERROR_FILE_NOT_FOUND;
  auto p=Native<ClientRegOpen>("RegOpenKeyExW");return p?p(root,sub,options,rights,result):ERROR_PROC_NOT_FOUND;
 }
