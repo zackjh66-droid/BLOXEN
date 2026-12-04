@@ -28,10 +28,10 @@ static void Check(){
   Require(create(HKEY_CURRENT_USER,path,0,nullptr,0,KEY_READ|KEY_WRITE,nullptr,&key,&disposition)==ERROR_SUCCESS&&disposition==REG_CREATED_NEW_KEY,"real first key creation");
   Require(query(key,L"MachineId",nullptr,&type,nullptr,&bytes)==ERROR_FILE_NOT_FOUND,"missing value must fail");
   Require(set(key,L"MachineId",0,REG_SZ,reinterpret_cast<const BYTE*>(sample),sizeof(sample))==ERROR_SUCCESS,"persist real value");
-  BYTE small[2]={7,9};bytes=sizeof(small);Require(query(key,L"MACHINEID",nullptr,&type,small,&bytes)==ERROR_MORE_DATA&&bytes==sizeof(sample)&&small[0]==7&&small[1]==9,"short buffer byte count without overwrite");
+  BYTE shortBuffer[2]={7,9};bytes=sizeof(shortBuffer);Require(query(key,L"MACHINEID",nullptr,&type,shortBuffer,&bytes)==ERROR_MORE_DATA&&bytes==sizeof(sample)&&shortBuffer[0]==7&&shortBuffer[1]==9,"short buffer byte count without overwrite");
   Require(query(key,L"MachineId",nullptr,&type,nullptr,nullptr)==ERROR_INVALID_PARAMETER,"missing size pointer");
   std::vector<BYTE> tooBig(1025);Require(set(key,L"too-big",0,REG_BINARY,tooBig.data(),static_cast<DWORD>(tooBig.size()))==ERROR_NOT_ENOUGH_MEMORY,"real storage size bound");
-  Require(set(key,L"scratch",0,REG_BINARY,small,2)==ERROR_SUCCESS&&erase(key,L"scratch")==ERROR_SUCCESS&&erase(key,L"scratch")==ERROR_FILE_NOT_FOUND,"delete actual stored value");
+  Require(set(key,L"scratch",0,REG_BINARY,shortBuffer,2)==ERROR_SUCCESS&&erase(key,L"scratch")==ERROR_SUCCESS&&erase(key,L"scratch")==ERROR_FILE_NOT_FOUND,"delete actual stored value");
   Require(close(key)==ERROR_SUCCESS&&close(key)==ERROR_INVALID_HANDLE,"closed handle must fail");
   values->Insert(L"fixture-written",ref new Platform::String(L"yes"));
  }
