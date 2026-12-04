@@ -69,22 +69,22 @@ LSTATUS WINAPI Create(HKEY root,LPCWSTR sub,DWORD reserved,LPWSTR cls,DWORD opti
   catch(Platform::Exception^ error){keys.erase(reinterpret_cast<ULONG_PTR>(*result));*result=nullptr;return WinError(error);}
  }
  if(Private(root))return ERROR_NOT_SUPPORTED;
- auto p=Native<decltype(&RegCreateKeyExW)>("RegCreateKeyExW");return p?p(root,sub,reserved,cls,options,rights,security,result,disposition):ERROR_PROC_NOT_FOUND;
+ auto p=Native<ClientRegCreate>("RegCreateKeyExW");return p?p(root,sub,reserved,cls,options,rights,security,result,disposition):ERROR_PROC_NOT_FOUND;
 }
 LSTATUS WINAPI OpenW(HKEY root,LPCWSTR sub,DWORD options,REGSAM rights,PHKEY result){
  std::lock_guard<std::recursive_mutex> lock(gate);
  if(Target(root,sub)||(Private(root)&&(!sub||!*sub))){if(result)*result=nullptr;if(options)return ERROR_INVALID_PARAMETER;if(Private(root)&&Access(root,0))return ERROR_INVALID_HANDLE;return Exists()?Open(rights,result):ERROR_FILE_NOT_FOUND;}
  if(Private(root))return ERROR_FILE_NOT_FOUND;
- auto p=Native<decltype(&RegOpenKeyExW)>("RegOpenKeyExW");return p?p(root,sub,options,rights,result):ERROR_PROC_NOT_FOUND;
+ auto p=Native<ClientRegOpen>("RegOpenKeyExW");return p?p(root,sub,options,rights,result):ERROR_PROC_NOT_FOUND;
 }
-LSTATUS WINAPI Close(HKEY key){std::lock_guard<std::recursive_mutex> lock(gate);if(Private(key))return keys.erase(reinterpret_cast<ULONG_PTR>(key))?ERROR_SUCCESS:ERROR_INVALID_HANDLE;auto p=Native<decltype(&RegCloseKey)>("RegCloseKey");return p?p(key):ERROR_PROC_NOT_FOUND;}
+LSTATUS WINAPI Close(HKEY key){std::lock_guard<std::recursive_mutex> lock(gate);if(Private(key))return keys.erase(reinterpret_cast<ULONG_PTR>(key))?ERROR_SUCCESS:ERROR_INVALID_HANDLE;auto p=Native<ClientRegClose>("RegCloseKey");return p?p(key):ERROR_PROC_NOT_FOUND;}
 LSTATUS WINAPI Query(HKEY key,LPCWSTR name,LPDWORD reserved,LPDWORD type,LPBYTE data,LPDWORD count){
- std::lock_guard<std::recursive_mutex> lock(gate);if(!Private(key)){auto p=Native<decltype(&RegQueryValueExW)>("RegQueryValueExW");return p?p(key,name,reserved,type,data,count):ERROR_PROC_NOT_FOUND;}
+ std::lock_guard<std::recursive_mutex> lock(gate);if(!Private(key)){auto p=Native<ClientRegQuery>("RegQueryValueExW");return p?p(key,name,reserved,type,data,count):ERROR_PROC_NOT_FOUND;}
  if(reserved||!count)return ERROR_INVALID_PARAMETER;auto e=Access(key,KEY_QUERY_VALUE);if(e)return e;DWORD t;std::vector<BYTE> bytes;e=Read(name,t,bytes);if(e)return e;
  auto capacity=*count;*count=static_cast<DWORD>(bytes.size());if(type)*type=t;if(!data)return ERROR_SUCCESS;if(capacity<bytes.size())return ERROR_MORE_DATA;if(!bytes.empty())std::memcpy(data,bytes.data(),bytes.size());return ERROR_SUCCESS;
 }
 LSTATUS WINAPI Set(HKEY key,LPCWSTR name,DWORD reserved,DWORD type,const BYTE* data,DWORD count){
- std::lock_guard<std::recursive_mutex> lock(gate);if(!Private(key)){auto p=Native<decltype(&RegSetValueExW)>("RegSetValueExW");return p?p(key,name,reserved,type,data,count):ERROR_PROC_NOT_FOUND;}
+ std::lock_guard<std::recursive_mutex> lock(gate);if(!Private(key)){auto p=Native<ClientRegSet>("RegSetValueExW");return p?p(key,name,reserved,type,data,count):ERROR_PROC_NOT_FOUND;}
  if(reserved||(!data&&count))return ERROR_INVALID_PARAMETER;auto e=Access(key,KEY_SET_VALUE);if(e)return e;
  // LocalSettings has a real per-setting size quota. Keep the encoded value
  // below it and return a storage failure rather than report an unsaved write.
@@ -95,7 +95,7 @@ LSTATUS WINAPI Set(HKEY key,LPCWSTR name,DWORD reserved,DWORD type,const BYTE* d
  try{settings.Get()->Insert(Text(valueName),Text(encoded));return ERROR_SUCCESS;}catch(Platform::Exception^ error){return WinError(error);}
 }
 LSTATUS WINAPI Erase(HKEY key,LPCWSTR name){
- std::lock_guard<std::recursive_mutex> lock(gate);if(!Private(key)){auto p=Native<decltype(&RegDeleteValueW)>("RegDeleteValueW");return p?p(key,name):ERROR_PROC_NOT_FOUND;}
+ std::lock_guard<std::recursive_mutex> lock(gate);if(!Private(key)){auto p=Native<ClientRegErase>("RegDeleteValueW");return p?p(key,name):ERROR_PROC_NOT_FOUND;}
  auto e=Access(key,KEY_SET_VALUE);if(e)return e;std::wstring valueName;e=Name(name,valueName);if(e)return e;
  try{auto v=settings.Get();if(!v->HasKey(Text(valueName)))return ERROR_FILE_NOT_FOUND;v->Remove(Text(valueName));return ERROR_SUCCESS;}catch(Platform::Exception^ error){return WinError(error);}
 }

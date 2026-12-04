@@ -13,7 +13,7 @@ static void Require(bool value,const char* why){if(!value)throw std::runtime_err
 template<class T>T Api(const char* name){auto p=ResolveClientRegistryImport("advapi32.dll",name);Require(p!=nullptr,name);return reinterpret_cast<T>(p);}
 static void Check(){
  Require(SUCCEEDED(InitializeClientRegistry()),"initialize real LocalSettings");
- auto create=Api<decltype(&RegCreateKeyExW)>("RegCreateKeyExW");auto open=Api<decltype(&RegOpenKeyExW)>("RegOpenKeyExW");auto close=Api<decltype(&RegCloseKey)>("RegCloseKey");auto set=Api<decltype(&RegSetValueExW)>("RegSetValueExW");auto query=Api<decltype(&RegQueryValueExW)>("RegQueryValueExW");auto erase=Api<decltype(&RegDeleteValueW)>("RegDeleteValueW");
+ auto create=Api<ClientRegCreate>("RegCreateKeyExW");auto open=Api<ClientRegOpen>("RegOpenKeyExW");auto close=Api<ClientRegClose>("RegCloseKey");auto set=Api<ClientRegSet>("RegSetValueExW");auto query=Api<ClientRegQuery>("RegQueryValueExW");auto erase=Api<ClientRegErase>("RegDeleteValueW");
  auto values=ApplicationData::Current->LocalSettings->Values;
  bool second=values->HasKey(L"fixture-written");HKEY key=nullptr;DWORD disposition=0;
  const wchar_t* path=L"Software\\Epic Games\\Unreal Engine/Identifiers";
@@ -49,6 +49,7 @@ public:
   CoreApplication::Exit();
  }
  virtual void Uninitialize(){}
+private:
  void WriteFailure(const std::string& text){std::ofstream output(std::wstring(ApplicationData::Current->LocalFolder->Path->Data())+L"\\registry-result.txt",std::ios::app);output<<"FAIL "<<text<<"\n";}
 };
 ref class Source sealed:IFrameworkViewSource {public:virtual IFrameworkView^ CreateView(){return ref new View();}};
