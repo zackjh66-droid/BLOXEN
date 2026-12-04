@@ -6,8 +6,9 @@ Copy-Item "$PSScriptRoot/bin/x64/Release/RegistryFixture.exe" $stage
 Copy-Item "$repo/hollowwake/native-client-0.5.0/App/Assets/Square150x150Logo.png" "$stage/Logo.png"
 $identity='Hollowwake.RegistryBehaviorFixture'
 @'
-<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10" xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10" IgnorableNamespaces="uap">
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10" xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10" xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest" IgnorableNamespaces="uap mp">
  <Identity Name="Hollowwake.RegistryBehaviorFixture" Publisher="CN=HollowwakeDevelopment" Version="1.0.0.0" ProcessorArchitecture="x64"/>
+ <mp:PhoneIdentity PhoneProductId="44c62137-0000-4000-8000-000000000037" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
  <Properties><DisplayName>Hollowwake registry behavior</DisplayName><PublisherDisplayName>Hollowwake</PublisherDisplayName><Logo>Logo.png</Logo></Properties>
  <Dependencies><TargetDeviceFamily Name="Windows.Universal" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0"/><PackageDependency Name="Microsoft.VCLibs.140.00" MinVersion="14.0.33519.0" Publisher="CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US"/></Dependencies>
  <Resources><Resource Language="en-us"/></Resources>

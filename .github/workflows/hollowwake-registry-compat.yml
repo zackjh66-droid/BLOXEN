@@ -4,6 +4,9 @@ on:
     branches: ['hollowwake/native-system-route']
     paths: ['hollowwake/native-client-0.5.0/Native/ClientRegistry.*', 'hollowwake/native-client-0.5.0/tests/RegistryFixture/**', '.github/workflows/hollowwake-registry-compat.yml']
   workflow_dispatch:
+concurrency:
+  group: hollowwake-registry-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
