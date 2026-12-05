@@ -1,0 +1,34 @@
+[
+  {
+    "literal": "Software key prefix",
+    "referenceRva": "0x17a82dd",
+    "functionStart": "0x17a8290",
+    "registryCalls": [
+      "RegOpenKeyExW",
+      "RegQueryValueExW",
+      "RegQueryValueExW",
+      "RegCloseKey"
+    ]
+  },
+  {
+    "literal": "Software key prefix",
+    "referenceRva": "0x17ad988",
+    "functionStart": "0x17ad8da",
+    "registryCalls": [
+      "RegOpenKeyExW",
+      "RegQueryValueExW",
+      "RegQueryValueExW",
+      "RegCloseKey"
+    ]
+  },
+  {
+    "literal": "SetStoredValue error",
+    "referenceRva": "0x17b40c5",
+    "functionStart": "0x17b3e20",
+    "registryCalls": [
+      "RegCreateKeyExW",
+      "RegSetValueExW",
+      "RegCloseKey"
+    ]
+  }
+]

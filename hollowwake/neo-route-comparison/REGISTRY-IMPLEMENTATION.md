@@ -30,3 +30,11 @@ checks remain in place. The signed candidate and original engine attempt must
 pass relevant verification before publication. Later Default__Field startup
 failure remains a separate test target; its relationship to the earlier exit
 request is not yet established.
+
+The preserved actual 0.6.31 converted image also confirms the targeted call sites:
+read helpers at RVA 0x17a8290 and 0x17ad8da use RegOpenKeyExW,
+RegQueryValueExW (size then data), and RegCloseKey. The stored-value error
+helper at RVA 0x17b3e20 uses RegCreateKeyExW, RegSetValueExW, and RegCloseKey.
+These are read-only binary observations, recorded in registry-call-sites-621.json;
+all six operations are covered by the production adapter. No claim that the
+later engine fatal is fixed is inferred from these references.
