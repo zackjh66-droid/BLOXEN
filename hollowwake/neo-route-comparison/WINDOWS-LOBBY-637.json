@@ -1,0 +1,27 @@
+{
+  "runId": "47452038216",
+  "sourceCommit": "b4534a35e62c0ed402e8ef7efa6792db5e9e979c",
+  "version": "0.6.37.0",
+  "platform": "Windows Server 2022 UWP AppContainer",
+  "originalLobbyVisuallyReviewed": true,
+  "screenshot": {
+    "file": "Windows-actual-client-after-launch-30.png",
+    "sha256": "94d87de6287ba9a44d229a2f262d76aa72de52198e3eead6f6726151d19d13f6"
+  },
+  "gameLogSha256": "ef6f3685f13ce09edbe59d975456912931e2307e3419e40c7ac815832a843294",
+  "observed": [
+    "original Season 6 lobby tabs, island background, player character and project test display name",
+    "actual client log: successful login",
+    "actual athena full profile update from Hollowwake",
+    "original UI entered FrontEnd"
+  ],
+  "absentPreviousFailures": {
+    "MachineId": true,
+    "Default__Field": true,
+    "Fatal error": true,
+    "RequestExit": true
+  },
+  "automaticResult": "requires independent evidence review; original automated JSON preserved",
+  "xboxTested": false,
+  "matchmakingEnabled": false
+}
