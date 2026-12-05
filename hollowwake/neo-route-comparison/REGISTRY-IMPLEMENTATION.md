@@ -38,3 +38,29 @@ helper at RVA 0x17b3e20 uses RegCreateKeyExW, RegSetValueExW, and RegCloseKey.
 These are read-only binary observations, recorded in registry-call-sites-621.json;
 all six operations are covered by the production adapter. No claim that the
 later engine fatal is fixed is inferred from these references.
+
+
+## Integrated 0.6.38 execution
+
+Source f10cc97b88fec6332f080f359ec96e6555b55d0b, run 47456448982, packages
+the modified converted 6.21 game DLL and HWADV.dll. All 77 signed payload files
+passed the complete installed AppContainer integrity check. Production registry
+behavior run 47456362754 additionally passed two separate UWP processes using
+a native game-like worker without COM initialization, including documented
+type-only/existence-only queries and genuine failures.
+
+The fresh signed app began with zero selected content files. Its own authenticated
+downloader transferred 12,356,022,452 bytes, then verified 139 files totaling
+26,449,827,840 bytes. No operator data prestage was used. The real Launch button
+created the native worker and executed the original client. Engine initialization,
+Frontend map loading, successful project-account login and the applied Athena
+profile were recorded. Independent review of the actual after-launch-24 capture
+shows the original Season 6 lobby, character and linked test-account display name.
+
+The original automated result is retained unchanged: it requests independent
+lobby evidence review and therefore leaves the aggregate workflow red.
+WINDOWS-LOBBY-638.json records the completed review against exact screenshot/log
+hashes rather than changing that original receipt or treating Frontend preload
+as login proof. MachineId, Default__Field, fatal error and RequestExit are absent
+from this attempt's game log. Windows is the measured platform; this exact
+package still requires physical Xbox testing. Matchmaking remains disabled.

@@ -1,0 +1,43 @@
+{
+  "runId": "47456448982",
+  "sourceCommit": "f10cc97b88fec6332f080f359ec96e6555b55d0b",
+  "version": "0.6.38.0",
+  "platform": "Windows Server 2022 UWP AppContainer",
+  "originalLobbyVisuallyReviewed": true,
+  "lobbyScreenshot": "Windows-actual-client-after-launch-24.png",
+  "evidenceFiles": [
+    {
+      "file": "Windows-actual-client-after-launch-24.png",
+      "sha256": "c7d31e94dc516d83f7296b2734f2ba3ab4365a7cf2804d78fb41f58d41f321b2"
+    },
+    {
+      "file": "game-log-mapped-1.log",
+      "sha256": "f082bc88b69a0bd85bf8fa3268019269c9c0d69428d5742a71c157e9fa183462"
+    },
+    {
+      "file": "integrated-windows-result.json",
+      "sha256": "721f9cf1a44ae16d3c36b602e8b2f59557c98ffadd1ec842ff270b82f8329490"
+    },
+    {
+      "file": "integrated-windows-data.json",
+      "sha256": "92690a91ebc355307dce1ee2e9c553a24e0e52686a171b4e191ff6631ad618d8"
+    }
+  ],
+  "observed": [
+    "Original Season 6 lobby, player character and project test account display name",
+    "Actual successful project-account login in original game log",
+    "Actual athena profile applied and original FrontEnd state",
+    "Fresh signed app downloaded and verified full selected content; operator prestage not used"
+  ],
+  "networkBytes": 12356022452,
+  "installedBytes": 26449827840,
+  "previousFailuresAbsent": {
+    "MachineId": true,
+    "Default__Field": true,
+    "Fatal error": true,
+    "RequestExit": true
+  },
+  "automatedReviewFlag": "Original JSON retained unchanged; reviewed capture and log independently",
+  "xboxTested": false,
+  "matchmakingEnabled": false
+}
