@@ -80,8 +80,9 @@ LSTATUS WINAPI OpenW(HKEY root,LPCWSTR sub,DWORD options,REGSAM rights,PHKEY res
 LSTATUS WINAPI Close(HKEY key){std::lock_guard<std::recursive_mutex> lock(gate);if(Private(key))return keys.erase(reinterpret_cast<ULONG_PTR>(key))?ERROR_SUCCESS:ERROR_INVALID_HANDLE;auto p=Native<ClientRegClose>("RegCloseKey");return p?p(key):ERROR_PROC_NOT_FOUND;}
 LSTATUS WINAPI Query(HKEY key,LPCWSTR name,LPDWORD reserved,LPDWORD type,LPBYTE data,LPDWORD count){
  std::lock_guard<std::recursive_mutex> lock(gate);if(!Private(key)){auto p=Native<ClientRegQuery>("RegQueryValueExW");return p?p(key,name,reserved,type,data,count):ERROR_PROC_NOT_FOUND;}
- if(reserved||!count)return ERROR_INVALID_PARAMETER;auto e=Access(key,KEY_QUERY_VALUE);if(e)return e;DWORD t;std::vector<BYTE> bytes;e=Read(name,t,bytes);if(e)return e;
- auto capacity=*count;*count=static_cast<DWORD>(bytes.size());if(type)*type=t;if(!data)return ERROR_SUCCESS;if(capacity<bytes.size())return ERROR_MORE_DATA;if(!bytes.empty())std::memcpy(data,bytes.data(),bytes.size());return ERROR_SUCCESS;
+ if(reserved||(!count&&data))return ERROR_INVALID_PARAMETER;auto e=Access(key,KEY_QUERY_VALUE);if(e)return e;DWORD t;std::vector<BYTE> bytes;e=Read(name,t,bytes);if(e)return e;
+ // RegQueryValueEx permits type/existence-only queries when both data and size are null.
+ if(type)*type=t;if(!count)return ERROR_SUCCESS;auto capacity=*count;*count=static_cast<DWORD>(bytes.size());if(!data)return ERROR_SUCCESS;if(capacity<bytes.size())return ERROR_MORE_DATA;if(!bytes.empty())std::memcpy(data,bytes.data(),bytes.size());return ERROR_SUCCESS;
 }
 LSTATUS WINAPI Set(HKEY key,LPCWSTR name,DWORD reserved,DWORD type,const BYTE* data,DWORD count){
  std::lock_guard<std::recursive_mutex> lock(gate);if(!Private(key)){auto p=Native<ClientRegSet>("RegSetValueExW");return p?p(key,name,reserved,type,data,count):ERROR_PROC_NOT_FOUND;}

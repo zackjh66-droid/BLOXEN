@@ -12,7 +12,6 @@ using namespace Windows::Storage;
 static void Require(bool value,const char* why){if(!value)throw std::runtime_error(why);}
 template<class T>T Api(const char* name){auto p=ResolveClientRegistryImport("advapi32.dll",name);Require(p!=nullptr,name);return reinterpret_cast<T>(p);}
 static void Check(){
- Require(SUCCEEDED(InitializeClientRegistry()),"initialize real LocalSettings");
  auto create=Api<ClientRegCreate>("RegCreateKeyExW");auto open=Api<ClientRegOpen>("RegOpenKeyExW");auto close=Api<ClientRegClose>("RegCloseKey");auto set=Api<ClientRegSet>("RegSetValueExW");auto query=Api<ClientRegQuery>("RegQueryValueExW");auto erase=Api<ClientRegErase>("RegDeleteValueW");
  auto values=ApplicationData::Current->LocalSettings->Values;
  bool second=values->HasKey(L"fixture-written");HKEY key=nullptr;DWORD disposition=0;
@@ -29,7 +28,10 @@ static void Check(){
   Require(query(key,L"MachineId",nullptr,&type,nullptr,&bytes)==ERROR_FILE_NOT_FOUND,"missing value must fail");
   Require(set(key,L"MachineId",0,REG_SZ,reinterpret_cast<const BYTE*>(sample),sizeof(sample))==ERROR_SUCCESS,"persist real value");
   BYTE shortBuffer[2]={7,9};bytes=sizeof(shortBuffer);Require(query(key,L"MACHINEID",nullptr,&type,shortBuffer,&bytes)==ERROR_MORE_DATA&&bytes==sizeof(sample)&&shortBuffer[0]==7&&shortBuffer[1]==9,"short buffer byte count without overwrite");
-  Require(query(key,L"MachineId",nullptr,&type,nullptr,nullptr)==ERROR_INVALID_PARAMETER,"missing size pointer");
+  Require(query(key,L"MachineId",nullptr,&type,nullptr,nullptr)==ERROR_SUCCESS&&type==REG_SZ,"documented type-only query without size pointer");
+  Require(query(key,L"MachineId",nullptr,nullptr,nullptr,nullptr)==ERROR_SUCCESS,"documented existence-only query");
+  Require(query(key,L"absent",nullptr,nullptr,nullptr,nullptr)==ERROR_FILE_NOT_FOUND,"existence query must actually read stored data");
+  Require(query(key,L"MachineId",nullptr,&type,shortBuffer,nullptr)==ERROR_INVALID_PARAMETER,"data buffer requires size pointer");
   std::vector<BYTE> tooBig(1025);Require(set(key,L"too-big",0,REG_BINARY,tooBig.data(),static_cast<DWORD>(tooBig.size()))==ERROR_NOT_ENOUGH_MEMORY,"real storage size bound");
   Require(set(key,L"scratch",0,REG_BINARY,shortBuffer,2)==ERROR_SUCCESS&&erase(key,L"scratch")==ERROR_SUCCESS&&erase(key,L"scratch")==ERROR_FILE_NOT_FOUND,"delete actual stored value");
   Require(close(key)==ERROR_SUCCESS&&close(key)==ERROR_INVALID_HANDLE,"closed handle must fail");
@@ -38,6 +40,11 @@ static void Check(){
  std::wstring log=std::wstring(ApplicationData::Current->LocalFolder->Path->Data())+L"\\registry-result.txt";
  std::ofstream output(log,std::ios::app);output<<(second?"PASS second process: exact persistent identifier; rights enforced":"PASS first process: real storage; buffer/type/delete/quota/handle failures")<<"\n";
 }
+static void WriteWorkerFailure(const std::string& text){std::ofstream output(std::wstring(ApplicationData::Current->LocalFolder->Path->Data())+L"\\registry-result.txt",std::ios::app);output<<"FAIL "<<text<<"\n";}
+static DWORD WINAPI GameWorker(void*){
+ // Same native worker boundary as the game; do not initialize COM on it.
+ try{Check();return 0;}catch(Platform::Exception^ e){WriteWorkerFailure("WinRT HRESULT "+std::to_string(e->HResult));}catch(const std::exception& e){WriteWorkerFailure(e.what());}return 1;
+}
 ref class View sealed:Windows::ApplicationModel::Core::IFrameworkView {
  CoreWindow^ window;
 public:
@@ -45,7 +52,12 @@ public:
  virtual void SetWindow(CoreWindow^ value){window=value;}
  virtual void Load(Platform::String^ value){}
  virtual void Run(){
-  try{window->Activate();Check();}catch(Platform::Exception^ e){WriteFailure("WinRT HRESULT "+std::to_string(e->HResult));}catch(const std::exception& e){WriteFailure(e.what());}
+  try{
+   window->Activate();Require(SUCCEEDED(InitializeClientRegistry()),"configure on application UI thread");
+   auto worker=CreateThread(nullptr,0,&GameWorker,nullptr,0,nullptr);Require(worker!=nullptr,"real native worker creation");
+   DWORD wait=WAIT_TIMEOUT;for(unsigned ticks=0;ticks<2000&&wait==WAIT_TIMEOUT;++ticks){wait=WaitForSingleObjectEx(worker,10,FALSE);window->Dispatcher->ProcessEvents(CoreProcessEventsOption::ProcessAllIfPresent);}
+   CloseHandle(worker);Require(wait==WAIT_OBJECT_0,"native storage worker completion");
+  }catch(Platform::Exception^ e){WriteFailure("WinRT HRESULT "+std::to_string(e->HResult));}catch(const std::exception& e){WriteFailure(e.what());}
   CoreApplication::Exit();
  }
  virtual void Uninitialize(){}
